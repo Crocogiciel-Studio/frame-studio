@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Génère les previews verticales d'un style : preview/<card-id>.mp4 (la
- * timeline jouée en temps réel, enregistrée) + preview/<card-id>.png
- * (poster extrait du MP4 à ~60% de la timeline).
+ * Generates a style's vertical previews: preview/<card-id>.mp4 (the timeline
+ * played in real time, recorded) + preview/<card-id>.png (poster extracted from
+ * the MP4 at ~60% of the timeline).
  *
  *   node scripts/style-library/gen-previews.mjs style-library/12-nathan-hodgson [...]
  *
- * Lit style.json pour la liste des cartes ; data-composition-id extrait du
- * HTML. Format 304x540 (9:16). Nécessite playwright + ffmpeg.
+ * Reads style.json for the card list; data-composition-id extracted from the
+ * HTML. Format 304x540 (9:16). Requires playwright + ffmpeg.
  *
- * NOTE : ne jamais appeler tl.seek(t>0) via evaluate dans un contexte
- * recordVideo — ça bloque la page (deadlock constaté le 18/08). On joue la
- * timeline en temps réel et on extrait le poster du fichier vidéo.
+ * NOTE: never call tl.seek(t>0) via evaluate inside a recordVideo context —
+ * it hangs the page (deadlock observed on Aug 18). We play the timeline in
+ * real time and extract the poster from the video file.
  */
 import { chromium } from "playwright";
 import { pathToFileURL } from "url";
@@ -21,14 +21,14 @@ import path from "path";
 
 const args = process.argv.slice(2);
 const onlyArg = args.find((a) => a.startsWith("--only="));
-const only = onlyArg ? onlyArg.slice(7) : null; /* sous-chaîne d'id de carte */
+const only = onlyArg ? onlyArg.slice(7) : null; /* card-id substring */
 const styles = args.filter((a) => !a.startsWith("--"));
 if (!styles.length) {
   console.error("usage: gen-previews.mjs <style-dir> [...] [--only=<substr-id>]");
   process.exit(1);
 }
 
-const LEAD = 0.75; /* délai entre début d'enregistrement et tl.play() */
+const LEAD = 0.75; /* delay between recording start and tl.play() */
 
 const b = await chromium.launch();
 for (const styleDir of styles) {
@@ -61,7 +61,7 @@ for (const styleDir of styles) {
       const webm = fs.readdirSync(vdir).find((f) => f.endsWith(".webm"));
       const mp4 = path.join(outDir, `${card.id}.mp4`);
       execSync(`ffmpeg -v error -y -ss ${LEAD} -i "${path.join(vdir, webm)}" -c:v libx264 -pix_fmt yuv420p -crf 26 -an "${mp4}"`);
-      /* poster : la frame à ~60% de la timeline, depuis le mp4 */
+      /* poster: the frame at ~60% of the timeline, from the mp4 */
       execSync(`ffmpeg -v error -y -ss ${(played * 0.6).toFixed(2)} -i "${mp4}" -frames:v 1 "${path.join(outDir, `${card.id}.png`)}"`);
       fs.rmSync(vdir, { recursive: true, force: true });
       console.log("ok", card.id, dur.toFixed(1) + "s");

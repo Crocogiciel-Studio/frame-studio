@@ -1,39 +1,38 @@
 #!/usr/bin/env python3
 """
-Auto-vérification d'un rendu (demandée au tournage le 17/08 : « la plupart des
-choses que je te dis, tu aurais pu t'en rendre compte toi-même en regardant ou
-écoutant la vidéo »).
+Auto-verification of a render (requested on set on Aug 17: "most of the things I
+tell you, you could have caught yourself by watching or listening to the
+video").
 
-Vit dans scripts/ et pas dans le projet : la recette disait « copier ce fichier
-dans chaque projet et adapter ses mots-sentinelles », et le résultat était
-qu'un seul projet sur quatre pouvait être vérifié — les autres copies
-n'existaient pas, et celles qui auraient existé auraient divergé. Un seul
-fichier, la configuration dans le meta.json du projet.
+Lives in scripts/ and not in the project: the recipe used to say "copy this
+file into each project and adapt its sentinel words", and the result was that
+only one project in four could be verified — the other copies didn't exist, and
+the ones that would have existed would have drifted. One file, the configuration
+in the project's meta.json.
 
-PASSE 1 — audio : re-transcrit le rendu (whisper) et vérifie
-  - que chaque mot-sentinelle est présent (mots de fin de phrase, les premiers
-    à sauter quand une coupe est trop courte)
-  - qu'aucune phrase ne se répète (prises multiples restées au montage)
-  - que la parole se termine près de la fin de la vidéo (pas de queue morte)
-PASSE 2 — image : échantillonne des frames et vérifie que la zone haute
-  (illustrations) n'est jamais visuellement vide (flottement). Verticaux
-  seulement, sauf indication contraire.
-PASSE 3 — niveau : -14 LUFS intégré, true peak <= -1 dBTP. Bloquant sur un
-  master, informatif sur un draft (un draft n'est pas censé être au niveau).
+PASS 1 — audio: re-transcribes the render (whisper) and checks
+  - that every sentinel word is present (sentence-ending words, the first to
+    drop when a cut is too short)
+  - that no sentence repeats (multiple takes left in the edit)
+  - that speech ends near the end of the video (no dead tail)
+PASS 2 — image: samples frames and checks that the top zone (illustrations) is
+  never visually empty (drifting). Verticals only, unless told otherwise.
+PASS 3 — level: -14 LUFS integrated, true peak <= -1 dBTP. Blocking on a master,
+  informational on a draft (a draft is not meant to be at level).
 
-Usage :
+Usage:
     python3 scripts/autoverify.py video-projects/<slug>/renders/reel-v19.mp4
-    python3 scripts/autoverify.py --project <slug>          # dernier rendu
-    python3 scripts/autoverify.py --project <slug> --master # dernier master
+    python3 scripts/autoverify.py --project <slug>          # latest render
+    python3 scripts/autoverify.py --project <slug> --master # latest master
 
-Configuration, dans le meta.json du projet (tout est optionnel) :
+Configuration, in the project's meta.json (everything optional):
     "language": "fr",
     "verify": {
-      "sentinels": ["résultat", "CapCut"],   # sinon déduits du transcript
-      "forbiddenRepeats": ["si tu veux faire"],
-      "forbiddenWords": ["jeudi", "27"],     # créas evergreen : aucune date
-      "topZone": true,                        # false pour couper la passe 2
-      "tailMax": 1.6                          # secondes de queue tolérées
+      "sentinels": ["result", "CapCut"],     # otherwise derived from the transcript
+      "forbiddenRepeats": ["if you want to do"],
+      "forbiddenWords": ["Thursday", "27"],   # evergreen creatives: no date
+      "topZone": true,                        # false to skip pass 2
+      "tailMax": 1.6                          # tolerated tail seconds
     }
 """
 import argparse, glob, json, os, re, subprocess, sys, tempfile
@@ -70,9 +69,9 @@ VERSION_SUFFIX = re.compile(r"--?(v\d+|master|draft|final)$", re.I)
 
 
 def deliverable_stem(render):
-    """« 01-monteur--v01.mp4 » -> « 01-monteur ». Même règle que le dashboard
-    (editing-os/lib/deliverables.mjs) : un projet est un tournage, pas une
-    vidéo, et chaque livrable a son propre transcript."""
+    """"01-monteur--v01.mp4" -> "01-monteur". Same rule as the dashboard
+    (editing-os/lib/deliverables.mjs): a project is a shoot, not a video, and
+    each deliverable has its own transcript."""
     stem = os.path.splitext(os.path.basename(render))[0]
     prev = None
     while prev != stem:
@@ -82,21 +81,20 @@ def deliverable_stem(render):
 
 def derive_sentinels(proj_dir, cap=20, render=None):
     """
-    À défaut de liste écrite à la main, les mots-sentinelles se déduisent du
-    transcript : le dernier mot de chaque phrase est celui qu'une coupe trop
-    courte emporte en premier. C'est ce qui rend l'outil utilisable sur un
-    projet neuf sans rien configurer.
+    Absent a hand-written list, the sentinel words are derived from the
+    transcript: the last word of each sentence is the one a too-short cut takes
+    first. That's what makes the tool usable on a fresh project with no config.
 
-    Sur un projet à PLUSIEURS livrables (six ads d'un même tournage), il n'y a
-    pas un transcript de montage mais six, un par livrable, et un jeu de
-    sentinelles commun ne peut pas exister — les six ne disent pas la même
-    chose. On cherche donc d'abord « assets/<livrable>.json ».
+    On a project with SEVERAL deliverables (six ads from one shoot), there isn't
+    one edit transcript but six, one per deliverable, and a shared sentinel set
+    cannot exist — the six don't say the same thing. So we look first for
+    "assets/<deliverable>.json".
     """
-    # Uniquement le transcript du MONTAGE. Un transcript de rush (raw.json)
-    # contient les phrases qu'on a coupées exprès et les prises abandonnées :
-    # en tirer des mots-sentinelles ferait échouer la vérification sur du
-    # contenu supprimé volontairement. Si le projet n'a que son rush, on le dit
-    # et on laisse la liste à meta.json plutôt que d'inventer.
+    # Only the EDIT transcript. A rush transcript (raw.json) contains the
+    # sentences cut on purpose and the abandoned takes: deriving sentinel words
+    # from it would fail the verification on deliberately removed content. If
+    # the project only has its rush, we say so and leave the list to meta.json
+    # rather than making it up.
     assets = os.path.join(proj_dir, "assets")
     preferred = ["transcript.json", "edit.json", "edited.json", "clean.json"]
     if render:
@@ -117,10 +115,10 @@ def derive_sentinels(proj_dir, cap=20, render=None):
         words = [w for w in data.get("words", []) if w.get("type", "word") == "word"]
         if not words:
             continue
-        # Un mot de fin de segment, c'est soit une ponctuation forte, soit un
-        # blanc qui suit — et dans un transcript whisper le blanc est le signal
-        # le plus fiable des deux. Ce sont ces mots-là qu'une coupe trop courte
-        # emporte en premier, donc ceux qu'il faut retrouver dans le rendu.
+        # A segment-ending word is either strong punctuation, or a silence that
+        # follows — and in a whisper transcript the silence is the more
+        # reliable of the two signals. Those are the words a too-short cut takes
+        # first, so the ones to find again in the render.
         def clean(t):
             return re.sub(r"[^\wÀ-ÿ'-]", "", str(t or "").strip())
 
@@ -148,15 +146,15 @@ def derive_sentinels(proj_dir, cap=20, render=None):
             seen.add(k)
             uniq.append(w)
         if uniq:
-            return uniq[:cap], f"déduits du transcript ({name})"
-    return [], "aucun transcript de montage (un rush ne fait pas foi) — les lister dans meta.json \"verify.sentinels\""
+            return uniq[:cap], f"derived from the transcript ({name})"
+    return [], "no edit transcript (a rush doesn't count) — list them in meta.json \"verify.sentinels\""
 
 
 def has_audio(path):
     """
-    Une démo graphique n'a pas de piste son. Sans ce test, l'extraction audio
-    échoue et le script casse avec une trace — alors que la bonne réponse est
-    « ces passes ne s'appliquent pas ».
+    A graphics demo has no sound track. Without this test, the audio extraction
+    fails and the script breaks with a traceback — when the right answer is
+    "these passes don't apply".
     """
     out = sh(["ffprobe", "-v", "error", "-select_streams", "a",
               "-show_entries", "stream=index", "-of", "csv=p=0", path]).stdout.strip()
@@ -175,30 +173,30 @@ def probe_dims(path):
 
 def main():
     ap = argparse.ArgumentParser(add_help=True)
-    ap.add_argument("video", nargs="?", help="chemin du rendu")
-    ap.add_argument("--project", help="slug du projet (prend le dernier rendu)")
-    ap.add_argument("--master", action="store_true", help="avec --project : dernier master")
-    ap.add_argument("--language", help="langue de la re-transcription (défaut : meta.json ou fr)")
+    ap.add_argument("video", nargs="?", help="render path")
+    ap.add_argument("--project", help="project slug (takes the latest render)")
+    ap.add_argument("--master", action="store_true", help="with --project: latest master")
+    ap.add_argument("--language", help="re-transcription language (default: meta.json or fr)")
     args = ap.parse_args()
 
     if args.project:
         proj_dir = os.path.join(PROJECTS, args.project)
         if not os.path.isdir(proj_dir):
-            sys.exit(f"projet inconnu : {args.project}")
+            sys.exit(f"unknown project: {args.project}")
         video = newest_render(proj_dir, args.master)
         if not video:
-            sys.exit(f"aucun rendu{' master' if args.master else ''} dans {args.project}")
+            sys.exit(f"no {'master ' if args.master else ''}render in {args.project}")
     elif args.video:
         video = os.path.abspath(args.video)
         if not os.path.isfile(video):
-            sys.exit(f"fichier introuvable : {video}")
+            sys.exit(f"file not found: {video}")
         proj_dir = video
         while proj_dir != "/" and os.path.dirname(proj_dir) != PROJECTS:
             proj_dir = os.path.dirname(proj_dir)
         if not os.path.isdir(proj_dir):
             proj_dir = os.path.dirname(os.path.dirname(video))
     else:
-        ap.error("donner un chemin de rendu ou --project <slug>")
+        ap.error("give a render path or --project <slug>")
 
     meta = load_meta(proj_dir)
     cfg = meta.get("verify", {}) or {}
@@ -206,8 +204,8 @@ def main():
     tail_max = float(cfg.get("tailMax", 1.6))
     is_master = bool(MASTER_RE.search(video))
 
-    print(f"projet   : {os.path.basename(proj_dir)}")
-    print(f"rendu    : {os.path.relpath(video, ROOT)}{'  (master)' if is_master else '  (draft)'}\n")
+    print(f"project : {os.path.basename(proj_dir)}")
+    print(f"render  : {os.path.relpath(video, ROOT)}{'  (master)' if is_master else '  (draft)'}\n")
 
     fails, oks, warns = [], [], []
 
@@ -217,9 +215,9 @@ def main():
 
     audio = has_audio(video)
     if not audio:
-        warns.append("aucune piste audio : passes parole et niveau sans objet")
+        warns.append("no audio track: speech and level passes not applicable")
 
-    # ---------------------------------------------------------------- PASSE 1
+    # ---------------------------------------------------------------- PASS 1
     wav = tempfile.mktemp(suffix=".wav")
     out = ""
     if audio:
@@ -235,40 +233,40 @@ def main():
     text = " ".join(re.sub(r"\[.*?\]", "", l).strip() for l in out.splitlines() if l.strip())
     norm = text.lower()
     if audio:
-        print("— transcript du rendu —\n" + text.strip()[:600] + "\n")
+        print("— render transcript —\n" + text.strip()[:600] + "\n")
 
     sentinels = cfg.get("sentinels") if audio else []
     origin = "meta.json"
     if audio and not sentinels:
         sentinels, origin = derive_sentinels(proj_dir, render=video)
     if sentinels:
-        print(f"— {len(sentinels)} mots-sentinelles ({origin}) —\n")
+        print(f"— {len(sentinels)} sentinel words ({origin}) —\n")
         for s in sentinels:
             alts = [s.lower()] + (["cloud", "claude"] if s.lower() in ("claude", "cloud") else [])
             if any(a in norm for a in alts):
-                oks.append(f"mot présent : {s}")
+                oks.append(f"word present: {s}")
             else:
-                fails.append(f"MOT MANQUANT ou coupé : « {s} »")
+                fails.append(f"WORD MISSING or clipped: \"{s}\"")
     elif audio:
-        warns.append("passe mots-sentinelles ignorée : " + origin)
+        warns.append("sentinel-words pass skipped: " + origin)
 
-    # Créas evergreen : aucune mention de date ne doit survivre à la coupe.
-    # C'est la passe qui a attrapé les résidus « le jeu[di] » et « à 12h30 » (28/08).
+    # Evergreen creatives: no date mention must survive the cut. This is the
+    # pass that caught the "le jeu[di]" and "à 12h30" residues (Aug 28).
     forbidden = cfg.get("forbiddenWords", []) if audio else []
     if forbidden:
-        print(f"— {len(forbidden)} mots interdits (meta.json) —\n")
+        print(f"— {len(forbidden)} forbidden words (meta.json) —\n")
         for w in forbidden:
             if re.search(r"\b" + re.escape(w.lower()) + r"\b", norm):
-                fails.append(f"MOT INTERDIT PRÉSENT : « {w} » — la créa n'est pas non datée")
-        if not any("MOT INTERDIT" in f for f in fails):
-            oks.append(f"aucun des {len(forbidden)} mots interdits (date) n'est prononcé")
+                fails.append(f"FORBIDDEN WORD PRESENT: \"{w}\" — the creative is not undated")
+        if not any("FORBIDDEN WORD" in f for f in fails):
+            oks.append(f"none of the {len(forbidden)} forbidden (date) words is spoken")
 
     for ph in (cfg.get("forbiddenRepeats", []) if audio else []):
         n = norm.count(ph.lower())
         if n > 1:
-            fails.append(f"RÉPÉTITION : « {ph} » apparaît {n} fois (garder la dernière prise)")
+            fails.append(f"REPETITION: \"{ph}\" appears {n} times (keep the last take)")
         else:
-            oks.append(f"pas de répétition : « {ph} »")
+            oks.append(f"no repetition: \"{ph}\"")
 
     stamps = list(re.finditer(r"\[(\d\d):(\d\d):(\d\d)\.(\d{3}) --> (\d\d):(\d\d):(\d\d)\.(\d{3})\]", out))
     if stamps:
@@ -276,14 +274,14 @@ def main():
         last_end = int(g[4]) * 3600 + int(g[5]) * 60 + int(g[6]) + int(g[7]) / 1000
         tail = dur - last_end
         if tail > tail_max:
-            fails.append(f"QUEUE MORTE : {tail:.1f}s après la fin de parole ({last_end:.1f}s / {dur:.1f}s)")
+            fails.append(f"DEAD TAIL: {tail:.1f}s after speech ends ({last_end:.1f}s / {dur:.1f}s)")
         else:
-            oks.append(f"fin propre : parole à {last_end:.1f}s, vidéo à {dur:.1f}s")
+            oks.append(f"clean ending: speech at {last_end:.1f}s, video at {dur:.1f}s")
 
-    # ---------------------------------------------------------------- PASSE 2
-    # La zone haute n'a de sens que sur un vertical à carte (le visage occupe
-    # le tiers bas, le haut porte les illustrations). Sur un 16:9 l'image est
-    # pleine : le test n'aurait rien à dire.
+    # ---------------------------------------------------------------- PASS 2
+    # The top zone only makes sense on a vertical with a card (the face takes
+    # the lower third, the top carries the illustrations). On a 16:9 the image
+    # is full: the test would have nothing to say.
     top_zone = cfg.get("topZone", height > width)
     if top_zone and dur > 2 and height:
         crop_h = int(cfg.get("topZoneHeight", height * 0.45))
@@ -303,40 +301,40 @@ def main():
             os.unlink(png)
         empty = [t for t, spread in probe if spread < int(cfg.get("minSpread", 26))]
         if empty:
-            fails.append(f"ZONE HAUTE quasi vide (flottement) aux secondes : {empty}")
+            fails.append(f"TOP ZONE nearly empty (drifting) at seconds: {empty}")
         elif probe:
-            oks.append(f"zone haute vivante sur {len(probe)} échantillons")
+            oks.append(f"top zone alive across {len(probe)} samples")
     elif not top_zone:
-        oks.append("zone haute : non applicable (format horizontal)")
+        oks.append("top zone: not applicable (horizontal format)")
 
-    # ---------------------------------------------------------------- PASSE 3
+    # ---------------------------------------------------------------- PASS 3
     ln = sh(["ffmpeg", "-v", "info", "-i", video, "-af",
              "loudnorm=I=-14:TP=-1:LRA=11:print_format=json", "-f", "null", "-"]).stderr if audio else ""
     try:
         lj = json.loads(ln[ln.rindex("{"):ln.rindex("}") + 1])
         li, ltp = float(lj["input_i"]), float(lj["input_tp"])
         if abs(li - (-14.0)) <= 1.5 and ltp <= -0.8:
-            oks.append(f"niveau publiable : {li:.1f} LUFS, true peak {ltp:.1f} dBTP")
+            oks.append(f"publishable level: {li:.1f} LUFS, true peak {ltp:.1f} dBTP")
         else:
-            msg = (f"{li:.1f} LUFS (cible -14 ±1.5), true peak {ltp:.1f} dBTP (max -1) "
-                   f"— passer scripts/master.py")
-            # Un draft n'est pas censé être au niveau : ce serait un faux
-            # échec. Sur un master, c'est bloquant : c'est le fichier publié.
-            (fails if is_master else warns).append(("NIVEAU AUDIO non publiable : " if is_master
-                                                    else "niveau non masterisé : ") + msg)
+            msg = (f"{li:.1f} LUFS (target -14 ±1.5), true peak {ltp:.1f} dBTP (max -1) "
+                   f"— run scripts/master.py")
+            # A draft is not meant to be at level: that would be a false
+            # failure. On a master, it's blocking: it's the published file.
+            (fails if is_master else warns).append(("AUDIO LEVEL not publishable: " if is_master
+                                                    else "level not mastered: ") + msg)
     except ValueError:
         if audio:
-            warns.append("niveau audio : mesure loudnorm illisible")
+            warns.append("audio level: loudnorm measurement unreadable")
 
-    print("— RAPPORT —")
+    print("— REPORT —")
     for o in oks:
         print("  ✓", o)
     for w in warns:
         print("  !", w)
     for f in fails:
         print("  ✗", f)
-    print(f"\n{'ÉCHEC' if fails else 'PASS'} — {len(fails)} problème(s), "
-          f"{len(oks)} vérifs ok, {len(warns)} avertissement(s)")
+    print(f"\n{'FAIL' if fails else 'PASS'} — {len(fails)} problem(s), "
+          f"{len(oks)} checks ok, {len(warns)} warning(s)")
     sys.exit(1 if fails else 0)
 
 

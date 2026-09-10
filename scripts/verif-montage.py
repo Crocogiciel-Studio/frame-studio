@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Garde-fous de livraison — les défauts qui sont passés au travers, une fois.
+"""Delivery guardrails — the defects that slipped through, once.
 
-Chaque vérification ici existe parce qu'un défaut réel a été livré et vu par
-le créateur, pas parce qu'elle semblait prudente. `autoverify.py` vérifie le SON et
-la parole ; celui-ci vérifie ce qui se voit et ce que le lint ne dit pas.
+Every check here exists because a real defect shipped and was seen by the
+creator, not because it seemed prudent. `autoverify.py` checks the SOUND and the
+speech; this one checks what's visible and what the lint doesn't say.
 
     python3 scripts/verif-montage.py --project <slug>
     python3 scripts/verif-montage.py --project <slug> --master
 
-Sortie : une ligne par vérification, code de retour 1 si l'une échoue.
+Output: one line per check, exit code 1 if any fails.
 """
 import argparse, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OK, KO, ATT = [], [], []
+OK, KO, WARN = [], [], []
 
-def ok(m):  OK.append(m);  print('  \033[32m✓\033[0m %s' % m)
-def ko(m):  KO.append(m);  print('  \033[31m✗\033[0m %s' % m)
-def att(m): ATT.append(m); print('  \033[33m!\033[0m %s' % m)
+def ok(m):   OK.append(m);   print('  \033[32m✓\033[0m %s' % m)
+def ko(m):   KO.append(m);   print('  \033[31m✗\033[0m %s' % m)
+def warn(m): WARN.append(m); print('  \033[33m!\033[0m %s' % m)
 
 def ffprobe(args):
     return subprocess.run(['ffprobe', '-v', 'error'] + args,
@@ -25,172 +25,172 @@ def ffprobe(args):
 
 # --------------------------------------------------------------------------
 def doctype(proj):
-    """Un <!DOCTYPE html> en tête d'une composition casse data-composition-src.
+    """A <!DOCTYPE html> at the top of a composition breaks data-composition-src.
 
-    Mesuré le 02/09 : deux rendus du même chapitre à un caractère près, avec la
-    déclaration toutes les sous-compositions disparaissent du rendu — sans
-    erreur, sans avertissement au lint, et le master passait autoverify 20/20.
-    Six animations manquaient au fichier livré.
+    Measured on Sep 2: two renders of the same chapter one character apart, with
+    the declaration every sub-composition disappears from the render — no error,
+    no lint warning, and the master passed autoverify 20/20. Six animations were
+    missing from the shipped file.
     """
-    coupables = []
+    offenders = []
     for f in glob.glob(os.path.join(proj, 'compositions', '**', '*.html'), recursive=True):
-        tete = open(f, encoding='utf-8').read(400).lstrip()
-        if tete.lower().startswith('<!doctype'):
-            coupables.append(os.path.relpath(f, proj))
-    if coupables:
-        ko('DOCTYPE en tête de composition (casse les sous-compositions) : %s'
-           % ', '.join(coupables))
+        head = open(f, encoding='utf-8').read(400).lstrip()
+        if head.lower().startswith('<!doctype'):
+            offenders.append(os.path.relpath(f, proj))
+    if offenders:
+        ko('DOCTYPE at the top of a composition (breaks the sub-compositions): %s'
+           % ', '.join(offenders))
     else:
-        ok('aucun DOCTYPE en tête de composition')
+        ok('no DOCTYPE at the top of a composition')
 
 # --------------------------------------------------------------------------
-def depart_video(rendu):
-    """Le flux vidéo doit démarrer à zéro, sinon le lecteur affiche du noir.
+def video_start(render):
+    """The video stream must start at zero, otherwise the player shows black.
 
-    Le démuxeur concat laisse volontiers la vidéo à start_pts=164 (10,7 ms)
-    quand l'audio est à 0 : un lecteur posé sur t=0 n'a aucune image et montre
-    du noir. Deux masters livrés avant que ça se voie.
+    The concat demuxer happily leaves the video at start_pts=164 (10.7 ms) while
+    the audio is at 0: a player parked at t=0 has no frame and shows black. Two
+    masters shipped before it was noticed.
     """
     v = ffprobe(['-select_streams', 'v:0', '-show_entries', 'stream=start_pts',
-                 '-of', 'csv=p=0', rendu]).rstrip(',')
+                 '-of', 'csv=p=0', render]).rstrip(',')
     a = ffprobe(['-select_streams', 'a:0', '-show_entries', 'stream=start_pts',
-                 '-of', 'csv=p=0', rendu]).rstrip(',')
+                 '-of', 'csv=p=0', render]).rstrip(',')
     if v and int(v) > 0:
-        ko('la vidéo démarre à start_pts=%s (audio %s) → image noire au lancement. '
-           'Corriger avec -bsf:v setts=ts=TS-%s' % (v, a, v))
+        ko('the video starts at start_pts=%s (audio %s) → black frame at launch. '
+           'Fix with -bsf:v setts=ts=TS-%s' % (v, a, v))
     else:
-        ok('vidéo et audio démarrent tous deux à zéro')
+        ok('video and audio both start at zero')
 
 # --------------------------------------------------------------------------
-def bandes_noires(rendu, n=40):
-    """Jamais de bande noire à gauche ou à droite, et toujours du 16/9.
+def black_bars(render, n=40):
+    """Never a black bar on the left or the right, and always 16/9.
 
-    Règle du 02/09 : « fais attention à ce que le ratio soit
-    toujours bien de 16/9ème et qu'on ait jamais de bande noire sur la gauche
-    et la droite ». On mesure les 10 colonnes de chaque bord.
+    Rule from Sep 2: "make sure the ratio is always 16/9 and that we never have
+    a black bar on the left and the right". We measure the 10 columns of each
+    edge.
     """
     w = ffprobe(['-select_streams', 'v:0', '-show_entries', 'stream=width,height',
-                 '-of', 'csv=p=0', rendu]).split(',')
+                 '-of', 'csv=p=0', render]).split(',')
     if len(w) >= 2:
         lw, lh = int(w[0]), int(w[1])
         if abs(lw / lh - 16 / 9) > 0.005:
-            ko('format %dx%d, ce n\'est pas du 16/9' % (lw, lh))
+            ko('format %dx%d, that is not 16/9' % (lw, lh))
         else:
-            ok('format %dx%d, 16/9 exact' % (lw, lh))
-    d = float(ffprobe(['-show_entries', 'format=duration', '-of', 'csv=p=0', rendu]) or 0)
-    noires = []
+            ok('format %dx%d, exact 16/9' % (lw, lh))
+    d = float(ffprobe(['-show_entries', 'format=duration', '-of', 'csv=p=0', render]) or 0)
+    black = []
     for i in range(n):
         t = d * (i + 0.5) / n
-        for bord, x in (('gauche', 0), ('droite', lw - 10)):
+        for edge, x in (('left', 0), ('right', lw - 10)):
             r = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', '%.3f' % t,
-                                '-i', rendu, '-frames:v', '1',
+                                '-i', render, '-frames:v', '1',
                                 '-vf', 'crop=10:%d:%d:0,format=gray' % (lh, x),
                                 '-f', 'rawvideo', '-'], capture_output=True).stdout
             if r and sum(r) / len(r) < 3.0:
-                noires.append((round(t, 1), bord))
-    if noires:
-        ko('bande noire sur %d image(s) : %s' % (len(noires), noires[:6]))
+                black.append((round(t, 1), edge))
+    if black:
+        ko('black bar on %d frame(s): %s' % (len(black), black[:6]))
     else:
-        ok('aucune bande noire sur %d images échantillonnées' % n)
+        ok('no black bar on %d sampled frames' % n)
 
 # --------------------------------------------------------------------------
-def eclats(proj):
-    """Aucun plan trop court ET isolé dans la source.
+def flash_frames(proj):
+    """No shot too short AND isolated in the source.
 
-    Deux éclats de 0,12 s et 0,33 s, pris à deux endroits sans rapport du rush,
-    ont survécu jusqu'au master livré. Le critère « ne porte aucun mot du
-    transcript » ne les attrapait pas : le transcript couvre presque toute la
-    timeline, un éclat de 0,12 s chevauche forcément un mot.
+    Two flash frames of 0.12 s and 0.33 s, taken from two unrelated places in
+    the rush, survived to the shipped master. The "carries no word from the
+    transcript" criterion didn't catch them: the transcript covers almost the
+    whole timeline, a 0.12 s flash frame necessarily overlaps a word.
     """
     edls = sorted(glob.glob(os.path.join(proj, 'assets', 'rushes', '*-edl-v2.json')) +
                   glob.glob(os.path.join(proj, 'assets', 'rushes', '*-assemblage-v2.json')))
     if not edls:
-        att('aucune EDL v2 trouvée — vérification des éclats non applicable')
+        warn('no v2 EDL found — flash-frame check not applicable')
         return
     total = 0
     for p in edls:
         e = json.load(open(p))
-        par = {}
+        by_src = {}
         for x in e:
             f, a, b = (x[0], x[1], x[2]) if len(x) == 3 else (0, x[0], x[1])
-            par.setdefault(f, []).append((a, b))
-        for v in par.values():
+            by_src.setdefault(f, []).append((a, b))
+        for v in by_src.values():
             for i, (a, b) in enumerate(v):
                 if b - a >= 0.60: continue
-                av = v[i-1][1] if i > 0 else -1e9
-                ap = v[i+1][0] if i + 1 < len(v) else 1e9
-                if (a - av > 0.40) and (ap - b > 0.40):
+                prev = v[i-1][1] if i > 0 else -1e9
+                nxt = v[i+1][0] if i + 1 < len(v) else 1e9
+                if (a - prev > 0.40) and (nxt - b > 0.40):
                     total += 1
                     if total <= 5:
-                        ko('éclat isolé de %.2f s dans %s (source %.2f)'
+                        ko('isolated flash frame of %.2f s in %s (source %.2f)'
                            % (b - a, os.path.basename(p), a))
     if total == 0:
-        ok('aucun éclat isolé dans %d EDL' % len(edls))
+        ok('no isolated flash frame in %d EDLs' % len(edls))
     else:
-        ko('%d éclat(s) au total' % total)
+        ko('%d flash frame(s) in total' % total)
 
 # --------------------------------------------------------------------------
-def cartes_visibles(proj):
-    """Toute sous-composition déclarée doit se VOIR dans le rendu du chapitre.
+def visible_cards(proj):
+    """Every declared sub-composition must SHOW in the chapter's render.
 
-    Filet de sécurité derrière la vérification du DOCTYPE : si une carte ne
-    rend pas pour une autre raison, l'image au milieu de sa fenêtre ressemble
-    à celle d'avant son entrée. On compare, et on alerte — c'est un
-    avertissement, pas un échec : un chapitre peut légitimement peu changer.
+    Safety net behind the DOCTYPE check: if a card doesn't render for another
+    reason, the frame in the middle of its window looks like the one before its
+    entrance. We compare, and we warn — it's a warning, not a failure: a chapter
+    can legitimately change little.
     """
-    vus = 0
+    seen = 0
     for f in glob.glob(os.path.join(proj, 'compositions', '*.html')):
         base = os.path.splitext(os.path.basename(f))[0]
-        rendu = os.path.join(proj, 'renders', base + '-std.mp4')
-        if not os.path.exists(rendu): continue
+        render = os.path.join(proj, 'renders', base + '-std.mp4')
+        if not os.path.exists(render): continue
         html = open(f, encoding='utf-8').read()
         for m in re.finditer(r'data-composition-src="[^"]*/([^"/]+)\.html"\s*\n?\s*'
                              r'data-start="([\d.]+)"\s+data-duration="([\d.]+)"', html):
-            nom, t0, dur = m.group(1), float(m.group(2)), float(m.group(3))
-            vus += 1
-            av = max(0.0, t0 - 1.5)
-            ded = t0 + dur * 0.5
-            def gris(t):
+            name, t0, dur = m.group(1), float(m.group(2)), float(m.group(3))
+            seen += 1
+            before = max(0.0, t0 - 1.5)
+            during = t0 + dur * 0.5
+            def gray(t):
                 return subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', '%.3f' % t,
-                    '-i', rendu, '-frames:v', '1', '-vf', 'scale=48:27,format=gray',
+                    '-i', render, '-frames:v', '1', '-vf', 'scale=48:27,format=gray',
                     '-f', 'rawvideo', '-'], capture_output=True).stdout
-            a, b = gris(av), gris(ded)
+            a, b = gray(before), gray(during)
             if len(a) != len(b) or not a:
-                att('%s : image illisible pour %s' % (base, nom)); continue
-            ecart = sum(abs(x - y) for x, y in zip(a, b)) / len(a)
-            if ecart < 12:
-                att('%s : la carte « %s » ne change presque rien à l\'image '
-                    '(écart %.1f) — vérifier qu\'elle rend' % (base, nom, ecart))
+                warn('%s: unreadable frame for %s' % (base, name)); continue
+            delta = sum(abs(x - y) for x, y in zip(a, b)) / len(a)
+            if delta < 12:
+                warn('%s: the card "%s" barely changes the image '
+                     '(delta %.1f) — check that it renders' % (base, name, delta))
             else:
-                ok('%s : carte « %s » visible (écart %.0f)' % (base, nom, ecart))
-    if not vus:
-        att('aucune sous-composition déclarée dans les chapitres rendus')
+                ok('%s: card "%s" visible (delta %.0f)' % (base, name, delta))
+    if not seen:
+        warn('no sub-composition declared in the rendered chapters')
 
 # --------------------------------------------------------------------------
-def dernier_rendu(proj, master):
-    mot = 'master' if master else ''
+def latest_render(proj, master):
+    word = 'master' if master else ''
     c = [p for p in glob.glob(os.path.join(proj, 'renders', '*.mp4'))
-         if (mot in os.path.basename(p)) and 'egalise' not in p]
-    if not c: sys.exit('aucun rendu %s dans %s/renders' % (mot or '', proj))
+         if (word in os.path.basename(p)) and 'egalise' not in p]
+    if not c: sys.exit('no %s render in %s/renders' % (word or '', proj))
     return max(c, key=os.path.getmtime)
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--project', required=True)
     ap.add_argument('--master', action='store_true')
-    ap.add_argument('rendu', nargs='?')
+    ap.add_argument('render', nargs='?')
     a = ap.parse_args()
     proj = os.path.join(ROOT, 'video-projects', a.project)
-    rendu = a.rendu or dernier_rendu(proj, a.master)
-    print('projet : %s\nrendu  : %s\n' % (a.project, os.path.relpath(rendu, ROOT)))
-    print('— ce que le lint ne dit pas')
+    render = a.render or latest_render(proj, a.master)
+    print('project: %s\nrender : %s\n' % (a.project, os.path.relpath(render, ROOT)))
+    print('— what the lint doesn\'t say')
     doctype(proj)
-    eclats(proj)
-    print('\n— ce qui se voit')
-    depart_video(rendu)
-    bandes_noires(rendu)
-    print('\n— les animations')
-    cartes_visibles(proj)
-    print('\n%s — %d ok, %d problème(s), %d avertissement(s)'
-          % ('ÉCHEC' if KO else 'PASS', len(OK), len(KO), len(ATT)))
+    flash_frames(proj)
+    print('\n— what is visible')
+    video_start(render)
+    black_bars(render)
+    print('\n— the animations')
+    visible_cards(proj)
+    print('\n%s — %d ok, %d problem(s), %d warning(s)'
+          % ('FAIL' if KO else 'PASS', len(OK), len(KO), len(WARN)))
     sys.exit(1 if KO else 0)

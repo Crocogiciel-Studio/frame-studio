@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // scripts/snapshot-project.mjs
-// Copie la composition d'un projet dans .backup/<horodatage>/ avant qu'un agent
-// y touche.
+// Copies a project's composition into .backup/<timestamp>/ before an agent
+// touches it.
 //
-// Rien sous video-projects/ n'est suivi par git : une modification automatique
-// d'index.html n'aurait aucun retour en arrière. Ce filet coûte quelques
-// kilo-octets et une fraction de seconde, et il rend « envoyer au monteur »
-// rattrapable — c'est ce qui permet de lancer l'agent sans retenir sa respiration.
+// Nothing under video-projects/ is tracked by git: an automatic change to
+// index.html would have no way back. This net costs a few kilobytes and a
+// fraction of a second, and it makes "send to the editor" recoverable — that's
+// what lets you launch the agent without holding your breath.
 //
-// Usage : node scripts/snapshot-project.mjs <slug> [raison]
+// Usage: node scripts/snapshot-project.mjs <slug> [reason]
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,21 +16,21 @@ import path from 'node:path';
 const ROOT = path.dirname(import.meta.dirname);
 const PROJECTS = path.join(ROOT, 'video-projects');
 
-// Ce qui définit le montage. Les rendus et les assets n'y sont pas : lourds,
-// et régénérables ou intacts de toute façon.
+// What defines the edit. The renders and assets are not in it: heavy, and
+// regenerable or untouched anyway.
 const KEEP_FILES = ['index.html', 'meta.json', 'hyperframes.json', 'tokens.css', 'review.html'];
 const KEEP_DIRS = ['compositions', 'cards'];
 
 const slug = process.argv[2];
 const reason = process.argv[3] || '';
 if (!slug) {
-  console.error('usage : node scripts/snapshot-project.mjs <slug> [raison]');
+  console.error('usage: node scripts/snapshot-project.mjs <slug> [reason]');
   process.exit(2);
 }
 
 const projDir = path.join(PROJECTS, slug);
 if (!fs.existsSync(projDir)) {
-  console.error(`projet inconnu : ${slug}`);
+  console.error(`unknown project: ${slug}`);
   process.exit(2);
 }
 
@@ -62,6 +62,6 @@ for (const dir of KEEP_DIRS) {
   }
 }
 
-if (reason) fs.writeFileSync(path.join(dest, 'RAISON.txt'), reason + '\n');
+if (reason) fs.writeFileSync(path.join(dest, 'REASON.txt'), reason + '\n');
 
-console.log(`sauvegarde : ${count} fichier(s), ${(bytes / 1024).toFixed(0)} Ko → ${path.relative(ROOT, dest)}`);
+console.log(`snapshot: ${count} file(s), ${(bytes / 1024).toFixed(0)} KB → ${path.relative(ROOT, dest)}`);
