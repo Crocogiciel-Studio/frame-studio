@@ -72,9 +72,9 @@ function readSidecarDuration(dir, mp4Name) {
   return null;
 }
 
-// La convention de nommage est datée : AA-MM-JJ-sujet-en-kebab (CLAUDE.md).
-// La date sert à retrouver un projet dans le Finder, pas à le nommer : on la
-// sépare du titre plutôt que de la répéter dans chaque libellé.
+// The naming convention is dated: YY-MM-DD-subject-in-kebab (CLAUDE.md).
+// The date is for finding a project in the Finder, not for naming it: we split
+// it off the title rather than repeating it in every label.
 const DATED_RE = /^(\d{2})-(\d{2})-(\d{2})-(.+)$/;
 
 function splitSlug(slug) {
@@ -84,7 +84,7 @@ function splitSlug(slug) {
   return { date: `20${m[1]}-${m[2]}-${m[3]}`, rest: m[4] };
 }
 
-// Les sigles qu'un simple capitalize massacre ("Ia", "3d", "Os").
+// The acronyms a plain capitalize mangles ("Ia", "3d", "Os").
 const ACRONYMS = {
   ia: 'IA', ai: 'AI', os: 'OS', ugc: 'UGC', b2b: 'B2B', b2c: 'B2C',
   seo: 'SEO', cta: 'CTA', vsl: 'VSL', faq: 'FAQ', '3d': '3D', '2d': '2D', tiktok: 'TikTok',
@@ -102,9 +102,9 @@ function prettify(slug) {
     .join(' ');
 }
 
-// Regroupement par premier mot du sujet — la date est ignorée, sinon tous les
-// projets d'une même année tomberaient dans la famille « 26 », ce qui ne
-// regroupe rien. "demo-3d-maison" et "demo-style-dankieft" -> famille "demo".
+// Grouped by the subject's first word — the date is ignored, otherwise every
+// project from the same year would fall into the "26" family, which groups
+// nothing. "demo-3d-maison" and "demo-style-dankieft" -> family "demo".
 function familyOf(slug) {
   const head = splitSlug(slug).rest.split(/[-_\s]+/)[0].toLowerCase();
   return /^[a-z][a-z0-9]*$/.test(head) && head.length ? head : 'misc';
@@ -205,9 +205,9 @@ function buildInventory(slug) {
   }
 
   // --- cards/*.html ---
-  // Une composition = un livrable. Un projet en porte souvent plusieurs (quatre
-  // publicités tirées d'un même rush, plusieurs verticaux tirés d'une vidéo
-  // longue), et c'est ce qui décide du regroupement des rendus.
+  // One composition = one deliverable. A project often carries several (four
+  // ads from the same rush, several verticals from one long video), and that's
+  // what decides how renders are grouped.
   const compositionNames = readdirSafe(path.join(projDir, 'compositions'))
     .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.html'))
     .map((e) => e.name.replace(/\.html$/i, ''));
@@ -336,9 +336,9 @@ function buildInventory(slug) {
   if (metaStat && metaStat.isFile() && metaStat.size < 64 * 1024) {
     try {
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      // Les meta.json du workspace écrivent « title » ; le contrat d'origine
-      // disait « name ». On accepte les deux plutôt que de retomber
-      // silencieusement sur le slug embelli, comme c'était le cas.
+      // The workspace's meta.json files write "title"; the original contract
+      // said "name". We accept both rather than silently falling back to the
+      // prettified slug, as used to happen.
       const given = meta && (meta.title || meta.name);
       if (typeof given === 'string' && given.trim()) name = given.trim();
     } catch {
@@ -378,13 +378,13 @@ function detectTranscript(jsonCandidates) {
 }
 
 /**
- * Le rendu qu'on montre quand on ne montre qu'un rendu : la vignette de la
- * grille, le lecteur en tête de la page projet, la review.
+ * The render we show when we only show one: the grid thumbnail, the player at
+ * the top of the project page, the review.
  *
- * On préfère un master (-master.mp4) quand il en existe un : c'est le fichier
- * qui porte le niveau audio de publication, donc celui qu'on regarde pour
- * valider. À défaut, le plus récent. Même règle que scanReviews(), pour que le
- * hub ne propose jamais deux fichiers différents pour le même projet.
+ * We prefer a master (-master.mp4) when one exists: it's the file carrying the
+ * publication audio level, so the one you watch to sign off. Failing that, the
+ * most recent. Same rule as scanReviews(), so the hub never offers two
+ * different files for the same project.
  */
 const MASTER_RE = /-master\.(mp4|webm|mov)$/i;
 
@@ -393,8 +393,8 @@ function choosePreview(renders, projDir) {
   const sorted = renders.slice().sort((a, b) => b.mtime - a.mtime);
   const master = sorted.find((r) => MASTER_RE.test(r.file));
   const pick = master || sorted[0];
-  // Format : lu dans le cache media-info, jamais sondé ici (le relevé ne doit
-  // pas ouvrir de fichier média). Inconnu tant que ffprobe n'est pas passé.
+  // Format: read from the media-info cache, never probed here (the scan must
+  // not open a media file). Unknown until ffprobe has run.
   const info = projDir ? readCached(path.join(projDir, pick.file), pick.mtime) : null;
   return {
     file: pick.file,
@@ -407,23 +407,23 @@ function choosePreview(renders, projDir) {
     kind: pick.kind,
     durationMs: pick.durationMs || (info && info.dur ? Math.round(info.dur * 1000) : null),
     master: MASTER_RE.test(pick.file),
-    // vrai quand un rendu plus frais existe mais qu'on affiche le master :
-    // sans ça on croirait regarder le dernier état du montage.
+    // true when a fresher render exists but we're showing the master:
+    // without this you'd think you're watching the latest state of the edit.
     newerExists: !!master && sorted[0].file !== pick.file,
     newerFile: !!master && sorted[0].file !== pick.file ? sorted[0].file : null,
   };
 }
 
 /**
- * Idem, mais depuis un slug et avec le chemin absolu — utilisé par les
- * vignettes, qui doivent ouvrir le fichier avec ffmpeg.
+ * Same, but from a slug and with the absolute path — used by the thumbnails,
+ * which have to open the file with ffmpeg.
  */
 export function pickLatestRender(slug, file) {
   const inv = buildInventory(slug);
   if (!inv) return null;
-  // Un projet porte plusieurs livrables : on peut demander la vignette d'un
-  // rendu précis. Le fichier doit appartenir au projet — on ne le prend pas
-  // au mot, on le retrouve dans l'inventaire.
+  // A project carries several deliverables: you can ask for a specific
+  // render's thumbnail. The file must belong to the project — we don't take it
+  // at its word, we find it in the inventory.
   if (file) {
     const hit = inv.renders.find((r) => r.file === file);
     if (!hit) return null;
@@ -463,12 +463,12 @@ function toSummary(inv) {
       stale: r.stale,
     })),
     preview: choosePreview(inv.renders, inv.projDir),
-    // ce que « ne garder que les 3 derniers » libérerait sur ce projet
-    // les retours de review encore ouverts, pour la pastille de la grille
+    // what "keep only the 3 most recent" would free up on this project
+    // the review feedback still open, for the grid badge
     feedback: feedbackSummary(inv.projDir),
     deliverables: groupRenders(inv.renders, inv.compositionNames).map((d) => {
-      // mêmes informations que le rendu principal : format et durée viennent
-      // du cache media-info, jamais d'une lecture du fichier ici
+      // same information as the main render: format and duration come from
+      // the media-info cache, never from reading the file here
       const info = readCached(path.join(inv.projDir, d.latest.file), d.latest.mtime);
       return {
         id: d.id,
@@ -729,15 +729,15 @@ export function scanLibraries() {
 export { STAGE_IDS };
 
 /**
- * Les projets qui ont une interface de review (review.html) et au moins un
- * rendu à commenter. Alimente la vue Review du hub.
+ * The projects that have a review interface (review.html) and at least one
+ * render to comment on. Feeds the hub's Review view.
  *
- * Le rendu proposé par défaut est le plus récent, en préférant un master
- * (-master.mp4) quand il existe : c'est celui qu'on regarde pour valider,
- * puisque c'est lui qui porte le niveau audio de publication.
+ * The render offered by default is the most recent, preferring a master
+ * (-master.mp4) when one exists: it's the one you watch to sign off, since it
+ * carries the publication audio level.
  */
-// Garde les `perGroup` rendus les plus récents de chaque livrable, en
-// conservant l'ordre d'origine (le plus récent d'abord).
+// Keeps the `perGroup` most recent renders of each deliverable, preserving the
+// original order (most recent first).
 function capPerDeliverable(renders, perGroup) {
   const seen = new Map();
   return renders.filter((r) => {
@@ -774,14 +774,14 @@ export function scanReviews() {
         bytes: st.size,
         mtime: mtimeMs(st),
         master: /-master\.(mp4|webm|mov)$/i.test(r.name),
-        // à quel livrable appartient ce rendu : sur un projet qui porte quatre
-        // publicités, « le dernier rendu » ne veut rien dire sans ça
+        // which deliverable this render belongs to: on a project carrying four
+        // ads, "the latest render" means nothing without this
         deliverable: deliverableId(`renders/${r.name}`, comps),
       });
     }
     if (!hasReview && renders.length === 0) continue;
 
-    // le plus récent d'abord ; un master l'emporte sur un rendu de même heure
+    // most recent first; a master beats a render of the same time
     renders.sort((a, b) => (b.mtime - a.mtime) || (Number(b.master) - Number(a.master)));
     const latest = renders.find((r) => r.master) || renders[0] || null;
 
@@ -793,8 +793,8 @@ export function scanReviews() {
       reviewMtime: hasReview ? mtimeMs(reviewStat) : 0,
       renderCount: renders.length,
       latest,
-      // Plafond PAR LIVRABLE, et non sur le tas : à 24 rendus à plat, un projet
-      // qui porte onze publicités n'en montrait plus que cinq dans la review.
+      // Cap PER DELIVERABLE, not on the pile: at 24 renders flat, a project
+      // carrying eleven ads only showed five of them in the review.
       renders: capPerDeliverable(renders, 8),
     });
   }
@@ -807,9 +807,9 @@ export function scanReviews() {
 }
 
 /**
- * Les cartes d'un style, lues depuis style-library/registry.json.
- * Alimente la vue « un style » du hub : chaque carte est une composition
- * autonome, donc on peut la prévisualiser telle quelle dans une iframe.
+ * A style's cards, read from style-library/registry.json.
+ * Feeds the hub's "one style" view: each card is a self-contained composition,
+ * so it can be previewed as-is in an iframe.
  */
 export function scanStyle(styleId) {
   let reg;
@@ -822,17 +822,17 @@ export function scanStyle(styleId) {
   if (!style) return null;
 
   const cards = (style.cards || []).map((c) => {
-    // Le registre stocke déjà le dossier du style dans c.file
-    // ("10-maison/cards/..."), mais les style.json individuels le donnent
-    // parfois sans ("cards/..."). On accepte les deux.
+    // The registry already stores the style folder in c.file
+    // ("10-maison/cards/..."), but the individual style.json files sometimes
+    // give it without ("cards/..."). We accept both.
     const rel = String(c.file || '').replace(/^\/+/, '');
     const wsPath = rel.startsWith(style.folder + '/')
       ? `style-library/${rel}`
       : `style-library/${style.folder}/${rel}`;
     const st = statSafe(path.join(ROOT, wsPath));
-    // Orientation de la carte : data-width/data-height lus en tête du HTML.
-    // Les styles reels (12, 13) sont en 1080x1920 — sans ça, la vignette
-    // 320x180 recadre une carte verticale au lieu de la réduire.
+    // Card orientation: data-width/data-height read from the top of the HTML.
+    // The reel styles (12, 13) are 1080x1920 — without this, the 320x180
+    // thumbnail crops a vertical card instead of scaling it down.
     let w = null, h = null;
     if (st && st.isFile()) {
       try {

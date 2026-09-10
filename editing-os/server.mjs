@@ -20,12 +20,12 @@ import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
 
-/* Note : le hub n'injecte PAS le moteur HyperFrames dans les compositions qu'il
-   sert. Il l'a fait un temps, pour un éditeur maison depuis remplacé par le
-   Studio — et ça figeait les aperçus de la bibliothèque : le moteur prend
-   possession de la timeline et la met en pause, alors que ces vignettes la
-   jouent elles-mêmes. Une composition servie par /workspace/ est donc nue, et
-   c'est le Studio (lib/studio.mjs) qui apporte le moteur quand il en faut un. */
+/* Note: the hub does NOT inject the HyperFrames engine into the compositions it
+   serves. It did for a while, for a homegrown editor since replaced by the
+   Studio — and that froze the library previews: the engine takes ownership of
+   the timeline and pauses it, while those thumbnails play it themselves. So a
+   composition served by /workspace/ is bare, and it's the Studio
+   (lib/studio.mjs) that brings the engine when one is needed. */
 
 const DEFAULT_PORT = 4200;
 const PORT = Number(process.env.PORT) || DEFAULT_PORT;
@@ -43,11 +43,11 @@ function rescan() {
 }
 
 /**
- * Sonde en tâche de fond le format des rendus qu'on ne connaît pas encore.
- * Le relevé lui-même reste purement statistique (readdir + stat) ; ffprobe
- * tourne à côté, une fois par rendu, et le snapshot est invalidé quand il a
- * appris quelque chose — le filtre « format » se remplit donc tout seul au
- * premier chargement, sans jamais ralentir /api/state.
+ * Probes render formats we don't know yet, in the background.
+ * The scan itself stays purely stat-based (readdir + stat); ffprobe runs
+ * alongside, once per render, and the snapshot is invalidated when it has
+ * learned something — so the "format" filter fills itself in on first load,
+ * without ever slowing down /api/state.
  */
 let warming = false;
 function warmMediaInfo(state) {
@@ -67,7 +67,7 @@ function warmMediaInfo(state) {
   Promise.all(todo.map((t) => ensureInfo(t.abs, t.mtime)))
     .then((results) => {
       warming = false;
-      // au moins un format appris : le prochain appel repart d'un relevé frais
+      // at least one format learned: the next call starts from a fresh scan
       if (results.some(Boolean)) snapshot = null;
     })
     .catch(() => { warming = false; });
@@ -145,12 +145,11 @@ function serveStatic(req, res, urlPath) {
       return;
     }
     const ext = path.extname(abs).toLowerCase();
-    // no-store sur l'interface, pas seulement no-cache : le hub est servi en
-    // local et ses fichiers changent souvent. Avec no-cache, le navigateur
-    // gardait encore des copies (revalidation manquée dans une iframe), et une
-    // correction restait invisible jusqu'à un rechargement forcé — ça a piégé
-    // deux fois sur la review. Les vignettes, elles, restent immuables : leur
-    // URL porte le mtime du rendu.
+    // no-store on the UI, not just no-cache: the hub is served locally and its
+    // files change often. With no-cache, the browser still kept copies (missed
+    // revalidation in an iframe), and a fix stayed invisible until a forced
+    // reload — that caught us twice on the review. The thumbnails, on the other
+    // hand, stay immutable: their URL carries the render's mtime.
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': 'no-store, must-revalidate',
@@ -160,20 +159,19 @@ function serveStatic(req, res, urlPath) {
 }
 
 /**
- * Sert un fichier du workspace sous /workspace/<chemin relatif à ROOT>.
- * Nécessaire pour la vue Review : review.html vit dans le projet, pas dans
- * public/, et il lit son MP4 à côté de lui.
+ * Serves a workspace file under /workspace/<path relative to ROOT>.
+ * Needed for the Review view: review.html lives in the project, not in
+ * public/, and it reads its MP4 next to it.
  *
- * Le support des Range requests n'est pas optionnel ici — sans lui, la barre
- * de progression d'une vidéo ne répond pas et on ne peut pas naviguer image
- * par image. (C'est exactement pour ça que le CLAUDE.md interdit python
- * http.server pour prévisualiser un rendu.)
+ * Range request support is not optional here — without it a video's progress
+ * bar doesn't respond and you can't step frame by frame. (That's exactly why
+ * CLAUDE.md forbids python http.server for previewing a render.)
  */
 function serveWorkspace(req, res, urlPath) {
   const rel = decodeURIComponent(urlPath.replace(/^\/workspace\/?/, ''));
   if (!rel) { sendError(res, 400, 'Bad path'); return; }
   const abs = path.join(ROOT, rel);
-  // confiné au workspace, quoi qu'il arrive
+  // confined to the workspace, no matter what
   if (!abs.startsWith(ROOT + path.sep)) { sendError(res, 403, 'Forbidden'); return; }
 
   fs.stat(abs, (err, st) => {
@@ -261,13 +259,13 @@ async function handleReveal(req, res) {
 }
 
 /**
- * Vignette du dernier rendu d'un projet.
- *   /api/thumb/<slug>            -> image fixe (jpg)
- *   /api/thumb/<slug>?kind=loop  -> boucle animée (gif), pour le survol
+ * Thumbnail of a project's latest render.
+ *   /api/thumb/<slug>            -> still image (jpg)
+ *   /api/thumb/<slug>?kind=loop  -> animated loop (gif), for hover
  *
- * Générée par ffmpeg à la première demande puis servie depuis .cache/. L'URL
- * porte ?v=<mtime>, donc on peut la déclarer immuable : un nouveau rendu
- * change l'URL, le navigateur ne sert jamais une vignette périmée.
+ * Generated by ffmpeg on first request then served from .cache/. The URL
+ * carries ?v=<mtime>, so it can be declared immutable: a new render changes
+ * the URL, the browser never serves a stale thumbnail.
  */
 async function handleThumb(req, res, slug, kind, file) {
   const render = pickLatestRender(slug, file);
@@ -285,20 +283,20 @@ async function handleThumb(req, res, slug, kind, file) {
 }
 
 /**
- * Rangement des rendus d'un projet : on ne garde que les N plus récents.
+ * Pruning a project's renders: keep only the N most recent.
  *
- * GET  /api/prune/<slug>?keep=3   -> ce qui partirait, sans rien toucher
- * POST /api/prune                 -> l'applique (corbeille du système)
+ * GET  /api/prune/<slug>?keep=3   -> what would go, without touching anything
+ * POST /api/prune                 -> applies it (system Trash)
  *
- * Deux appels séparés, et pas un seul : l'interface montre d'abord la liste
- * exacte des fichiers et l'espace libéré, l'action n'est envoyée qu'après.
- * Rien n'est jamais rangé automatiquement — un rendu qu'on croyait périmé est
- * parfois celui qu'on allait publier.
+ * Two separate calls, not one: the UI first shows the exact list of files and
+ * the space freed, the action is only sent after. Nothing is ever pruned
+ * automatically — a render you thought was stale is sometimes the one you were
+ * about to publish.
  */
 function prunePlanFor(slug, keep) {
   const detail = buildProjectDetail(slug);
   if (!detail) return null;
-  // par livrable : un projet porte souvent plusieurs vidéos différentes
+  // per deliverable: a project often carries several different videos
   const plan = planPrune(detail.renders, keep, detail.compositions || []);
   return { slug, absPath: detail.absPath, ...plan };
 }
@@ -318,21 +316,21 @@ async function handlePrune(req, res) {
   if (!plan) { sendError(res, 404, 'Unknown project'); return; }
   if (!plan.remove.length) { sendJSON(res, 200, { ok: true, moved: [], failed: [], freedBytes: 0 }); return; }
   const result = applyPrune(plan.absPath, plan);
-  snapshot = null; // les tailles sur disque viennent de changer
+  snapshot = null; // the on-disk sizes just changed
   sendJSON(res, 200, { ok: true, ...result });
 }
 
 /**
- * Le même rangement, mais sur tout l'espace de travail.
+ * The same pruning, but across the whole workspace.
  *
- * GET  /api/prune-all?keep=3  -> ce qui partirait, projet par projet
- * POST /api/prune-all         -> l'applique
+ * GET  /api/prune-all?keep=3  -> what would go, project by project
+ * POST /api/prune-all         -> applies it
  *
- * La tuile « Disque rendus » de Mission Control annonçait un volume à ranger
- * sans offrir de geste : le ménage ne se faisait que projet par projet, et
- * l'essentiel du volume se concentre toujours sur un ou deux projets qu'il
- * fallait aller chercher. Même garde-fous qu'au singulier : la liste d'abord,
- * l'action ensuite, les masters et les livraisons intouchés, corbeille système.
+ * Mission Control's "Render disk" tile announced a volume to clean up without
+ * offering a gesture: cleanup only happened project by project, and most of the
+ * volume is always concentrated in one or two projects you had to go find.
+ * Same guardrails as the singular: the list first, the action after, masters
+ * and deliveries untouched, system Trash.
  */
 function prunePlanAll(keep) {
   const projects = [];
@@ -372,14 +370,14 @@ async function handlePruneAll(req, res) {
       : plan.remove.filter((r) => result.moved.includes(r.file))
         .reduce((n, r) => n + (r.bytes || 0), 0);
   }
-  snapshot = null; // les tailles sur disque viennent de changer
+  snapshot = null; // the on-disk sizes just changed
   sendJSON(res, 200, { ok: true, moved, failed, freedBytes, projects: all.projects.length });
 }
 
 /**
- * Retours de review, écrits dans le projet (video-projects/<slug>/review/).
- * L'interface de review les enregistre à chaque note : plus de copier-coller
- * pour les faire arriver jusqu'à une session, et ils survivent au navigateur.
+ * Review feedback, written into the project (video-projects/<slug>/review/).
+ * The review interface saves it on every note: no more copy-paste to get it to
+ * a session, and it survives the browser.
  */
 function projDirFor(slug) {
   if (!slug || slug.includes('/') || slug.includes('..')) return null;
@@ -404,14 +402,14 @@ async function handleFeedbackWrite(req, res, done) {
     ? setFeedbackDone(dir, body.render, body.done)
     : writeFeedback(dir, body.render, body.notes);
   if (!result) { sendError(res, 404, 'No feedback for this render'); return; }
-  snapshot = null; // la pastille de la grille change
+  snapshot = null; // the grid badge changes
   sendJSON(res, 200, { ok: true, feedback: result });
 }
 
 /**
- * Actions du pipeline lancées depuis le hub (lint, rendu, master, vérif).
- * La liste est fermée et vit dans lib/jobs.mjs ; le serveur ne fait que
- * transmettre un identifiant d'action et un slug.
+ * Pipeline actions launched from the hub (lint, render, master, verify).
+ * The list is closed and lives in lib/jobs.mjs; the server only passes an
+ * action id and a slug.
  */
 async function handleRun(req, res) {
   let body;
@@ -424,21 +422,22 @@ async function handleRun(req, res) {
   }
   const slug = typeof body.slug === 'string' ? body.slug : '';
   if (!projDirFor(slug)) { sendError(res, 404, 'Unknown project'); return; }
-  // Le livrable visé : sa composition (ce qu'on rend) et son dernier rendu (ce
-  // qu'on masterise ou vérifie). Validés contre le projet, jamais pris au mot.
+  // The targeted deliverable: its composition (what we render) and its latest
+  // render (what we master or verify). Validated against the project, never
+  // taken at face value.
   const detail = buildProjectDetail(slug);
   const comps = (detail && detail.compositions) || [];
   const composition = comps.includes(String(body.composition || '')) ? String(body.composition) : null;
   const known = (detail && detail.renders || []).some((r) => r.file === body.file);
-  // Réglages d'encodage du projet : meta.json, bloc `render`
+  // The project's encoding settings: meta.json, `render` block
   let renderCfg = {};
   try {
     const meta = JSON.parse(fs.readFileSync(path.join(ROOT, 'video-projects', slug, 'meta.json'), 'utf8'));
     if (meta && typeof meta.render === 'object' && meta.render) renderCfg = { ...meta.render };
-    // Les scaffolds de format déclarent leur fps à la racine du meta.json :
-    // on l'accepte là aussi, sinon la moitié des projets ne serait pas lue.
+    // The format scaffolds declare their fps at the root of meta.json:
+    // we accept it there too, otherwise half the projects wouldn't be read.
     if (renderCfg.fps == null && Number(meta && meta.fps)) renderCfg.fps = Number(meta.fps);
-  } catch { /* pas de meta.json : les défauts s'appliquent */ }
+  } catch { /* no meta.json: the defaults apply */ }
 
   const file = known ? String(body.file) : null;
   const deliverable = file ? deliverableId(file, comps) : null;
@@ -449,10 +448,10 @@ async function handleRun(req, res) {
     render: renderCfg,
   };
 
-  // « Envoyer au monteur » : on assemble le bon de commande à partir des
-  // retours de ce rendu, et on réserve le numéro de la version suivante. Sans
-  // retour, il n'y a rien à envoyer — on le dit plutôt que de lancer un agent
-  // devant une page blanche.
+  // "Send to the editor": we assemble the work order from this render's
+  // feedback, and reserve the next version number. With no feedback, there's
+  // nothing to send — we say so rather than launching an agent in front of a
+  // blank page.
   let feedbackRender = null;
   if (String(body.action || '') === 'send-to-editor') {
     const dir = projDirFor(slug);
@@ -460,7 +459,7 @@ async function handleRun(req, res) {
     const files = readFeedback(dir);
     const lot = files.find((f) => f.render === wanted && f.notes.length && !f.done)
       || files.find((f) => f.notes.length && !f.done);
-    if (!lot) { sendError(res, 409, 'aucun retour à envoyer sur ce projet'); return; }
+    if (!lot) { sendError(res, 409, 'no feedback to send on this project'); return; }
     feedbackRender = lot.render;
     ctx.nextRender = nextVersionName(detail, deliverable || deliverableId(lot.render, comps));
     const brief = writeBrief(dir, slug, lot, {
@@ -468,17 +467,17 @@ async function handleRun(req, res) {
       nextRender: ctx.nextRender,
     });
     ctx.brief = brief.text;
-    // Le brief reste sur le disque quoi qu'il arrive : si l'agent ne démarre
-    // pas, il y a toujours un fichier prêt à coller dans une conversation.
+    // The brief stays on disk no matter what: if the agent doesn't start,
+    // there's still a file ready to paste into a conversation.
     ctx.briefRel = brief.rel;
   }
 
   const { job, error } = startJob(ROOT, slug, String(body.action || ''), (done) => {
-    snapshot = null; // un rendu vient de changer le contenu de renders/
-    // Les retours ne sont classés que si la nouvelle version est bien sortie :
-    // un échec en cours de route les laisse ouverts, ce qui est le bon défaut.
+    snapshot = null; // a render just changed the contents of renders/
+    // The feedback is only marked handled if the new version actually came
+    // out: a failure along the way leaves it open, which is the right default.
     if (feedbackRender && done.status === 'done') {
-      try { setFeedbackDone(projDirFor(slug), feedbackRender, true); } catch { /* sans gravité */ }
+      try { setFeedbackDone(projDirFor(slug), feedbackRender, true); } catch { /* not important */ }
     }
   }, ctx);
   if (error) { sendError(res, 409, error); return; }
@@ -486,13 +485,13 @@ async function handleRun(req, res) {
 }
 
 /**
- * Le nom de la prochaine version d'un livrable : on relit les numéros déjà
- * sortis et on prend le suivant. Écraser `draft.mp4` à chaque passage
- * empêcherait de comparer deux versions dans la review, qui est justement ce
- * qu'on y fait.
+ * The name of a deliverable's next version: we re-read the numbers already
+ * shipped and take the next one. Overwriting `draft.mp4` on every pass would
+ * stop you comparing two versions in the review, which is exactly what it's
+ * for.
  */
 function nextVersionName(detail, deliverable) {
-  const base = deliverable || 'rendu';
+  const base = deliverable || 'render';
   let max = 0;
   for (const r of (detail && detail.renders) || []) {
     const m = /-v(\d+)/i.exec(path.basename(r.file));
@@ -504,12 +503,12 @@ function nextVersionName(detail, deliverable) {
 }
 
 /**
- * Retouche visuelle : écrit un lot de modifications dans la source d'une
- * composition. Le fichier visé est toujours `index.html` ou
- * `compositions/<nom>.html` DU projet — jamais un chemin venu du navigateur.
+ * Visual edit: writes a batch of changes into a composition's source. The
+ * targeted file is always `index.html` or `compositions/<name>.html` OF THE
+ * project — never a path coming from the browser.
  *
- * Une sauvegarde part dans .backup/ avant la première écriture de la session
- * d'édition : ce qu'on touche ici n'est pas suivi par git.
+ * A snapshot goes to .backup/ before the first write of the editing session:
+ * what we touch here is not tracked by git.
  */
 function compositionAbs(slug, file) {
   const projDir = projDirFor(slug);
@@ -540,13 +539,13 @@ async function handleEdit(req, res) {
   if (!abs) { sendError(res, 400, 'Fichier de composition invalide'); return; }
 
   const edits = Array.isArray(body.edits) ? body.edits : [];
-  if (!edits.length) { sendError(res, 400, 'Aucune retouche'); return; }
+  if (!edits.length) { sendError(res, 400, 'No edits'); return; }
 
-  // Garde-fou : le moteur HyperFrames tamponne des `data-start`/`data-duration`
-  // fictifs sur les éléments qui n'en ont pas, dans l'aperçu. Les écrire dans la
-  // source transformerait une animation en clip chronométré — l'élément
-  // disparaîtrait du début de la vidéo au rendu. On refuse donc de CRÉER ces
-  // attributs : on ne fait que modifier ceux qui existent déjà.
+  // Guardrail: the HyperFrames engine stamps fake `data-start`/`data-duration`
+  // onto elements that don't have them, in the preview. Writing them into the
+  // source would turn an animation into a timed clip — the element would
+  // disappear from the start of the video at render time. So we refuse to
+  // CREATE those attributes: we only modify the ones that already exist.
   const src = fs.readFileSync(abs, 'utf8');
   for (const e of edits) {
     for (const name of Object.keys((e && e.attrs) || {})) {
@@ -554,30 +553,30 @@ async function handleEdit(req, res) {
       const tag = new RegExp(`<[a-zA-Z][^>]*(^|\\s)id\\s*=\\s*"${String(e.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`)
         .exec(src);
       if (!tag || !new RegExp(`\\s${name}\\s*=`).test(tag[0])) {
-        sendError(res, 409, `#${e.id} n'a pas de ${name} dans la source : son timing vit dans la ` +
-          `timeline GSAP, pas dans un attribut. Créer l'attribut le ferait disparaître au rendu.`);
+        sendError(res, 409, `#${e.id} has no ${name} in the source: its timing lives in the ` +
+          `GSAP timeline, not in an attribute. Creating the attribute would make it disappear at render time.`);
         return;
       }
     }
   }
 
-  // sauvegarde avant d'écrire — le script est le même que pour le monteur
+  // snapshot before writing — the script is the same as for the editor
   const snap = spawnSync('node',
-    [path.join(ROOT, 'scripts', 'snapshot-project.mjs'), slug, 'avant retouche visuelle'],
+    [path.join(ROOT, 'scripts', 'snapshot-project.mjs'), slug, 'before visual edit'],
     { cwd: ROOT, encoding: 'utf8' });
 
   try {
     const result = applyEdits(abs, edits);
-    snapshot = null; // la composition a changé : les rendus deviennent périmés
+    snapshot = null; // the composition changed: the renders become stale
     sendJSON(res, 200, { ok: true, ...result, backup: (snap.stdout || '').trim() });
   } catch (e) {
-    sendError(res, 409, e && e.message ? e.message : 'retouche impossible');
+    sendError(res, 409, e && e.message ? e.message : 'edit failed');
   }
 }
 
 /**
- * Le Studio HyperFrames d'un projet. Le hub ne le refait pas : il l'ouvre, le
- * retrouve et le ferme. Voir lib/studio.mjs pour le pourquoi.
+ * A project's HyperFrames Studio. The hub doesn't rebuild it: it opens it,
+ * finds it and closes it. See lib/studio.mjs for the why.
  */
 async function handleStudio(req, res, slug, method) {
   const projDir = projDirFor(slug);
@@ -589,10 +588,10 @@ async function handleStudio(req, res, slug, method) {
   }
 
   const r = await openStudio(projDir, {
-    // Le Studio réécrit des data-hf-id dans la source dès qu'il sert la
-    // composition : on prend une photo avant, comme pour toute écriture.
+    // The Studio rewrites data-hf-id into the source as soon as it serves the
+    // composition: we take a snapshot before, as for any write.
     snapshot: () => spawnSync('node',
-      [path.join(ROOT, 'scripts', 'snapshot-project.mjs'), slug, 'avant ouverture du Studio'],
+      [path.join(ROOT, 'scripts', 'snapshot-project.mjs'), slug, 'before opening the Studio'],
       { cwd: ROOT, encoding: 'utf8' }),
   });
   if (r.error) { sendError(res, 500, r.error); return; }
@@ -640,8 +639,8 @@ const server = http.createServer(async (req, res) => {
         removeCount: all.removeCount,
         freeBytes: all.freeBytes,
         protected: all.protected,
-        // un résumé par projet : la liste complète des 48 fichiers n'aide
-        // personne à décider, le volume et le nom du projet si
+        // a summary per project: the full list of 48 files helps no one
+        // decide, the volume and the project name do
         projects: all.projects.map((p) => ({
           slug: p.slug,
           removed: p.remove.length,
@@ -752,7 +751,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname === '/api/reviews') {
-      getSnapshot(); // garde le snapshot chaud/cohérent
+      getSnapshot(); // keeps the snapshot warm/consistent
       sendJSON(res, 200, scanReviews());
       return;
     }
