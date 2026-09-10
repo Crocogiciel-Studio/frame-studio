@@ -1,40 +1,40 @@
 // editing-os/lib/studio.mjs
-// Lancer, retrouver et arrêter le Studio HyperFrames, un par projet.
+// Launch, find and stop the HyperFrames Studio, one per project.
 //
-// Pourquoi le Studio et pas un éditeur maison : il fait déjà tout ce qu'on
-// voulait, et mieux — timeline à pistes avec images-clés par propriété, rasoir,
-// aimantation, mixeur audio avec formes d'onde, inspecteur, lint, export. Et
-// surtout il ÉCRIT dans la source par une API transactionnelle qui sauvegarde
-// avant chaque écriture (.hyperframes/backup) et annule le lot si un fichier
-// résiste. Refaire ça à côté, c'était doubler le travail en moins sûr.
+// Why the Studio and not a homegrown editor: it already does everything we
+// wanted, and better — track timeline with per-property keyframes, razor,
+// snapping, an audio mixer with waveforms, inspector, lint, export. And above
+// all it WRITES to source through a transactional API that snapshots before
+// every write (.hyperframes/backup) and rolls the batch back if a file resists.
+// Rebuilding that alongside meant doubling the work, less safely.
 //
-// Ce que le hub garde pour lui : la vue de tous les projets et de leurs
-// livrables, la review horodatée qui devient un brief, et les actions du
-// pipeline. Le Studio ne sait rien de tout ça.
+// What the hub keeps for itself: the view of all projects and their
+// deliverables, the timestamped review that becomes a brief, and the pipeline
+// actions. The Studio knows nothing about any of that.
 //
-// Trois choses à savoir, toutes vérifiées à l'exécution :
+// Three things to know, all verified at runtime:
 //
-//  1. Le Studio détaché SURVIT au hub (`detached: true`, PPID 1). Il ne peut
-//     donc pas vivre dans jobs.mjs, où une action bloque le projet jusqu'à la
-//     sortie du process — un Studio ouvert y interdirait rendu et vérification.
-//  2. Il n'expose AUCUN en-tête CORS : le navigateur du hub ne pourra jamais
-//     lire son API. Tout dialogue passe par ce module, côté serveur.
-//  3. Ouvrir un Studio coûte 400 à 600 Mo (il lance son propre pool Chrome).
-//     D'où le plafond et la purge du plus ancien.
+//  1. The detached Studio SURVIVES the hub (`detached: true`, PPID 1). So it
+//     cannot live in jobs.mjs, where an action blocks the project until the
+//     process exits — an open Studio would forbid render and verification there.
+//  2. It exposes NO CORS header: the hub's browser can never read its API. All
+//     dialogue goes through this module, server-side.
+//  3. Opening a Studio costs 400 to 600 MB (it launches its own Chrome pool).
+//     Hence the cap and the eviction of the oldest.
 
 import http from 'node:http';
 import path from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 
 const BASE_PORT = 3900;
-// EXACTEMENT la fenêtre que balaie la CLI depuis --port : au-delà, on louperait
-// un studio qu'elle a placé plus loin, et on en lancerait un doublon.
+// EXACTLY the window the CLI scans from --port: beyond it, we'd miss a studio
+// it placed further out, and we'd launch a duplicate.
 const SPAN = 100;
 const MAX_OPEN = 3;
 
-const lastUsed = new Map(); // projectDir -> horodatage
+const lastUsed = new Map(); // projectDir -> timestamp
 
-/** Le serveur répond-il déjà sur sa page ? */
+/** Is the server already responding on its page? */
 function ready(port, timeoutMs = 500) {
   return new Promise((resolve) => {
     const req = http.get({ host: '127.0.0.1', port, path: '/', timeout: timeoutMs }, (res) => {
@@ -46,7 +46,7 @@ function ready(port, timeoutMs = 500) {
   });
 }
 
-/** Interroge un port : est-ce un Studio, et pour quel projet ? */
+/** Query a port: is it a Studio, and for which project? */
 function probe(port, timeoutMs = 300) {
   return new Promise((resolve) => {
     const req = http.get(
@@ -70,10 +70,10 @@ function probe(port, timeoutMs = 300) {
 }
 
 /**
- * Les Studios réellement vivants. On sonde les ports plutôt que de lire les
- * fichiers de session de la CLI : un studio orphelin (session perdue, process
- * encore là) est invisible aux fichiers mais bien présent sur son port — et
- * c'est exactement celui qui mange 400 Mo pour rien.
+ * The Studios actually alive. We probe the ports rather than reading the CLI's
+ * session files: an orphaned studio (lost session, process still there) is
+ * invisible to the files but very much present on its port — and it's exactly
+ * the one eating 400 MB for nothing.
  */
 export async function list() {
   const found = [];
@@ -92,13 +92,13 @@ export async function findFor(projDir) {
 }
 
 /**
- * Ouvre le Studio d'un projet, ou rend celui qui tourne déjà (la CLI est
- * idempotente par projet : relancer réutilise le même process).
+ * Opens a project's Studio, or returns the one already running (the CLI is
+ * idempotent per project: relaunching reuses the same process).
  *
- * `snapshot` est appelé avant le premier lancement. Ce n'est pas de la
- * précaution excessive : le Studio réécrit des attributs `data-hf-id` dans les
- * fichiers source dès qu'il sert la composition. C'est bénin, mais ça modifie
- * des fichiers, et on ne fait pas ça dans le dos de quelqu'un.
+ * `snapshot` is called before the first launch. It's not excessive caution:
+ * the Studio rewrites `data-hf-id` attributes into the source files as soon as
+ * it serves the composition. It's benign, but it modifies files, and we don't
+ * do that behind someone's back.
  */
 export async function open(projDir, { snapshot } = {}) {
   const existing = await findFor(projDir);
@@ -116,24 +116,23 @@ export async function open(projDir, { snapshot } = {}) {
     { cwd: projDir, encoding: 'utf8', timeout: 60000 });
   if (r.error) return { error: r.error.message };
 
-  // Le port annoncé n'est pas fiable (la CLI saute les ports pris) : on cherche
-  // le studio par son projectDir, en laissant le temps au serveur d'écouter.
+  // The announced port is not reliable (the CLI skips taken ports): we look for
+  // the studio by its projectDir, giving the server time to start listening.
   for (let i = 0; i < 20; i++) {
     const s = await findFor(projDir);
     if (s) {
       lastUsed.set(path.resolve(projDir), Date.now());
-      // Répondre sur /__hyperframes_config ne veut pas dire servir l'interface :
-      // rendre la main trop tôt donnait une iframe blanche qu'il fallait
-      // recharger à la main.
+      // Responding on /__hyperframes_config does not mean serving the UI:
+      // handing back too early gave a blank iframe you had to reload by hand.
       await settle(s.port);
       return { ...s, reused: false, url: `http://127.0.0.1:${s.port}` };
     }
     await new Promise((res) => setTimeout(res, 400));
   }
-  return { error: (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ') || 'studio introuvable après lancement' };
+  return { error: (r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' ') || 'studio not found after launch' };
 }
 
-/** Attend que la page du Studio réponde, quelques secondes au plus. */
+/** Waits for the Studio page to respond, a few seconds at most. */
 async function settle(port) {
   for (let i = 0; i < 12; i++) {
     if (await ready(port)) return true;
@@ -152,7 +151,7 @@ export function close(projDir) {
   });
 }
 
-/** Au-delà du plafond, on ferme le Studio le moins récemment ouvert. */
+/** Past the cap, close the least recently opened Studio. */
 async function evictIfNeeded() {
   const open_ = await list();
   if (open_.length < MAX_OPEN) return;

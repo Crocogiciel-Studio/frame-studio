@@ -1,14 +1,13 @@
 // editing-os/lib/thumbs.mjs
-// Vignettes des rendus : une image fixe (poster) et une boucle animée (gif).
+// Render thumbnails: a still image (poster) and an animated loop (gif).
 //
-// Pourquoi côté serveur : la grille des projets doit dire en un coup d'œil DE
-// QUELLE vidéo il s'agit. Un <video> par carte ferait décoder cinq MP4 pour
-// afficher cinq images — on extrait donc une frame avec ffmpeg, une seule fois,
-// et on la met en cache sur disque.
+// Why server-side: the project grid has to say at a glance WHICH video it is. A
+// <video> per card would decode five MP4s to show five images — so we extract
+// one frame with ffmpeg, once, and cache it on disk.
 //
-// Le cache est indexé par (fichier, mtime) : un nouveau rendu produit une
-// nouvelle clé, donc rien à invalider à la main. Les entrées d'un rendu
-// précédent sont balayées à la génération suivante du même projet.
+// The cache is keyed by (file, mtime): a new render produces a new key, so
+// there's nothing to invalidate by hand. Entries from a previous render are
+// swept on the next generation for the same project.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +17,8 @@ import { ensureInfo } from './media-info.mjs';
 
 const CACHE_DIR = path.join(import.meta.dirname, '..', '.cache', 'thumbs');
 
-// Une génération à la fois par clé : deux cartes qui demandent la même vignette
-// au chargement ne doivent pas lancer deux ffmpeg.
+// One generation at a time per key: two cards requesting the same thumbnail on
+// load must not launch two ffmpeg processes.
 const inFlight = new Map();
 
 function run(cmd, args, timeout) {
@@ -39,25 +38,25 @@ function safeKey(s) {
   return String(s).replace(/[^a-zA-Z0-9._-]+/g, '_');
 }
 
-// La durée vient du même cache que les dimensions : un seul ffprobe par rendu
-// sert la vignette et le filtre par format.
+// The duration comes from the same cache as the dimensions: one ffprobe per
+// render serves the thumbnail and the format filter.
 async function probeDuration(abs, mtime) {
   const info = await ensureInfo(abs, mtime);
   return info && info.dur ? info.dur : null;
 }
 
-// Le premier plan d'un reel est souvent un fondu ou une carte d'intro : à 22%
-// de la durée on est déjà dans le vif du sujet, ce qui rend la vignette
-// reconnaissable. On reste borné pour les rendus très longs.
+// A reel's first shot is often a fade or an intro card: at 22% of the duration
+// you're already into the substance, which makes the thumbnail recognizable. We
+// stay bounded for very long renders.
 function sampleTime(duration) {
   if (!duration) return 1.5;
   return Math.min(Math.max(duration * 0.22, 0.4), 30);
 }
 
-// Balaye les vignettes d'un projet qui ne correspondent plus au rendu courant.
-// On garde TOUT ce qui porte le stem du rendu courant, pas seulement le fichier
-// qu'on vient d'écrire : le poster et la boucle partagent ce stem et ne doivent
-// pas se chasser l'un l'autre.
+// Sweeps the thumbnails of a project that no longer match the current render.
+// We keep EVERYTHING that carries the current render's stem, not just the file
+// we just wrote: the poster and the loop share that stem and must not chase
+// each other out.
 function sweep(slug, keepStem) {
   let entries;
   try {
@@ -71,23 +70,23 @@ function sweep(slug, keepStem) {
     try {
       fs.unlinkSync(path.join(CACHE_DIR, name));
     } catch {
-      /* le cache n'est jamais critique */
+      /* the cache is never critical */
     }
   }
 }
 
 /**
- * Chemin d'une vignette, générée à la demande puis servie depuis le cache.
+ * Path to a thumbnail, generated on demand then served from the cache.
  *
- * kind: 'poster' (jpg, une frame) ou 'loop' (webp animé, ~2,4 s à 10 fps).
- * Renvoie le chemin absolu du fichier, ou null si ffmpeg n'a pas pu produire
- * l'image (ffmpeg absent, rendu illisible) — l'appelant répond alors 404 et
- * l'interface se contente du bloc vide.
+ * kind: 'poster' (jpg, one frame) or 'loop' (animated webp, ~2.4 s at 10 fps).
+ * Returns the file's absolute path, or null if ffmpeg couldn't produce the
+ * image (ffmpeg missing, unreadable render) — the caller then replies 404 and
+ * the UI just shows the empty block.
  */
 export function buildThumb(slug, render, kind) {
-  // GIF et pas WebP animé : le ffmpeg de Homebrew est compilé sans encodeur
-  // webp, alors que l'encodeur gif est présent partout. Une boucle de 2,4 s en
-  // 380 px pèse quelques centaines de Ko — sans conséquence en local.
+  // GIF and not animated WebP: Homebrew's ffmpeg is compiled without the webp
+  // encoder, while the gif encoder is present everywhere. A 2.4 s loop at
+  // 380 px weighs a few hundred KB — of no consequence locally.
   const ext = kind === 'loop' ? 'gif' : 'jpg';
   const stem = `${safeKey(slug)}__${safeKey(path.basename(render.file))}__${render.mtime}`;
   const out = path.join(CACHE_DIR, `${stem}.${ext}`);
@@ -96,7 +95,7 @@ export function buildThumb(slug, render, kind) {
     const st = fs.statSync(out);
     if (st.isFile() && st.size > 0) return Promise.resolve(out);
   } catch {
-    /* pas encore en cache */
+    /* not cached yet */
   }
 
   if (inFlight.has(out)) return inFlight.get(out);
@@ -112,8 +111,8 @@ export function buildThumb(slug, render, kind) {
         ? [
             '-y', '-ss', String(t), '-t', '2.4', '-i', render.abs,
             '-an',
-            // palettegen/paletteuse en une passe : sans palette dédiée, un
-            // dégradé de fond vire au bruit dans les 256 couleurs du GIF.
+            // palettegen/paletteuse in one pass: without a dedicated palette, a
+            // background gradient turns to noise in the GIF's 256 colors.
             '-filter_complex',
             'fps=10,scale=380:380:force_original_aspect_ratio=decrease:flags=lanczos,' +
               'split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=3',
@@ -134,7 +133,7 @@ export function buildThumb(slug, render, kind) {
       sweep(slug, stem);
       return out;
     } catch {
-      try { fs.unlinkSync(tmp); } catch { /* rien à nettoyer */ }
+      try { fs.unlinkSync(tmp); } catch { /* nothing to clean up */ }
       return null;
     } finally {
       inFlight.delete(out);

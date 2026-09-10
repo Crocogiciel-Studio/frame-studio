@@ -1,11 +1,11 @@
 // editing-os/lib/brief.mjs
-// Le bon de commande envoyé au monteur.
+// The work order sent to the editor.
 //
-// Les retours de review sont horodatés à la frame près. Recopiés à la main
-// dans une conversation, ils perdent la moitié de ce qui les rend
-// exploitables : le rendu exact auquel ils se rapportent, le fps, le numéro de
-// frame. Ici on écrit le brief une fois, dans le projet, et c'est ce fichier
-// qui part au monteur — donc on garde aussi la trace de ce qui a été demandé.
+// Review feedback is timestamped to the frame. Copied by hand into a
+// conversation, it loses half of what makes it actionable: the exact render it
+// refers to, the fps, the frame number. Here we write the brief once, in the
+// project, and it's that file that goes to the editor — so we also keep a
+// record of what was requested.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,48 +19,48 @@ function clock(t, fps) {
 }
 
 /**
- * Construit le texte du brief à partir d'un lot de retours.
+ * Builds the brief text from a batch of feedback.
  * feedback : { render, notes: [{ t, txt }] }
  */
 export function buildBrief({ slug, feedback, fps = 30, nextRender }) {
   const notes = (feedback.notes || []).slice().sort((a, b) => a.t - b.t);
   const lines = notes.map((n, i) => `${i + 1}. **${clock(n.t, fps)}** — ${n.txt}`);
 
-  return `# Retours de review à appliquer — ${slug}
+  return `# Review feedback to apply — ${slug}
 
-Rendu commenté : \`renders/${feedback.render}\` (${fps} fps)
-${notes.length} retour${notes.length > 1 ? 's' : ''}, relevés image par image dans le hub.
+Commented render: \`renders/${feedback.render}\` (${fps} fps)
+${notes.length} note${notes.length > 1 ? 's' : ''}, logged frame by frame in the hub.
 
-## Les retours, dans l'ordre du montage
+## The feedback, in edit order
 
 ${lines.join('\n')}
 
-## Ce qu'on attend de toi
+## What we expect from you
 
-Tu es le monteur de ce projet. Applique ces retours **dans la composition**
-(\`index.html\` et \`compositions/\`), et rien d'autre :
+You are this project's editor. Apply this feedback **in the composition**
+(\`index.html\` and \`compositions/\`), and nothing else:
 
-- Les timecodes ci-dessus sont ceux du rendu commenté. Les temps de parole
-  passent par les helpers du projet — ne recale jamais un beat à l'oreille.
-- Lis \`CLAUDE.md\`, \`PROCESS.md\` et \`style-library/10-maison/DESIGN.md\`
-  à la racine du workspace avant de toucher quoi que ce soit : les règles
-  visuelles et le contrat de rendu y sont écrits.
-- Un retour que tu ne peux pas appliquer proprement : ne l'invente pas, dis-le
-  dans ta réponse finale et laisse-le de côté.
-- **Ne rends pas la vidéo.** Le hub s'en charge juste après toi et produira
-  \`renders/${nextRender || 'la version suivante'}\`.
+- The timecodes above are those of the commented render. Speech times go
+  through the project's helpers — never re-sync a beat by ear.
+- Read \`CLAUDE.md\`, \`PROCESS.md\` and \`style-library/10-maison/DESIGN.md\`
+  at the workspace root before touching anything: the visual rules and the
+  render contract are written there.
+- A note you can't apply cleanly: don't make it up, say so in your final
+  reply and leave it aside.
+- **Do not render the video.** The hub does that right after you and will
+  produce \`renders/${nextRender || 'the next version'}\`.
 
-Termine par un compte rendu court : ce que tu as changé, retour par retour, et
-ce que tu as laissé de côté.
+Finish with a short report: what you changed, note by note, and what you left
+aside.
 `;
 }
 
-/** Écrit le brief dans le projet et renvoie son chemin + son texte. */
+/** Writes the brief into the project and returns its path + text. */
 export function writeBrief(projDir, slug, feedback, opts = {}) {
   const dir = path.join(projDir, 'review');
   fs.mkdirSync(dir, { recursive: true });
   const stamp = new Date(opts.now || Date.now()).toISOString().slice(0, 16).replace(/[:T]/g, '-');
-  const base = String(feedback.render || 'rendu').replace(/\.(mp4|webm|mov)$/i, '');
+  const base = String(feedback.render || 'render').replace(/\.(mp4|webm|mov)$/i, '');
   const file = path.join(dir, `brief-${base}-${stamp}.md`);
   const text = buildBrief({ slug, feedback, fps: opts.fps, nextRender: opts.nextRender });
   fs.writeFileSync(file, text);

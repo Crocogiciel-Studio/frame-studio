@@ -1,54 +1,54 @@
 // editing-os/lib/jobs.mjs
-// Lancer les commandes du pipeline depuis le hub, et en suivre la sortie.
+// Launch the pipeline commands from the hub, and follow their output.
 //
-// Le hub ne faisait que regarder le disque. Or un rendu draft de reel prend
-// ~60 s : le coût n'est pas le calcul, c'est de retourner au terminal, de
-// taper la commande dans le bon dossier, d'attendre, puis de lancer la
-// vérification à la main. Ici on clique, on part, et l'enchaînement se fait.
+// The hub only looked at the disk. But a draft reel render takes ~60 s: the
+// cost isn't the compute, it's going back to the terminal, typing the command
+// in the right folder, waiting, then running the verification by hand. Here you
+// click, you leave, and the chain runs itself.
 //
-// Deux règles de sûreté :
-//   - la liste des actions est fermée. Rien n'est construit depuis l'URL, et
-//     aucune commande ne passe par un shell (spawn avec un tableau d'args).
-//   - un seul rendu à la fois sur la machine : un rendu occupe déjà six
-//     workers Chrome, deux en parallèle se battraient pour le CPU.
+// Two safety rules:
+//   - the action list is closed. Nothing is built from the URL, and no command
+//     goes through a shell (spawn with an args array).
+//   - one render at a time on the machine: a render already occupies six Chrome
+//     workers, two in parallel would fight over the CPU.
 
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 
-const MAX_LINES = 400; // ce qu'on garde d'un log, en mémoire
-const MAX_JOBS = 40; // historique conservé
+const MAX_LINES = 400; // how much of a log we keep, in memory
+const MAX_JOBS = 40; // history retained
 
 const jobs = new Map(); // id -> job
 let seq = 0;
 
 /**
- * Les actions disponibles. `steps` est une liste : c'est ce qui permet
- * d'enchaîner rendu puis vérification sans revenir cliquer. `cwd` vaut
- * 'project' (dossier du projet) ou 'root' (racine du workspace) — la CLI
- * HyperFrames résout assets/ et renders/ depuis le dossier courant.
+ * The available actions. `steps` is a list: that's what lets us chain render
+ * then verification without coming back to click. `cwd` is 'project' (the
+ * project folder) or 'root' (the workspace root) — the HyperFrames CLI resolves
+ * assets/ and renders/ from the current directory.
  *
- * Le catalogue dépend du livrable visé : un projet porte souvent plusieurs
- * vidéos (quatre publicités tirées du même rush, plusieurs verticaux tirés
- * d'une vidéo longue). Quand un livrable a sa composition, on rend CELLE-LÀ,
- * vers `renders/<livrable>-draft.mp4` — sinon deux publicités se battraient
- * pour le même fichier de sortie.
+ * The catalog depends on the targeted deliverable: a project often carries
+ * several videos (four ads from the same rush, several verticals from one long
+ * video). When a deliverable has its composition, we render THAT ONE, to
+ * `renders/<deliverable>-draft.mp4` — otherwise two ads would fight over the
+ * same output file.
  *
- * ctx : { composition, file } — la composition du livrable choisi, et le
- * dernier rendu de ce livrable (pour le master et la vérification).
+ * ctx : { composition, file } — the chosen deliverable's composition, and that
+ * deliverable's latest render (for the master and the verification).
  */
 export function actionCatalog(root, ctx) {
   const comp = ctx && ctx.composition ? ctx.composition : null;
   const target = ctx && ctx.file ? ctx.file : null;
-  // Le nom de sortie porte le livrable, même sans composition dédiée : sinon
-  // un « renders/standard.mp4 » formerait un livrable fantôme nommé
-  // « standard », détaché de la vidéo dont il est pourtant une version.
+  // The output name carries the deliverable, even with no dedicated
+  // composition: otherwise a "renders/standard.mp4" would form a ghost
+  // deliverable named "standard", detached from the video it's a version of.
   const base = comp || (ctx && ctx.deliverable) || null;
 
-  // Réglages d'encodage du projet (meta.json, bloc `render`). Le défaut de
-  // publication est délibérément généreux : un rendu draft de reel vertical
-  // sort vers 550 kbps, ce qui est très bas pour du 1080x1920 — les
-  // plateformes ré-encodent par-dessus, et une source pauvre ressort pire.
+  // The project's encoding settings (meta.json, `render` block). The
+  // publication default is deliberately generous: a draft vertical reel render
+  // comes out around 550 kbps, very low for 1080x1920 — the platforms re-encode
+  // on top, and a poor source comes out worse.
   const rc = (ctx && ctx.render) || {};
   const PUBLISH_BITRATE = rc.videoBitrate || '12M';
 
@@ -59,17 +59,17 @@ export function actionCatalog(root, ctx) {
       '--workers', 'auto', '--browser-gpu', '--gpu', '-o', out];
     if (comp) args.splice(2, 0, '-c', `compositions/${comp}.html`);
     if (rc.fps) args.push('-f', String(rc.fps));
-    // débit imposé sur le chemin de publication seulement : sur un draft on
-    // veut la vitesse, pas la finesse
+    // forced bitrate on the publication path only: on a draft we want speed,
+    // not finesse
     if (publish && PUBLISH_BITRATE) args.push('--video-bitrate', String(PUBLISH_BITRATE));
     return {
       cmd: 'pnpm', args: ['exec', ...args], cwd: 'project',
-      label: (publish ? 'rendu publication' : `rendu ${quality}`) + (base ? ` — ${base}` : ''),
+      label: (publish ? 'publication render' : `${quality} render`) + (base ? ` — ${base}` : ''),
       produces: out,
     };
   };
-  // Viser un fichier précis quand on en connaît un : --project prendrait le
-  // rendu le plus récent du projet, qui peut appartenir à un autre livrable.
+  // Target a precise file when one is known: --project would take the project's
+  // most recent render, which may belong to another deliverable.
   const py = (script, extra, label, file) => ({
     cmd: 'python3',
     args: file
@@ -79,8 +79,8 @@ export function actionCatalog(root, ctx) {
     label,
   });
 
-  // La version suivante porte un numéro, elle n'écrase pas la précédente : on
-  // compare des versions dans la review, donc on les garde.
+  // The next version carries a number, it doesn't overwrite the previous one:
+  // we compare versions in the review, so we keep them.
   const nextOut = ctx && ctx.nextRender ? `renders/${ctx.nextRender}` : null;
   const draftOut = base ? `renders/${base}-draft.mp4` : 'renders/draft.mp4';
   const stdOut = base ? `renders/${base}-standard.mp4` : 'renders/standard.mp4';
@@ -88,125 +88,123 @@ export function actionCatalog(root, ctx) {
 
   return {
     'render-verify': {
-      group: 'montage',
+      group: 'editing',
       primary: true,
-      label: 'Rendu draft + vérif',
-      hint: 'rendu rapide puis auto-vérification',
-      desc: 'Le geste courant. Rend en qualité brouillon (~1 min pour un reel) puis '
-        + 'contrôle le fichier produit : mots coupés, phrases répétées, queue morte, '
-        + 'zone haute vide. C\'est ce rendu qu\'on regarde et qu\'on annote.',
-      steps: [lint, render('draft'), py('autoverify.py', [], 'auto-vérification', draftOut),
-        py('verif-montage.py', [], 'vérification image', draftOut)],
+      label: 'Draft render + verify',
+      hint: 'fast render then auto-verification',
+      desc: 'The common gesture. Renders at draft quality (~1 min for a reel) then '
+        + 'checks the produced file: clipped words, repeated sentences, dead tail, '
+        + 'empty top zone. This is the render you watch and annotate.',
+      steps: [lint, render('draft'), py('autoverify.py', [], 'auto-verification', draftOut),
+        py('verif-montage.py', [], 'image verification', draftOut)],
     },
     'render-draft': {
-      group: 'montage',
-      label: 'Rendu draft seul',
-      hint: 'rendu rapide sans vérification',
-      desc: 'Le même rendu, sans le contrôle derrière. À réserver aux essais visuels '
-        + 'rapides — on ne montre jamais un fichier non vérifié.',
+      group: 'editing',
+      label: 'Draft render only',
+      hint: 'fast render, no verification',
+      desc: 'The same render, without the check behind it. Reserve it for quick visual '
+        + 'trials — you never show an unverified file.',
       steps: [lint, render('draft')],
     },
     lint: {
-      group: 'montage',
+      group: 'editing',
       label: 'Lint',
-      hint: 'contrôle statique, sans rendu',
-      desc: 'Relit la composition sans rien rendre (2 s) : attributs de timing manquants, '
-        + 'chevauchements de pistes, timeline mal déclarée. Utile après une grosse '
-        + 'modification, avant de lancer un rendu qui prendrait une minute pour rien.',
+      hint: 'static check, no render',
+      desc: 'Re-reads the composition without rendering anything (2 s): missing timing '
+        + 'attributes, track overlaps, a badly declared timeline. Useful after a big '
+        + 'change, before launching a render that would take a minute for nothing.',
       steps: [lint],
     },
     verify: {
-      group: 'montage',
-      label: 'Vérifier',
-      hint: 'contrôle du dernier rendu, sans le refaire',
-      desc: 'Repasse l\'auto-vérification sur le dernier rendu du livrable, sans le '
-        + 'recalculer. Pratique après avoir changé les mots-sentinelles du meta.json.',
-      steps: [py('autoverify.py', [], 'auto-vérification', target),
-        py('verif-montage.py', [], 'vérification image', target)],
+      group: 'editing',
+      label: 'Verify',
+      hint: 'check the latest render, without redoing it',
+      desc: 'Re-runs the auto-verification on the deliverable\'s latest render, without '
+        + 'recomputing it. Handy after changing the sentinel words in meta.json.',
+      steps: [py('autoverify.py', [], 'auto-verification', target),
+        py('verif-montage.py', [], 'image verification', target)],
     },
 
-    /* autoverify ne regarde que le SON. Sept défauts sont partis chez le créateur
-       sur la 007 — six animations absentes, un départ sur image noire, des
-       plans d'un dixième de seconde — sur un master qui passait autoverify
-       20/20. verif-montage.py couvre ce que le lint et l'auto-vérification
-       ne disent pas. */
+    /* autoverify only looks at the SOUND. Seven defects shipped to the creator
+       on 007 — six missing animations, a start on a black frame, tenth-of-a-
+       second shots — on a master that passed autoverify 20/20. verif-montage.py
+       covers what the lint and the auto-verification don't say. */
     'verif-image': {
-      group: 'montage',
-      label: 'Vérifier l\'image',
-      hint: 'ce que le lint et l\'auto-vérification ne disent pas',
-      desc: 'DOCTYPE en tête d\'une composition (qui fait disparaître toutes les '
-        + 'animations sans rien signaler), plans d\'un dixième de seconde isolés, '
-        + 'départ sur une image noire, bande noire sur un bord, animation déclarée '
-        + 'mais invisible. Aucun de ces défauts ne se voit dans l\'auto-vérification, '
-        + 'qui ne regarde que le son.',
-      steps: [py('verif-montage.py', [], 'vérification image', target)],
+      group: 'editing',
+      label: 'Verify the image',
+      hint: 'what the lint and the auto-verification don\'t say',
+      desc: 'DOCTYPE at the top of a composition (which makes every animation disappear '
+        + 'with no warning), isolated tenth-of-a-second shots, a start on a black frame, '
+        + 'a black bar on an edge, an animation declared but invisible. None of these '
+        + 'defects show in the auto-verification, which only looks at the sound.',
+      steps: [py('verif-montage.py', [], 'image verification', target)],
     },
 
     'send-to-editor': {
-      group: 'montage',
+      group: 'editing',
       primary: true,
-      label: 'Envoyer au monteur',
-      hint: 'applique les retours puis rend la version suivante',
-      desc: 'Prend les retours horodatés de ce rendu, les confie à un agent monteur '
-        + 'qui modifie la composition, puis enchaîne lint, rendu et vérification — '
-        + 'tu récupères une nouvelle version. La composition est sauvegardée dans '
-        + '.backup/ juste avant, donc le geste est rattrapable. L\'agent n\'a le droit '
-        + 'que de lire et d\'écrire des fichiers : le rendu reste au hub.',
+      label: 'Send to the editor',
+      hint: 'applies the feedback then renders the next version',
+      desc: 'Takes this render\'s timestamped feedback, hands it to an editor agent that '
+        + 'modifies the composition, then chains lint, render and verification — you get '
+        + 'back a new version. The composition is snapshotted into .backup/ just before, '
+        + 'so the gesture is recoverable. The agent may only read and write files: the '
+        + 'render stays at the hub.',
       steps: [
         { cmd: 'node', args: [path.join(root, 'scripts', 'snapshot-project.mjs'), '{slug}',
-          'avant application des retours de review'], cwd: 'root',
-          label: 'sauvegarde de la composition' },
+          'before applying review feedback'], cwd: 'root',
+          label: 'snapshot the composition' },
         { cmd: 'claude',
-          args: ['-p', (ctx && ctx.brief) || 'Aucun retour fourni.',
+          args: ['-p', (ctx && ctx.brief) || 'No feedback provided.',
             '--permission-mode', 'acceptEdits',
-            // le monteur édite, il ne rend pas : pas de Bash, donc pas de
-            // commande lancée dans le dos du hub
+            // the editor edits, it doesn't render: no Bash, so no command
+            // launched behind the hub's back
             '--allowedTools', 'Read', 'Edit', 'Write', 'Glob', 'Grep',
             '--add-dir', root],
-          cwd: 'project', label: 'le monteur applique les retours',
+          cwd: 'project', label: 'the editor applies the feedback',
           timeoutMs: 25 * 60 * 1000 },
         lint,
         render('draft', false, nextOut),
-        py('autoverify.py', [], 'vérification de la nouvelle version', nextOut),
+        py('autoverify.py', [], 'verification of the new version', nextOut),
       ],
     },
 
     finalize: {
       group: 'publication',
       primary: true,
-      label: 'Finaliser',
-      hint: 'rendu qualité publication, master audio, vérification finale',
-      desc: 'La séquence complète de sortie, en une fois : rendu en qualité publication '
-        + '(débit imposé, ' + PUBLISH_BITRATE + ' par défaut — un draft sort vers 550 kbps, '
-        + 'bien trop bas pour du 1080x1920), puis master audio à -14 LUFS / -1 dBTP '
-        + '(un mix brut sort vers -23, deux fois trop bas pour Instagram et TikTok), '
-        + 'puis vérification de ce master. Le fichier -master.mp4 est celui qu\'on publie.',
+      label: 'Finalize',
+      hint: 'publication-quality render, audio master, final verification',
+      desc: 'The full output sequence, in one go: publication-quality render '
+        + '(forced bitrate, ' + PUBLISH_BITRATE + ' by default — a draft comes out around '
+        + '550 kbps, far too low for 1080x1920), then audio master at -14 LUFS / -1 dBTP '
+        + '(a raw mix comes out around -23, twice too low for Instagram and TikTok), '
+        + 'then verification of that master. The -master.mp4 file is the one you publish.',
       steps: [
         lint,
         render('standard', true),
-        py('master.py', [], 'master audio', stdOut),
-        py('autoverify.py', ['--master'], 'vérification du master', masterOf(stdOut)),
-        py('verif-montage.py', ['--master'], 'vérification image', masterOf(stdOut)),
+        py('master.py', [], 'audio master', stdOut),
+        py('autoverify.py', ['--master'], 'master verification', masterOf(stdOut)),
+        py('verif-montage.py', ['--master'], 'image verification', masterOf(stdOut)),
       ],
     },
     'render-standard': {
       group: 'publication',
-      label: 'Rendu standard seul',
-      hint: 'qualité publication, sans le master',
-      desc: 'Rend en qualité publication (CRF 18) et s\'arrête là. Le fichier n\'est pas '
-        + 'au niveau audio de diffusion : il faut encore le master.',
+      label: 'Standard render only',
+      hint: 'publication quality, without the master',
+      desc: 'Renders at publication quality (CRF 18) and stops there. The file is not '
+        + 'at broadcast audio level: it still needs the master.',
       steps: [lint, render('standard', true)],
     },
     'master-verify': {
       group: 'publication',
-      label: 'Master + vérif',
-      hint: 'masterise le dernier rendu du livrable',
-      desc: 'Prend le dernier rendu du livrable, le met au niveau de publication, puis '
-        + 'le vérifie. À utiliser quand le rendu existe déjà et qu\'on ne veut pas '
-        + 'le refaire.',
-      steps: [py('master.py', [], 'master audio', target),
-        py('autoverify.py', ['--master'], 'vérification du master', masterOf(target)),
-        py('verif-montage.py', ['--master'], 'vérification image', masterOf(target))],
+      label: 'Master + verify',
+      hint: 'masters the deliverable\'s latest render',
+      desc: 'Takes the deliverable\'s latest render, brings it to publication level, then '
+        + 'verifies it. Use it when the render already exists and you don\'t want to '
+        + 'redo it.',
+      steps: [py('master.py', [], 'audio master', target),
+        py('autoverify.py', ['--master'], 'master verification', masterOf(target)),
+        py('verif-montage.py', ['--master'], 'image verification', masterOf(target))],
     },
   };
 }
@@ -261,7 +259,7 @@ export function listJobs(slug) {
     .filter((j) => !slug || j.slug === slug)
     .sort((a, b) => b.startedAt - a.startedAt)
     .slice(0, 12)
-    .map((j) => publicJob(j, j.lines.length)); // sans les logs
+    .map((j) => publicJob(j, j.lines.length)); // without the logs
 }
 
 export function stopJob(id) {
@@ -273,24 +271,24 @@ export function stopJob(id) {
 }
 
 /**
- * Démarre une action. Renvoie { job } ou { error }.
- * onDone est appelé à la fin — le serveur en profite pour invalider son relevé,
- * puisqu'un rendu vient de changer le contenu de renders/.
+ * Starts an action. Returns { job } or { error }.
+ * onDone is called at the end — the server uses it to invalidate its snapshot,
+ * since a render just changed the contents of renders/.
  */
 export function startJob(root, slug, actionId, onDone, ctx) {
   const cat = actionCatalog(root, ctx);
   const action = cat[actionId];
-  if (!action) return { error: `action inconnue : ${actionId}` };
+  if (!action) return { error: `unknown action: ${actionId}` };
 
   const projDir = path.join(root, 'video-projects', slug);
-  if (!fs.existsSync(projDir)) return { error: `projet inconnu : ${slug}` };
+  if (!fs.existsSync(projDir)) return { error: `unknown project: ${slug}` };
 
   const busy = runningJobs();
   if (busy.some((j) => j.slug === slug)) {
-    return { error: `une action tourne déjà sur ${slug}` };
+    return { error: `an action is already running on ${slug}` };
   }
   if (isRenderAction(actionId) && busy.some((j) => isRenderAction(j.action))) {
-    return { error: 'un rendu tourne déjà — un seul à la fois (six workers Chrome chacun)' };
+    return { error: 'a render is already running — one at a time (six Chrome workers each)' };
   }
 
   const job = {
@@ -342,33 +340,33 @@ export function startJob(root, slug, actionId, onDone, ctx) {
     push(`-- ${step.label} --`);
     push(`$ ${step.cmd} ${args.map((a) => (a.startsWith(root) ? path.relative(root, a) : a)).join(' ')}`);
 
-    // stdin fermé : le CLI du monteur attend 3 s une entrée qui ne viendra
-    // jamais avant de démarrer, et aucune étape d'ici ne lit l'entrée standard.
+    // stdin closed: the editor CLI waits 3 s for an input that will never come
+    // before starting, and no step here reads standard input.
     const child = spawn(step.cmd, args, { cwd, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     job.child = child;
 
-    // Un agent qui attend une réponse qui ne viendra jamais bloquerait le
-    // projet entier : au-delà du budget de l'étape, on coupe.
+    // An agent waiting for a reply that will never come would block the whole
+    // project: past the step's budget, we cut.
     let killer = null;
     if (step.timeoutMs) {
       killer = setTimeout(() => {
-        push(`délai dépassé (${Math.round(step.timeoutMs / 60000)} min) — étape interrompue`);
+        push(`timeout (${Math.round(step.timeoutMs / 60000)} min) — step interrupted`);
         job.canceled = true;
         child.kill('SIGTERM');
       }, step.timeoutMs);
     }
 
     const onData = (buf) => {
-      // Une barre de progression réécrit la même ligne : on découpe aussi sur
-      // le retour chariot, sinon le log ne bougerait qu'à la fin du rendu.
+      // A progress bar rewrites the same line: we also split on the carriage
+      // return, otherwise the log would only move at the end of the render.
       String(buf).split(/[\r\n]+/).forEach((l) => {
         const t = l.replace(new RegExp(String.fromCharCode(27) + '\\[[0-9;]*m', 'g'), '').trimEnd();
         if (!t) return;
         push(t);
-        // Un « Not logged in » brut ne dit pas quoi faire : on traduit sur place.
+        // A raw "Not logged in" doesn't say what to do: we translate it here.
         if (/not logged in|please run \/login/i.test(t)) {
-          push('→ Le monteur n\'est pas authentifié. Ouvre un terminal, lance `claude`, '
-            + 'connecte-toi une fois, puis relance depuis le hub.');
+          push('→ The editor is not authenticated. Open a terminal, run `claude`, '
+            + 'sign in once, then relaunch from the hub.');
         }
       });
     };
@@ -376,7 +374,7 @@ export function startJob(root, slug, actionId, onDone, ctx) {
     child.stderr.on('data', onData);
 
     child.on('error', (err) => {
-      push(`erreur : ${err.message}`);
+      push(`error: ${err.message}`);
       finish('failed', -1);
     });
     child.on('close', (code) => {
@@ -387,7 +385,7 @@ export function startJob(root, slug, actionId, onDone, ctx) {
         return;
       }
       if (code !== 0) {
-        push(`echec ${step.label} : code ${code}`);
+        push(`failed ${step.label}: code ${code}`);
         finish('failed', code);
         return;
       }

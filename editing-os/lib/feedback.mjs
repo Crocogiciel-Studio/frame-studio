@@ -1,14 +1,14 @@
 // editing-os/lib/feedback.mjs
-// Les retours de review, écrits dans le projet.
+// Review feedback, written into the project.
 //
-// Avant : les retours vivaient dans le localStorage du navigateur, et le seul
-// moyen de les faire arriver jusqu'ici était « Copier pour Claude » puis un
-// coller manuel. Un changement de navigateur, un cache vidé, une session
-// fermée, et les retours de la v14 n'existaient plus nulle part.
+// Before: the feedback lived in the browser's localStorage, and the only way
+// to get it here was "Copy for Claude" then a manual paste. A browser change,
+// a cleared cache, a closed session, and the v14 feedback existed nowhere
+// anymore.
 //
-// Maintenant : un fichier par rendu, dans `video-projects/<slug>/review/`.
-// N'importe quelle session les relit sans copier-coller, et on garde
-// l'historique version par version — ce qui permet de voir ce qui revient.
+// Now: one file per render, in `video-projects/<slug>/review/`. Any session
+// reads them without copy-paste, and we keep the history version by version —
+// which lets you see what keeps coming back.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,10 +19,10 @@ function reviewDir(projDir) {
   return path.join(projDir, 'review');
 }
 
-// Le nom du fichier suit le rendu : des notes sur la v17 n'ont aucun sens sur
-// la v18, les timecodes ont bougé.
+// The file name follows the render: notes on v17 make no sense on v18, the
+// timecodes have moved.
 function fileFor(projDir, render) {
-  const base = path.basename(String(render || 'rendu')).replace(/\.(mp4|webm|mov)$/i, '');
+  const base = path.basename(String(render || 'render')).replace(/\.(mp4|webm|mov)$/i, '');
   const safe = base.replace(/[^a-zA-Z0-9._-]+/g, '-');
   return path.join(reviewDir(projDir), `${safe}.json`);
 }
@@ -37,7 +37,7 @@ function readJSON(abs) {
   }
 }
 
-/** Tous les retours d'un projet, le plus récemment touché d'abord. */
+/** All of a project's feedback, most recently touched first. */
 export function readFeedback(projDir) {
   const dir = reviewDir(projDir);
   let entries;
@@ -66,7 +66,7 @@ export function readFeedback(projDir) {
   return out;
 }
 
-/** Ce que la grille affiche : combien de retours restent à traiter. */
+/** What the grid shows: how many notes are still to handle. */
 export function feedbackSummary(projDir) {
   const all = readFeedback(projDir);
   let open = 0;
@@ -79,8 +79,8 @@ export function feedbackSummary(projDir) {
 }
 
 /**
- * Écrit les retours d'un rendu. Ajouter une note à un lot déjà marqué traité
- * le rouvre : sinon un retour arrivé après coup disparaîtrait sans bruit.
+ * Writes a render's feedback. Adding a note to a batch already marked handled
+ * reopens it: otherwise a note that arrived afterward would vanish silently.
  */
 export function writeFeedback(projDir, render, notes) {
   const abs = fileFor(projDir, render);
@@ -104,7 +104,7 @@ export function writeFeedback(projDir, render, notes) {
   return body;
 }
 
-/** Marque un lot traité (ou le rouvre). */
+/** Marks a batch handled (or reopens it). */
 export function setFeedbackDone(projDir, render, done) {
   const abs = fileFor(projDir, render);
   const prev = readJSON(abs);

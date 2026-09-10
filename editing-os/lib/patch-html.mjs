@@ -1,35 +1,35 @@
 // editing-os/lib/patch-html.mjs
-// Écrire une retouche dans la source d'une composition.
+// Write an edit into a composition's source.
 //
-// C'est la pièce risquée de l'éditeur visuel : on modifie un fichier que
-// personne ne relit avant le rendu. Trois partis pris pour que ça reste sûr.
+// It's the risky part of the visual editor: we modify a file no one reviews
+// before the render. Three stances to keep it safe.
 //
-//  1. On ne reformate jamais le document. On remplace des tranches de texte
-//     repérées par leur position, le reste du fichier ressort octet pour octet
-//     identique — un diff ne montre que ce qui a changé.
-//  2. On vise par `id`, et un id qui n'est pas unique fait échouer la retouche
-//     plutôt que de modifier le mauvais élément.
-//  3. Chaque écriture est relue et vérifiée : si la valeur attendue n'est pas
-//     là après coup, on rend une erreur au lieu d'un succès silencieux.
+//  1. We never reformat the document. We replace slices of text located by
+//     their position, the rest of the file comes back out byte for byte
+//     identical — a diff shows only what changed.
+//  2. We target by `id`, and an id that is not unique fails the edit rather
+//     than modifying the wrong element.
+//  3. Every write is re-read and verified: if the expected value is not there
+//     afterward, we return an error instead of a silent success.
 //
-// Deux endroits où poser une valeur, et ils ne sont pas interchangeables :
-//   - les attributs (`data-start`, `data-duration`) portent le TIMING ;
-//   - la règle CSS `#id { }` porte la GÉOMÉTRIE de base.
-// Une propriété animée par GSAP n'appartient à aucun des deux : la timeline la
-// réécrit à chaque image. L'éditeur la détecte côté navigateur et refuse de la
-// toucher — voir editor.js.
+// Two places to put a value, and they are not interchangeable:
+//   - the attributes (`data-start`, `data-duration`) carry the TIMING;
+//   - the CSS rule `#id { }` carries the base GEOMETRY.
+// A property animated by GSAP belongs to neither: the timeline rewrites it on
+// every frame. The editor detects it browser-side and refuses to touch it —
+// see editor.js.
 
 import fs from 'node:fs';
 
-/** Toutes les positions d'ouverture de balise portant cet id. */
+/** All the opening-tag positions carrying this id. */
 function findTags(html, id) {
   const hits = [];
   const re = /<([a-zA-Z][\w-]*)\b([^>]*)>/g;
   let m;
   while ((m = re.exec(html))) {
     const attrs = m[2];
-    // `(^|\s)id` et non `\bid` : HyperFrames pose un `data-hf-id` sur chaque
-    // élément, et une frontière de mot le confond avec l'attribut `id`.
+    // `(^|\s)id` and not `\bid`: HyperFrames stamps a `data-hf-id` on every
+    // element, and a word boundary confuses it with the `id` attribute.
     const idm = /(^|\s)id\s*=\s*("([^"]*)"|'([^']*)')/.exec(attrs);
     if (!idm) continue;
     const val = idm[3] !== undefined ? idm[3] : idm[4];
@@ -43,17 +43,17 @@ function escapeAttr(v) {
 }
 
 /**
- * Pose (ou remplace) des attributs sur la balise ouvrante de `id`.
- * Une valeur null supprime l'attribut.
+ * Sets (or replaces) attributes on the opening tag of `id`.
+ * A null value removes the attribute.
  */
 export function setAttributes(html, id, attrs) {
   const hits = findTags(html, id);
-  if (!hits.length) throw new Error(`élément introuvable : #${id}`);
-  if (hits.length > 1) throw new Error(`id non unique dans le fichier : #${id} (${hits.length} occurrences)`);
+  if (!hits.length) throw new Error(`element not found: #${id}`);
+  if (hits.length > 1) throw new Error(`id not unique in the file: #${id} (${hits.length} occurrences)`);
 
   const hit = hits[0];
   let open = hit.raw;
-  // on travaille sur la balise seule, jamais sur le document entier
+  // we work on the tag alone, never on the whole document
   const selfClosing = /\/>$/.test(open);
   let inner = open.slice(1 + hit.tag.length, open.length - (selfClosing ? 2 : 1));
 
@@ -72,7 +72,7 @@ export function setAttributes(html, id, attrs) {
   return html.slice(0, hit.start) + rebuilt + html.slice(hit.end);
 }
 
-/** Le contenu du dernier bloc <style> du document, avec ses bornes. */
+/** The content of the document's last <style> block, with its bounds. */
 function lastStyleBlock(html) {
   const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
   let last = null;
@@ -83,10 +83,10 @@ function lastStyleBlock(html) {
   return last;
 }
 
-/** Les bornes de la règle `selector { ... }` dans un bloc CSS, ou null. */
+/** The bounds of the rule `selector { ... }` in a CSS block, or null. */
 function findRule(css, selector) {
-  // le sélecteur doit être seul devant l'accolade : `#carte {` et pas
-  // `#carte .titre {`, qui vise autre chose
+  // the selector must stand alone before the brace: `#card {` and not
+  // `#card .title {`, which targets something else
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = new RegExp(`(^|[}\\n;])\\s*${esc}\\s*\\{([^}]*)\\}`, 'm');
   const m = re.exec(css);
@@ -112,13 +112,13 @@ function mergeDeclarations(body, props) {
 }
 
 /**
- * Pose des propriétés CSS sur la règle `#id`. La règle est créée à la fin du
- * dernier bloc <style> si elle n'existe pas — donc après les règles
- * existantes, ce qui la fait gagner à spécificité égale.
+ * Sets CSS properties on the `#id` rule. The rule is created at the end of the
+ * last <style> block if it doesn't exist — so after the existing rules, which
+ * makes it win at equal specificity.
  */
 export function setCssProps(html, id, props) {
   const block = lastStyleBlock(html);
-  if (!block) throw new Error('aucun bloc <style> dans ce fichier');
+  if (!block) throw new Error('no <style> block in this file');
 
   const css = html.slice(block.open, block.close);
   const selector = `#${id}`;
@@ -135,26 +135,25 @@ export function setCssProps(html, id, props) {
       .join('\n');
     if (!decls) return html;
     nextCss = css.replace(/\s*$/, '') +
-      `\n\n/* retouche depuis le hub */\n${selector} {\n${decls}\n}\n`;
+      `\n\n/* edit from the hub */\n${selector} {\n${decls}\n}\n`;
   }
   return html.slice(0, block.open) + nextCss + html.slice(block.close);
 }
 
 /**
- * Pose des propriétés dans l'attribut `style=` de la balise, en fusionnant avec
- * ce qui s'y trouve déjà.
+ * Sets properties in the tag's `style=` attribute, merging with what's already
+ * there.
  *
- * Pourquoi là et pas dans une règle `#id { }` : une déclaration inline gagne
- * TOUJOURS contre une règle d'id. Les compositions posent souvent un
- * `style="…"` sur l'élément ; une retouche écrite dans la feuille de style y
- * perdait en silence — l'aperçu bougeait (il écrit `el.style`), le rendu non,
- * et l'interface annonçait « écrit » quand même. On écrit donc exactement au
- * niveau où l'aperçu écrit.
+ * Why here and not in a `#id { }` rule: an inline declaration ALWAYS wins
+ * against an id rule. Compositions often put a `style="…"` on the element; an
+ * edit written into the stylesheet silently lost there — the preview moved (it
+ * writes `el.style`), the render didn't, and the UI reported "written" anyway.
+ * So we write at exactly the level the preview writes.
  */
 export function setInlineStyle(html, id, props) {
   const hits = findTags(html, id);
-  if (!hits.length) throw new Error(`élément introuvable : #${id}`);
-  if (hits.length > 1) throw new Error(`id non unique dans le fichier : #${id} (${hits.length} occurrences)`);
+  if (!hits.length) throw new Error(`element not found: #${id}`);
+  if (hits.length > 1) throw new Error(`id not unique in the file: #${id} (${hits.length} occurrences)`);
 
   const cur = /(^|\s)style\s*=\s*("([^"]*)"|'([^']*)')/.exec(hits[0].attrs);
   const raw = cur ? (cur[3] !== undefined ? cur[3] : cur[4]) : '';
@@ -183,9 +182,9 @@ export function setInlineStyle(html, id, props) {
 }
 
 /**
- * Applique un lot de retouches à un fichier, puis relit pour vérifier.
+ * Applies a batch of edits to a file, then re-reads to verify.
  * edits : [{ id, attrs?: {...}, css?: {...} }]
- * Renvoie { changed, applied: [...] } ou lève.
+ * Returns { changed, applied: [...] } or throws.
  */
 export function applyEdits(absFile, edits) {
   const before = fs.readFileSync(absFile, 'utf8');
@@ -193,7 +192,7 @@ export function applyEdits(absFile, edits) {
   const applied = [];
 
   for (const e of edits) {
-    if (!e || !e.id) throw new Error('retouche sans id');
+    if (!e || !e.id) throw new Error('edit without an id');
     if (e.attrs && Object.keys(e.attrs).length) {
       html = setAttributes(html, e.id, e.attrs);
       applied.push({ id: e.id, attrs: Object.keys(e.attrs) });
@@ -207,12 +206,12 @@ export function applyEdits(absFile, edits) {
   if (html === before) return { changed: false, applied: [] };
   fs.writeFileSync(absFile, html);
 
-  // Relecture : on vérifie que chaque valeur demandée est bien là. Une
-  // retouche qui « réussit » sans rien changer est pire qu'une erreur.
+  // Re-read: we check that each requested value is actually there. An edit that
+  // "succeeds" without changing anything is worse than an error.
   const after = fs.readFileSync(absFile, 'utf8');
   for (const e of edits) {
-    // le style aussi est relu : une retouche qui « réussit » sans rien changer
-    // est pire qu'une erreur
+    // the style is re-read too: an edit that "succeeds" without changing
+    // anything is worse than an error
     for (const [prop, value] of Object.entries(e.css || {})) {
       if (value === null || value === undefined) continue;
       const tag = findTags(after, e.id)[0];
@@ -220,7 +219,7 @@ export function applyEdits(absFile, edits) {
       const has = styleAttr && new RegExp(`(^|;)\\s*${prop}\\s*:`, 'i').test(styleAttr[2]);
       if (!has) {
         fs.writeFileSync(absFile, before);
-        throw new Error(`vérification échouée sur #${e.id} ${prop} — fichier restauré`);
+        throw new Error(`verification failed on #${e.id} ${prop} — file restored`);
       }
     }
     for (const [name, value] of Object.entries(e.attrs || {})) {
@@ -228,7 +227,7 @@ export function applyEdits(absFile, edits) {
       const tag = findTags(after, e.id)[0];
       if (!tag || !new RegExp(`\\b${name}\\s*=\\s*"${escapeAttr(value)}"`).test(tag.raw)) {
         fs.writeFileSync(absFile, before);
-        throw new Error(`vérification échouée sur #${e.id} ${name} — fichier restauré`);
+        throw new Error(`verification failed on #${e.id} ${name} — file restored`);
       }
     }
   }
