@@ -9,22 +9,22 @@ downstream decision (what to cut, where a motion-graphic beat lands, when b-roll
 is timed off those word timestamps. That is why the edits feel hand-made instead of
 volume-gated.
 
-## Les formats standard (à lire avant PROCESS.md)
+## The standard formats (read before PROCESS.md)
 
-**`formats/`** contient les trois formats de reel standardisés le 18/08 depuis les 6
-reels publiés : `01-split-carte` (défaut), `02-avant-apres`,
-`03-recreer-viral`. Chaque spec porte la géométrie canonique, la structure timecodée,
-la place du CTA et une checklist ; les chiffres sont prouvés dans `formats/MESURES.md`.
-Les squelettes clonables vivent dans `style-templates/reel-0*` et le skill
-**`reel-format`** choisit le format puis instancie le projet. Un nouveau reel commence
-par `reel-format`, puis suit `PROCESS.md` normalement.
+**`formats/`** holds the three reel formats standardized on Aug 18 from the 6 published
+reels: `01-split-carte` (default), `02-avant-apres`, `03-recreer-viral`. Each spec carries
+the canonical geometry, the timecoded structure, where the CTA goes, and a checklist; the
+numbers are backed by `formats/MESURES.md`. The clonable skeletons live in
+`style-templates/reel-0*` and the **`reel-format`** skill picks the format and then
+instantiates the project. A new reel starts with `reel-format`, then follows `PROCESS.md`
+as usual.
 
-## Le process de référence
+## The reference process
 
-**`PROCESS.md` est la recette complète d'un reel** (validée le 17/08 sur 17
-versions) : préparation, montage parole (transcript puis décibel), direction artistique (`design-beats`), composition,
-vérification (autoverify + master -14 LUFS), boucle de review. À lire avant de
-démarrer toute nouvelle vidéo courte.
+**`PROCESS.md` is the complete recipe for a reel** (validated on Aug 17 across 17
+versions): prep, speech edit (transcript then decibel), art direction (`design-beats`),
+composition, verification (autoverify + master -14 LUFS), review loop. Read it before
+starting any new short video.
 
 ## The pipeline
 
@@ -61,13 +61,12 @@ no build step, Node builtins only. It scans `video-projects/`, `style-library/`,
 `asset-library/`, and git state, and caches one snapshot for 60 seconds.
 
 Views: Mission Control (project grid showing each project's latest-render thumbnail and a
-plain-French state — à démarrer / en montage / prêt à relire / à re-rendre / livré — plus a
-vertical/horizontal format filter; the 9-stage rail lives on the project page, not here),
-Project Detail (the
-latest render on top, with **Apporter des modifications** leading straight to the
-frame-by-frame review — the review has no menu entry, you enter it through the project),
-**Studio** (an 8-bit office where the five agents sit at desks and light up when their
-stage has recent activity), Libraries, and Activity.
+plain-English state — to start / editing / ready for review / needs re-render / delivered —
+plus a vertical/horizontal format filter; the 9-stage rail lives on the project page, not
+here), Project Detail (the latest render on top, with **Make changes** leading straight to
+the frame-by-frame review — the review has no menu entry, you enter it through the
+project), **Studio** (an 8-bit office where the five agents sit at desks and light up when
+their stage has recent activity), Libraries, and Activity.
 
 **A project is a shoot, not a video.** One rush yields four or five different ads; one
 YouTube long yields several vertical cuts. The dashboard groups renders into
@@ -104,7 +103,7 @@ localStorage, so any session can read it without copy-paste.
 
 Thumbnails and render dimensions come from ffmpeg/ffprobe, generated on demand and cached
 in `editing-os/.cache/` (gitignored, keyed by file mtime). The Renders panel of a project
-offers **« Ne garder que les 3 derniers »**: it moves older renders to the system Trash —
+offers **"Keep only the 3 most recent"**: it moves older renders to the system Trash —
 never deleting, always listing them first, and always protecting masters (`-master.mp4`)
 and `renders/final/`.
 
@@ -167,9 +166,9 @@ composition), `compositions/` (sub-comps), `assets/`, `renders/` (gitignored),
    `style-templates/<look>/` and edit `meta.json`
 4. Build the composition, then lint and render from inside this folder
 
-Name folders **date first** (convention de nommage, 17/08) : `AA-MM-JJ-sujet-en-kebab`,
-ex. `26-08-17-montage-video-par-ia`. La date permet de les retrouver ; le kebab-case
-reste obligatoire pour la CLI et le dashboard.
+Name folders **date first** (naming convention, Aug 17): `YY-MM-DD-subject-in-kebab`,
+e.g. `26-08-17-ai-video-editing`. The date makes them findable; kebab-case stays mandatory
+for the CLI and the dashboard.
 
 ## MOTION_PHILOSOPHY.md — read before any creative session
 
@@ -194,7 +193,7 @@ docs. Skipping them produces broken compositions.
 
 | Skill | When to use |
 | --- | --- |
-| `design-beats` | AVANT toute composition de reel : écoute le transcript et propose un storyboard d'animations avancées quasi chaque seconde (le designer) |
+| `design-beats` | BEFORE any reel composition: listens to the transcript and proposes a storyboard of advanced animations at roughly one per second (the designer) |
 | `hyperframes` | Authoring compositions, captions, TTS, audio-reactive animation, transitions |
 | `hyperframes-cli` | CLI: `init`, `add`, `lint`, `preview`, `render`, `transcribe`, `tts`, `doctor` |
 | `gsap` | GSAP animation: timelines, easing, stagger, plugins, performance |
@@ -269,59 +268,52 @@ On an M-series Mac, `--workers auto --browser-gpu --gpu` is dramatically faster.
 "Lint passes" and "the CSS looks correct" are **not** verification. A frame you actually
 looked at is.
 
-## Boucle de review (validée sur le reel montage-ia, 17/08)
+## Review loop (validated on the montage-ia reel, Aug 17)
 
-Chaque projet vidéo peut embarquer une interface de review frame par frame
-(`review.html` à la racine du projet, modèle dans
-`video-projects/reel-montage-ia/review.html`) : navigation image par image,
-retours horodatés, export « Copier pour Claude ». Le cycle est : rendu draft →
-le créateur note ses retours dans l'interface → il colle le bloc → corrections
-chirurgicales par timecode → nouveau rendu. Pointer le `src` de la vidéo sur le
-dernier rendu à chaque itération.
+Every video project can carry a frame-by-frame review interface (`review.html` at the
+project root, template in `video-projects/reel-montage-ia/review.html`): frame-step
+navigation, timestamped feedback, "Copy for Claude" export. The cycle is: draft render →
+the creator writes their feedback in the interface → they paste the block → surgical
+fixes by timecode → new render. Point the video's `src` at the latest render on every
+iteration.
 
-## Auto-vérification (obligatoire avant d'envoyer un rendu)
+## Auto-verification (mandatory before sending a render)
 
-Demandée au tournage le 17/08 : « la plupart des retours, tu aurais pu t'en
-rendre compte toi-même en regardant ou écoutant la vidéo ». Aucun rendu ne
-lui est envoyé sans avoir passé :
+Requested on set on Aug 17: "most of the feedback, you could have caught yourself by
+watching or listening to the video." No render is sent to them without passing:
 
 ```bash
-pnpm run verify --project <slug>            # dernier rendu du projet
-pnpm run verify --project <slug> --master   # dernier master
-pnpm run verify video-projects/<slug>/renders/<rendu>.mp4
+pnpm run verify --project <slug>            # latest render of the project
+pnpm run verify --project <slug> --master   # latest master
+pnpm run verify video-projects/<slug>/renders/<render>.mp4
 ```
 
-Le script vit dans `scripts/autoverify.py`, **une seule fois pour tout le
-workspace** — il n'y a plus de copie à maintenir par projet (les copies
-n'existaient que dans un projet sur quatre, donc trois projets sur quatre
-n'étaient pas vérifiables). Sa configuration est optionnelle et tient dans le
-`meta.json` du projet :
+The script lives in `scripts/autoverify.py`, **once for the whole workspace** — there is
+no per-project copy to maintain anymore (the copies only existed in one project out of
+four, so three out of four were unverifiable). Its configuration is optional and fits in
+the project's `meta.json`:
 
 ```json
 "verify": { "sentinels": ["…"], "forbiddenRepeats": ["…"], "topZone": true, "tailMax": 1.6 }
 ```
 
-Sans configuration : les mots-sentinelles se déduisent du transcript **du
-montage** (`assets/transcript.json`, `edit.json`, `clean.json`) — jamais d'un
-rush, qui contient les phrases coupées volontairement — et la passe « zone
-haute » ne tourne que sur un format vertical. Le master s'obtient avec
-`pnpm run master --project <slug>` (`scripts/master.py`).
+With no configuration: the sentinel words are derived from the **edited** transcript
+(`assets/transcript.json`, `edit.json`, `clean.json`) — never from a rush, which contains
+the sentences cut on purpose — and the "top zone" pass only runs on a vertical format. The
+master is produced with `pnpm run master --project <slug>` (`scripts/master.py`).
 
-Il re-transcrit le rendu et vérifie : mots-sentinelles présents (fins de
-segments non coupées), aucune phrase répétée (prises multiples), parole qui
-se termine près de la fin de la vidéo, zone haute jamais visuellement vide.
-En complément : les frontières de segments se calculent depuis les VRAIS
-`start`/`end` des mots du transcript (jamais estimées), et les groupes
-séparés par moins de ~0.3s se fusionnent (moins de coupes = moins de risques).
-Puis passe FINALE au niveau sonore (demandée au tournage, 17/08) : whisper
-étire les mots sur les pauses, donc les micro-blancs échappent au transcript.
-`silencedetect` (~-36 dB, min 0.25s) sur l'audio monté, raboter le milieu de
-chaque blanc en laissant ~0.25s de respiration, et re-silencedetect sur le
-rendu pour prouver qu'il ne reste rien. Le découpage au niveau sonore prime
-sur le transcript pour les blancs.
-Leçon v10 : vérifier aussi que le bake ffmpeg utilise bien le MÊME EDL que la
-composition — c'est le désaccord bake/composition qui a produit tous les
-défauts de la v10.
+It re-transcribes the render and checks: sentinel words present (segment endings not
+clipped), no repeated sentence (multiple takes), speech ending near the end of the video,
+top zone never visually empty. On top of that: segment boundaries are computed from the
+REAL `start`/`end` of the transcript's words (never estimated), and groups separated by
+less than ~0.3s are merged (fewer cuts = fewer risks). Then a FINAL pass at the audio
+level (requested on set, Aug 17): whisper stretches words over pauses, so micro-silences
+escape the transcript. `silencedetect` (~-36 dB, min 0.25s) on the edited audio, shave the
+middle out of each silence leaving ~0.25s of breathing room, and re-silencedetect on the
+render to prove nothing is left. Silence trimming at the audio level takes precedence over
+the transcript.
+v10 lesson: also verify that the ffmpeg bake uses the SAME EDL as the composition — it was
+the bake/composition mismatch that produced all of v10's defects.
 
 ## Transcription
 
@@ -396,95 +388,83 @@ ffmpeg -i raw.mov -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 192k \
 - HTML schema (authoritative): https://hyperframes.heygen.com/reference/html-schema
 - Inline: `pnpm exec hyperframes docs <topic>`
 
-## Trois pièges de derush, payés le 02/09
+## Three edit-prep traps, paid for on Sep 2
 
-**Un EDL n'est pas forcément chronologique.** Sur une vidéo longue montée ici,
-celui du rush principal revient en arrière au plan 219 : une prise refaite plus tard est remise à sa
-place dans le propos. Un remontage qui trie les plans par temps source annule
-ce travail en silence — et supprime au passage tout ce qui dépendait de
-l'ordre. Ne jamais trier ; fusionner uniquement des plans **voisins dans l'EDL
-et contigus dans la source** (`0 <= écart < colle`).
+**An EDL is not necessarily chronological.** On a long video edited here, the main rush's
+EDL jumps backward at shot 219: a take re-recorded later is put back in its place in the
+argument. A re-edit that sorts shots by source time silently undoes that work — and drops
+along the way everything that depended on the order. Never sort; merge only shots that are
+**adjacent in the EDL and contiguous in the source** (`0 <= gap < merge-gap`).
 
-**La détection des phrases dites deux fois ne marche pas sur le transcript
-complet.** Whisper, en lisant tout le fichier, fusionne une phrase répétée en
-une seule occurrence. Les trois reprises que le créateur avait entendues à
-l'oreille étaient toutes absentes du transcript global et toutes présentes en
-fenêtre isolée. Il faut découper le montage en fenêtres de 8 à 14 s, transcrire
-chaque morceau seul, et faire **deux passes de tailles différentes** : whisper
-n'est pas stable vis-à-vis de la longueur de fenêtre. Surtout pas `-ml 1 -sow`,
-qui redécode et fait disparaître les reprises.
+**Detecting sentences said twice does not work on the full transcript.** Whisper, reading
+the whole file, merges a repeated sentence into a single occurrence. The three retakes the
+creator had heard by ear were all absent from the global transcript and all present in an
+isolated window. You have to split the edit into 8–14 s windows, transcribe each chunk on
+its own, and do **two passes of different sizes**: whisper is not stable with respect to
+window length. Definitely not `-ml 1 -sow`, which re-decodes and makes the retakes vanish.
 
-**Un montage peut être à cheval sur deux rushes.** Un CTA monté ici assemblait
-deux clips différents ; son EDL décrit la passe décibel appliquée à cet assemblage,
-pas à un rush. Le traiter comme une source unique a coupé exactement le
-passage qu'il fallait garder. Avant de réutiliser un EDL, vérifier de quoi il
-est l'EDL.
+**An edit can straddle two rushes.** A CTA edited here assembled two different clips; its
+EDL describes the decibel pass applied to that assembly, not to a rush. Treating it as a
+single source cut exactly the passage that had to be kept. Before reusing an EDL, check
+what it is the EDL of.
 
-## Ne jamais mettre `<!DOCTYPE html>` en tête d'une composition
+## Never put `<!DOCTYPE html>` at the top of a composition
 
-Mesuré le 02/09, deux rendus du même chapitre à un caractère près : avec la
-déclaration, `data-composition-src` ne charge plus rien et **toutes les
-sous-compositions disparaissent** — sans erreur au rendu, sans avertissement au
-lint. Sans elle, elles reviennent. Je l'avais ajoutée pour faire taire un
-avertissement du linter sur `index.html` ; elle a rendu six animations
-invisibles dans un master qui passait par ailleurs autoverify 20/20.
+Measured on Sep 2, two renders of the same chapter one character apart: with the
+declaration, `data-composition-src` loads nothing and **every sub-composition disappears** —
+no error at render time, no warning at lint. Without it, they come back. I had added it to
+silence a linter warning on `index.html`; it made six animations invisible in a master that
+otherwise passed autoverify 20/20.
 
-Corollaire de méthode : **autoverify ne voit pas ce qui manque à l'image.** Il
-vérifie le son, les mots-sentinelles, la fin de parole. Un plan qui aurait dû
-porter une animation et qui n'en porte pas lui est invisible. Seule la planche
-de contact regardée en entier attrape ça.
+Method corollary: **autoverify does not see what is missing from the image.** It checks the
+sound, the sentinel words, the end of speech. A shot that should have carried an animation
+and doesn't is invisible to it. Only the contact sheet, looked at in full, catches that.
 
-## Un master ne commence pas par une image noire
+## A master does not start on a black frame
 
-Le démuxeur concat ne fait pas toujours démarrer le flux vidéo à zéro : sur un
-montage assemblé ici il commençait à `start_pts=164` (10,7 ms) quand l'audio
-était à 0. Un lecteur posé sur t=0 n'a alors aucune image à afficher et montre
-du noir — défaut réel, parti dans deux masters d'affilée avant d'être vu.
+The concat demuxer does not always start the video stream at zero: on an assembly edited
+here it started at `start_pts=164` (10.7 ms) while the audio was at 0. A player parked at
+t=0 then has no frame to show and displays black — a real defect, shipped in two masters in
+a row before it was spotted.
 
-Aucun remux standard ne le corrige : `-avoid_negative_ts make_zero` l'aggrave
-(164 → 492), `-muxdelay 0 -muxpreload 0`, `-copyts` et un réencodage audio le
-laissent tel quel. Ce qui marche, sans réencoder la vidéo, c'est le filtre de
-flux : `-bsf:v setts=ts=TS-<start_pts>`. `scripts/master.py` lit désormais le
-`start_pts` de la vidéo et le ramène à zéro tout seul.
+No standard remux fixes it: `-avoid_negative_ts make_zero` makes it worse (164 → 492),
+`-muxdelay 0 -muxpreload 0`, `-copyts` and an audio re-encode leave it as is. What works,
+without re-encoding the video, is the bitstream filter: `-bsf:v setts=ts=TS-<start_pts>`.
+`scripts/master.py` now reads the video's `start_pts` and brings it back to zero on its own.
 
-**Et une couverture doit CHEVAUCHER ce qui la suit.** Une surcouche qui s'arrête
-au bord d'une carte laisse voir l'écran pendant le fondu d'entrée de la carte —
-0,4 s, soit une douzaine d'images, largement assez pour qu'on lise ce qu'on
-voulait masquer.
+**And a cover must OVERLAP what follows it.** An overlay that stops at the edge of a card
+lets the screen show through during the card's fade-in — 0.4s, about a dozen frames, more
+than enough to read what you meant to hide.
 
-## Le nettoyage des éclats est une passe FINALE, pas un pré-filtre
+## Flash-frame cleanup is a FINAL pass, not a pre-filter
 
-Un « éclat » est un plan trop court pour se lire — deux, de 0,12 s et 0,33 s,
-ont survécu jusqu'au master livré, pris à deux endroits sans rapport du
-rush. Deux erreurs de méthode à ne pas refaire :
+A "flash frame" is a shot too short to read — two of them, 0.12s and 0.33s, survived all
+the way to the shipped master, taken from two unrelated places in the rush. Two method
+mistakes not to repeat:
 
-**Le critère.** « Ne porte aucun mot du transcript » ne marche pas : le
-transcript couvre presque toute la timeline, donc un éclat de 0,12 s chevauche
-forcément un mot. Le critère qui marche est géométrique — moins de 0,6 s **et**
-isolé dans la source (aucun voisin de montage ne le prolonge, écart > 0,4 s des
-deux côtés). Sous 0,3 s, éclat quoi qu'il arrive.
+**The criterion.** "Carries no word from the transcript" does not work: the transcript
+covers almost the whole timeline, so a 0.12s flash frame necessarily overlaps a word. The
+criterion that works is geometric — under 0.6s **and** isolated in the source (no edit
+neighbor extends it, gap > 0.4s on both sides). Under 0.3s, a flash frame no matter what.
 
-**Le moment.** Filtrer avant les exclusions et la fusion ne suffit pas : les
-deux en RECRÉENT (une coupe laisse un moignon, une borne de bloc tombe au milieu
-d'une prise). Il faut repasser à la fin, en boucle — retirer un éclat peut en
-isoler un autre — et sur **toutes** les EDL, y compris celles construites par un
-autre script. Onze éclats survivaient à la première approche.
+**The timing.** Filtering before the exclusions and the merge is not enough: both of those
+RE-CREATE flash frames (a cut leaves a stump, a block boundary falls in the middle of a
+take). You have to go back over it at the end, in a loop — removing one flash frame can
+isolate another — and over **all** the EDLs, including the ones built by another script.
+Eleven flash frames survived the first approach.
 
-## Le paquet pour les élèves
+## The student bundle
 
 ```bash
 node scripts/paquet-eleves.mjs --zip     # → dist-eleves/editing-os-starter.zip
 ```
 
-Le paquet du 26/08 avait été assemblé à la main ; celui-ci se reconstruit. Le
-contenu est une **liste blanche** — une liste noire oublie toujours le fichier
-qu'on vient d'ajouter — et trois assertions bloquent la construction plutôt que
-de l'avertir : aucun nom personnel, aucun chemin machine, aucune clé renseignée,
-aucun média de plus de 6 Mo. Le style `10-maison` devient `10-maison`,
-`video-projects/` part vide avec son mode d'emploi, et les rushes, `models/`,
-`node_modules/` et `.env` ne partent jamais.
+The Aug 26 bundle had been assembled by hand; this one rebuilds itself. The contents are an
+**allowlist** — a denylist always forgets the file you just added — and three assertions
+block the build rather than warning: no personal name, no machine path, no filled-in key,
+no media over 6 MB. `video-projects/` ships empty with its instructions, and the rushes,
+`models/`, `node_modules/` and `.env` never ship.
 
-Après toute modification de la table de remplacement, **relire les fichiers
-produits** : « au créateur » et « the brand yellow » sont passés au
-travers d'une première version, parce qu'en JavaScript `\b` est une frontière
-ASCII et ne se déclenche pas devant un « à ».
+After any change to the replacement table, **re-read the produced files**: some French
+phrases slipped through a first version, because in JavaScript `\b` is an ASCII boundary
+and does not fire before an accented character.

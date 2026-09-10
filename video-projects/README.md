@@ -1,19 +1,19 @@
 # video-projects/
 
-C'est ici qu'atterrit ton travail. Un dossier par tournage, daté :
+This is where your work lands. One folder per shoot, dated:
 
-    video-projects/AA-MM-JJ-sujet-en-kebab/
+    video-projects/YY-MM-DD-subject-in-kebab/
 
-Le plus simple est de laisser le skill s'en charger — ouvre Claude Code à la
-racine et lance `/reel-format`. Il pose une question, choisit le format et
-crée le dossier avec son squelette.
+The simplest path is to let the skill handle it — open Claude Code at the root and run
+`/reel-format`. It asks one question, picks the format and creates the folder with its
+skeleton.
 
-À la main :
+By hand:
 
-    mkdir video-projects/26-01-15-mon-sujet
-    cp -R style-templates/reel-01-split-carte/. video-projects/26-01-15-mon-sujet/
-    cd video-projects/26-01-15-mon-sujet
-    # puis édite meta.json, dépose ton rush dans assets/, et suis PROCESS.md
+    mkdir video-projects/26-01-15-my-subject
+    cp -R style-templates/reel-01-split-carte/. video-projects/26-01-15-my-subject/
+    cd video-projects/26-01-15-my-subject
+    # then edit meta.json, drop your rush into assets/, and follow PROCESS.md
 
-Chaque projet est autonome : `index.html`, `compositions/`, `assets/`,
-`renders/`, `hyperframes.json`, `meta.json`.
+Each project is self-contained: `index.html`, `compositions/`, `assets/`, `renders/`,
+`hyperframes.json`, `meta.json`.

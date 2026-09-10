@@ -1,121 +1,119 @@
-# Format 03 · Recréer ce contenu viral
+# Format 03 · Recreate this viral content
 
-> « Comment recréer ce contenu viral. »
-> Références mesurées : [F3a `Db578PhInhG`](https://www.instagram.com/reel/Db578PhInhG/)
-> (**×2,37 — le meilleur reel des 6, plus du double de son rythme du moment**) et
-> [F3b `Da5cgNmoNDr`](https://www.instagram.com/reel/Da5cgNmoNDr/) (×0,52).
+> "How to recreate this viral content."
+> Measured references: [F3a `Db578PhInhG`](https://www.instagram.com/reel/Db578PhInhG/)
+> (**×2.37 — the best of the 6 reels, more than double its pace of the moment**) and
+> [F3b `Da5cgNmoNDr`](https://www.instagram.com/reel/Da5cgNmoNDr/) (×0.52).
 
-Le format le plus performant du panel, et celui dont l'écart interne est le plus grand
-(×2,37 contre ×0,52). Les deux racontent la même chose ; **trois choix les séparent**,
-et ce sont eux la spec.
+The best-performing format of the panel, and the one with the largest internal gap (×2.37
+vs ×0.52). Both tell the same thing; **three choices separate them**, and those choices are
+the spec.
 
-## Les trois choses que F3a fait et que F3b ne fait pas
+## The three things F3a does that F3b doesn't
 
-### 1. Un hook muet de ~9 s, contenu viral plein cadre
+### 1. A silent hook of ~9 s, viral content full-frame
 
-F3a ne dit pas un mot avant **9,03 s**. Pendant ces 9 s : le contenu viral tourne en
-grand, le créateur est là **en détouré, à côté, en train de le regarder**, et une étiquette
-manuscrite blanche sur pastille noire dit « **Comment refaire ceci :** ».
-Rien d'autre. Pas de sous-titre, pas de voix.
+F3a doesn't say a word before **9.03 s**. During those 9 s: the viral content plays big,
+the creator is there **cut out, beside it, watching it**, and a handwritten label — white
+on a black pill — says "**How to redo this:**". Nothing else. No subtitle, no voice.
 
-F3b commence à parler à 2,41 s, par-dessus le résultat. Le spectateur n'a pas eu le
-temps d'être impressionné avant qu'on lui explique.
+F3b starts talking at 2.41 s, over the result. The viewer hasn't had time to be impressed
+before it gets explained to them.
 
-**Règle : 6 à 10 s de contenu viral muet avant le premier mot.** Le contenu doit se
-suffire. S'il ne tient pas 8 s en silence, ce n'est pas un contenu à recréer.
+**Rule: 6 to 10 s of silent viral content before the first word.** The content has to stand
+on its own. If it doesn't hold 8 s in silence, it's not content worth recreating.
 
-### 2. Le CTA à ~23 %, en étape 1 de la recette
+### 2. The CTA at ~23 %, as step 1 of the recipe
 
-F3a dit « tu as juste à commenter **PLAT** et je te l'envoie » à **14,7 s sur 65**,
-puis enchaîne : « tu ouvres le lien que tu vas recevoir, tu copies le prompt… ». Il
-reste **50 s de tutoriel qui suppose qu'on a commenté**. Le commentaire n'est pas une
-faveur en sortie, c'est le premier geste de la recette.
+F3a says "you just have to comment **PLAT** and I'll send it to you" at **14.7 s of 65**,
+then chains: "you open the link you're about to receive, you copy the prompt…". There are
+**50 s of tutorial left that assume you've commented**. The comment is not a favor on the
+way out, it's the first move of the recipe.
 
-F3b place son CTA à 26,7 s sur 28,6 (93 %), en sortie classique.
+F3b places its CTA at 26.7 s of 28.6 (93 %), on the classic way out.
 
-**Règle : le CTA tombe entre 20 et 30 % de la durée, et la suite en dépend
-grammaticalement** (« le lien que tu vas recevoir », « le doc que je t'envoie »).
+**Rule: the CTA falls between 20 and 30 % of the runtime, and the rest depends on it
+grammatically** ("the link you're about to receive", "the doc I'm sending you").
 
-### 3. Un payoff muet de ~12 s en fin
+### 3. A silent payoff of ~12 s at the end
 
-Les **12,4 dernières secondes** de F3a sont le résultat généré qui tourne, sans voix,
-sans sous-titre. C'est la seule exception autorisée à la règle « pas de queue morte » —
-et ce n'est pas une queue morte, c'est la preuve.
+The **last 12.4 seconds** of F3a are the generated result playing, no voice, no subtitle.
+It's the only allowed exception to the "no dead tail" rule — and it's not a dead tail, it's
+the proof.
 
-**Règle : 8 à 12 s de résultat muet en fin.** C'est aussi ce qui fait boucler le reel
-sur son propre début.
+**Rule: 8 to 12 s of silent result at the end.** It's also what loops the reel back onto
+its own beginning.
 
-## Le cadre — trois actes, trois layouts
+## The frame — three acts, three layouts
 
-Ce format ne garde pas un layout unique. Il en enchaîne trois.
+This format doesn't keep a single layout. It chains three.
 
 ```
-ACTE 1 — hook (0 → ~9 s)          ACTE 2 — recette (~9 → 85 %)     ACTE 3 — payoff (fin)
+ACT 1 — hook (0 → ~9 s)          ACT 2 — recipe (~9 → 85 %)       ACT 3 — payoff (end)
 ┌────────────────────┐            ┌────────────────────┐           ┌────────────────────┐
-│ ░░ le créateur détouré │            │  ╭──────────────╮  │           │                    │
-│ ░░  ╭───────────╮  │            │  │              │  │           │   RÉSULTAT         │
-│ ░░  │ ✎ Comment │  │            │  │  CAPTURE     │  │           │   plein cadre      │
-│ ░░  │  refaire  │  │            │  │  D'ÉCRAN     │  │           │   muet             │
-│ ░░  │   ceci :  │  │            │  │  + annotations│ │           │                    │
-│ ░░  │  CONTENU  │  │            │  │    rouges    │  │           │                    │
-│ ░░  │   VIRAL   │  │            │  ╰──────────────╯  │           │                    │
-│ ░░  ╰───────────╯  │            │   sous-titre       │           │                    │
+│ ░░ creator cut out │            │  ╭──────────────╮  │           │                    │
+│ ░░  ╭───────────╮  │            │  │              │  │           │   RESULT           │
+│ ░░  │ ✎ How to  │  │            │  │  SCREENSHOT  │  │           │   full frame       │
+│ ░░  │  redo     │  │            │  │              │  │           │   silent           │
+│ ░░  │  this:    │  │            │  │  + red       │  │           │                    │
+│ ░░  │  VIRAL    │  │            │  │  annotations │  │           │                    │
+│ ░░  │  CONTENT  │  │            │  ╰──────────────╯  │           │                    │
+│ ░░  ╰───────────╯  │            │   subtitle         │           │                    │
 └────────────────────┘            └────────────────────┘           └────────────────────┘
-   fond noir texturé                 fond noir texturé                plein cadre
+   textured black bg                 textured black bg                full frame
 ```
 
-**Acte 1 — le hook**
-- Contenu viral dans une **carte portrait**, rayon ~28 px, occupant ~65 % de la largeur,
-  posée à droite du cadre, `y 30 → 97 %`.
-- le créateur **en détouré, plein pied, à gauche**, en train de regarder la carte. Vraie
-  prise (il regarde vers le bas / il pointe), pas un plan micro.
-- **Étiquette manuscrite** en haut de la carte : police manuscrite blanche sur pastille
-  noire à coins très arrondis, légèrement inclinée, chevauchant le bord de la carte.
-  Texte : « Comment refaire ceci : » — invariant du format.
-- Aucun son de voix. La bande son du contenu viral, ou une nappe.
+**Act 1 — the hook**
+- Viral content in a **portrait card**, radius ~28 px, taking ~65 % of the width, placed on
+  the right of the frame, `y 30 → 97 %`.
+- the creator **cut out, full body, on the left**, watching the card. A real take (looking
+  down / pointing), not a talking-head shot.
+- **Handwritten label** at the top of the card: white handwritten font on a black pill with
+  very rounded corners, slightly tilted, overlapping the edge of the card. Text: "How to
+  redo this:" — invariant of the format.
+- No voice sound. The soundtrack of the viral content, or a pad.
 
-**Acte 2 — la recette**
-- **Captures d'écran plein cadre** (téléphone ou desktop) dans une carte à coins
-  arrondis sur le fond noir texturé.
-- **Annotations rouges dessinées à la main** — cercles, flèches — sur le bouton exact à
-  cliquer. C'est la signature du format : le spectateur doit pouvoir refaire sans
-  réfléchir.
-- Sous-titres en groupes, petits, mot-clé sur surlignage jaune.
-- **Densité : 1 changement / ~1,1 s** (mesuré sur F3a). Le scroll d'un document compte
-  comme mouvement d'entretien, pas comme changement.
+**Act 2 — the recipe**
+- **Full-frame screenshots** (phone or desktop) in a rounded-corner card on the textured
+  black background.
+- **Hand-drawn red annotations** — circles, arrows — on the exact button to click. That's
+  the format's signature: the viewer has to be able to redo it without thinking.
+- Subtitles in groups, small, keyword on a yellow highlight.
+- **Density: 1 change / ~1.1 s** (measured on F3a). Scrolling a document counts as hold
+  motion, not as a change.
 
-**Acte 3 — le payoff**
-- Le résultat, plein cadre, muet, 8 à 12 s.
+**Act 3 — the payoff**
+- The result, full frame, silent, 8 to 12 s.
 
-## La structure temporelle
+## The time structure
 
-| Phase | Part | Durée type (sur 60 s) |
+| Phase | Share | Typical length (over 60 s) |
 |---|---|---|
-| Hook muet | 0 → 15 % | 6–10 s |
-| Promesse + **CTA** | 15 → 30 % | ~9 s |
-| Recette annotée | 30 → 80 % | ~30 s |
-| Payoff muet | 80 → 100 % | 8–12 s |
+| Silent hook | 0 → 15 % | 6–10 s |
+| Promise + **CTA** | 15 → 30 % | ~9 s |
+| Annotated recipe | 30 → 80 % | ~30 s |
+| Silent payoff | 80 → 100 % | 8–12 s |
 
-Durée cible **45 à 65 s** — c'est le format le plus long des trois, et le seul qui
-gagne à l'être : la recette a besoin de place.
+Target length **45 to 65 s** — it's the longest of the three, and the only one that gains
+from being so: the recipe needs room.
 
-## Checklist avant envoi
+## Checklist before sending
 
-- [ ] Le contenu viral tient 8 s en silence, sans commentaire (sinon : mauvais sujet)
-- [ ] Premier mot après 6 s au plus tôt
-- [ ] Étiquette manuscrite « Comment refaire ceci : » présente dès la frame 1
-- [ ] CTA prononcé entre 20 et 30 % de la durée
-- [ ] La suite du script dépend du commentaire (« le lien que tu vas recevoir »)
-- [ ] Chaque clic à faire porte une annotation rouge
-- [ ] Aucun intervalle > 1,5 s sans changement pendant l'acte 2
-- [ ] Payoff muet de 8 à 12 s en fin
-- [ ] `pnpm exec hyperframes lint` → propre
-- [ ] Master à −14 LUFS / −1 dBTP, `autoverify` PASS
-      (⚠️ `autoverify` doit connaître les zones muettes de ce format, sinon il les
-      signale comme queue morte — voir `TAIL_SILENCE_OK` dans le scaffold)
+- [ ] The viral content holds 8 s in silence, no commentary (otherwise: wrong subject)
+- [ ] First word after 6 s at the earliest
+- [ ] Handwritten "How to redo this:" label present from frame 1
+- [ ] CTA spoken between 20 and 30 % of the runtime
+- [ ] The rest of the script depends on the comment ("the link you're about to receive")
+- [ ] Every click to make carries a red annotation
+- [ ] No interval > 1.5 s without a change during act 2
+- [ ] Silent payoff of 8 to 12 s at the end
+- [ ] `pnpm exec hyperframes lint` → clean
+- [ ] Master at −14 LUFS / −1 dBTP, `autoverify` PASS
+      (⚠️ `autoverify` must know this format's silent zones, otherwise it flags them as a
+      dead tail — see `TAIL_SILENCE_OK` in the scaffold)
 
 ## Scaffold
 
 ```bash
-cp -R style-templates/reel-03-recreer-viral video-projects/AA-MM-JJ-mon-sujet
+cp -R style-templates/reel-03-recreer-viral video-projects/YY-MM-DD-my-subject
 ```

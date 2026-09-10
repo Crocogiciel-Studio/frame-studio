@@ -1,101 +1,102 @@
-# Format 01 · Split carte
+# Format 01 · Split card
 
-> « Moi en bas, tête détourée, je parle, et au-dessus il y a des animations. »
-> Références mesurées : [F1a `DbQDB7Go39M`](https://www.instagram.com/reel/DbQDB7Go39M/) (×0,86)
-> et [F1b `DZXp0E9IN20`](https://www.instagram.com/reel/DZXp0E9IN20/) (×0,52).
-> Implémentation validée : `video-projects/26-08-17-montage-video-par-ia` (v18, relue
-> image par image au tournage).
+> "Me at the bottom, cut-out head, talking, and above me there are animations."
+> Measured references: [F1a `DbQDB7Go39M`](https://www.instagram.com/reel/DbQDB7Go39M/) (×0.86)
+> and [F1b `DZXp0E9IN20`](https://www.instagram.com/reel/DZXp0E9IN20/) (×0.52).
+> Validated implementation: `video-projects/26-08-17-montage-video-par-ia` (v18, reviewed
+> frame by frame on set).
 
-C'est le format par défaut. Les deux autres sont des cas particuliers ; celui-ci porte
-tout ce qui n'est ni une comparaison ni une recette.
+This is the default format. The other two are special cases; this one carries everything
+that is neither a comparison nor a recipe.
 
 ---
 
-## Le cadre
+## The frame
 
 ```
  0 %  ┌──────────────────────────┐
       │                          │
-      │   ZONE ILLUSTRATION      │  fond noir texturé (vagues concentriques),
-      │   0 → 50 %               │  cartes / médias / mockups qui s'enchaînent
+      │   ILLUSTRATION ZONE      │  textured black background (concentric waves),
+      │   0 → 50 %               │  cards / media / mockups in sequence
       │                          │
 50 %  ├──────────────────────────┤
-      │   sous-titre 50–56 %     │  dans l'interstice, jamais sur un visuel
-55 %  │ ····· ligne de tête ···· │  le détourage dépasse ici (8–11 % de hauteur)
+      │   subtitle 50–56 %       │  in the gap, never over a visual
+55 %  │ ····· head line ········ │  the cut-out overhangs here (8–11 % of height)
       │        ╭──────────╮      │
-65 %  │        │  CARTE   │      │  marge latérale 5–7 %, rayon 42 px
-      │        │  SPEAKER │      │  vidéo clippée + détourage libre, transforms
-      │        ╰──────────╯      │  STRICTEMENT identiques
+65 %  │        │  SPEAKER │      │  side margin 5–7 %, radius 42 px
+      │        │   CARD   │      │  clipped video + free cut-out layer, STRICTLY
+      │        ╰──────────╯      │  identical transforms
 100 % └──────────────────────────┘
 ```
 
-**Valeurs canoniques en 1080×1920** (celles du projet v18, seules relues image par image) :
+**Canonical values at 1080×1920** (those of the v18 project, the only ones reviewed frame
+by frame):
 
-| Élément | Valeur |
+| Element | Value |
 |---|---|
-| Zone illustration | `top: 0; height: 970px` — rayon bas `0 0 44px 44px` |
-| Sous-titre | `top: 985px`, 66 px, poids 900, blanc, `text-shadow 0 3px 8px rgba(0,0,0,.8)` |
-| Carte speaker | `left/right: 55px; top: 1250px; bottom: 42px`, rayon `42px` |
-| Cadrage dans la carte | `scale(1.28)`, `transform-origin: 50% 100%`, `object-position: 50% 20%` |
-| Haut de tête | ~y 1115 — **ne franchit jamais 985 + hauteur du sous-titre** |
-| Fond | `#070707` + deux `repeating-radial-gradient` blancs à 3,5 % et 5 % |
+| Illustration zone | `top: 0; height: 970px` — bottom radius `0 0 44px 44px` |
+| Subtitle | `top: 985px`, 66 px, weight 900, white, `text-shadow 0 3px 8px rgba(0,0,0,.8)` |
+| Speaker card | `left/right: 55px; top: 1250px; bottom: 42px`, radius `42px` |
+| Framing within the card | `scale(1.28)`, `transform-origin: 50% 100%`, `object-position: 50% 20%` |
+| Top of head | ~y 1115 — **never crosses 985 + subtitle height** |
+| Background | `#070707` + two white `repeating-radial-gradient` at 3.5 % and 5 % |
 
-### Les trois règles de géométrie qui ont coûté des versions
+### The three geometry rules that cost versions
 
-1. **Split dès la frame 1, jusqu'à la fin.** Jamais le créateur en plein cadre, pas même
-   une image. (Le plein cadre est le format 03, pas celui-ci.)
-2. **Deux couches, un seul transform.** La vidéo clippée par la carte et le détourage
-   non clippé portent le *même* scale/origin à tout instant. Toute divergence dédouble
-   l'image — c'est le bug « 4 oreilles » de la v12.
-3. **Ligne de tête fixe.** Un punch-in (origin bas) fait monter la tête : il
-   s'accompagne **toujours** d'une translation `y` vers le bas qui compense.
-   Barème v14 : base `1.28 / y 0`, punch `1.33 / y 50`, zoom `1.43 / y 150`.
+1. **Split from frame 1, all the way to the end.** Never the creator full-frame, not even
+   for one frame. (Full-frame is format 03, not this one.)
+2. **Two layers, one transform.** The video clipped by the card and the unclipped cut-out
+   carry the *same* scale/origin at every instant. Any divergence doubles the image — that's
+   the "4 ears" bug of v12.
+3. **Fixed head line.** A punch-in (bottom origin) makes the head rise: it is **always**
+   paired with a downward `y` translation that compensates. v14 scale: base `1.28 / y 0`,
+   punch `1.33 / y 50`, zoom `1.43 / y 150`.
 
-## La structure temporelle
+## The time structure
 
-| Phase | Part | Ce qui s'y passe |
+| Phase | Share | What happens |
 |---|---|---|
-| **Accroche** | 0 → ~3 s | Le problème ou la promesse, en une phrase. La zone haute est déjà pleine et animée à la frame 1. |
-| **Corps** | ~3 s → 85 % | Un argument par respiration. Chaque chose nommée est montrée. |
-| **CTA** | 85 → 100 % | Le mot-clé de commentaire, en jaune, dans la zone haute. |
+| **Hook** | 0 → ~3 s | The problem or the promise, in one sentence. The top zone is already full and animated at frame 1. |
+| **Body** | ~3 s → 85 % | One argument per breath. Everything named is shown. |
+| **CTA** | 85 → 100 % | The comment keyword, in yellow, in the top zone. |
 
-Durée cible **30 à 60 s**. Cadence de parole mesurée : **210 à 255 mots/min** — c'est
-rapide, et c'est volontaire.
+Target length **30 to 60 s**. Measured speech pace: **210 to 255 words/min** — that's fast,
+and it's on purpose.
 
-## La densité — le chiffre qui décide
+## Density — the number that decides
 
-**Un changement dans la zone haute toutes les 0,8 à 1,2 s.** Mesuré : F1a change
-toutes les 0,77 s (et même exactement toutes les 0,567 s sur ses 14 premières
-secondes, au métronome) et fait ×0,86 ; F1b change toutes les 2,77 s et fait ×0,52.
+**One change in the top zone every 0.8 to 1.2 s.** Measured: F1a changes every 0.77 s (and
+even exactly every 0.567 s over its first 14 seconds, metronomic) and does ×0.86; F1b
+changes every 2.77 s and does ×0.52.
 
-**Seuil dur : jamais plus de 1,5 s sans changement dans la zone haute.**
-Un « changement » = une carte qui entre ou sort, un média qui swappe, une comparaison
-A/B qui bascule, un compteur qui atteint sa valeur. Un drift ou un shimmer n'en est
-pas un — c'est de l'entretien, obligatoire *en plus*.
+**Hard threshold: never more than 1.5 s without a change in the top zone.**
+A "change" = a card entering or leaving, a media swapping, an A/B comparison flipping, a
+counter reaching its value. A drift or a shimmer is not one — that's hold animation,
+mandatory *on top*.
 
-## Les sous-titres
+## The subtitles
 
-- Groupes de **1 à 4 mots**, remplacés en bloc, **0,6 à 1,2 s** par groupe.
-- Le groupe se coupe sur le sens, pas sur le compte de mots : « hideuses » seul tient
-  0,6 s parce que c'est le mot qui porte.
-- Blanc, poids 900, 66 px, centré, ombre douce. Mot-clé du CTA en `#FFD935`.
-- **Dans l'interstice noir uniquement.** Jamais sur le visage, jamais sur un visuel.
+- Groups of **1 to 4 words**, replaced as a block, **0.6 to 1.2 s** per group.
+- The group breaks on meaning, not on word count: "hideuses" alone holds 0.6 s because it's
+  the word that carries.
+- White, weight 900, 66 px, centered, soft shadow. CTA keyword in `#FFD935`.
+- **In the black gap only.** Never over the face, never over a visual.
 
-## Checklist avant envoi
+## Checklist before sending
 
-- [ ] Split présent à la frame 1 et à la dernière frame
-- [ ] Aucun intervalle > 1,5 s sans changement dans la zone haute
-- [ ] Aucun sous-titre qui touche le visage ou un visuel (vérifié sur des images, pas en CSS)
-- [ ] Détourage et vidéo au même scale sur toute la timeline (pas de « 4 oreilles »)
-- [ ] Chaque punch-in compensé en `y` — la ligne de tête ne bouge pas
-- [ ] Dernier mot à ≤ 0,3 s de la fin
+- [ ] Split present at frame 1 and at the last frame
+- [ ] No interval > 1.5 s without a change in the top zone
+- [ ] No subtitle touching the face or a visual (checked on frames, not in CSS)
+- [ ] Cut-out and video at the same scale across the whole timeline (no "4 ears")
+- [ ] Every punch-in compensated in `y` — the head line does not move
+- [ ] Last word within ≤ 0.3 s of the end
 - [ ] `node scripts/validate-beat-sync.mjs` → 0
-- [ ] `pnpm exec hyperframes lint` → propre
-- [ ] `python3 tools/autoverify.py renders/<master>.mp4` → PASS complet
-- [ ] Master à −14 LUFS / −1 dBTP
+- [ ] `pnpm exec hyperframes lint` → clean
+- [ ] `python3 tools/autoverify.py renders/<master>.mp4` → full PASS
+- [ ] Master at −14 LUFS / −1 dBTP
 
 ## Scaffold
 
 ```bash
-cp -R style-templates/reel-01-split-carte video-projects/AA-MM-JJ-mon-sujet
+cp -R style-templates/reel-01-split-carte video-projects/YY-MM-DD-my-subject
 ```

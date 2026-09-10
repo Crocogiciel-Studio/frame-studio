@@ -103,234 +103,216 @@ testing for a `"words"` key (widened from 4 KB because real ElevenLabs transcrip
 - Reveal in Finder runs `open -R` and only works on the host machine. Paths are confined
   to the workspace root (400 outside root, 404 if missing).
 
-## Le hub — un seul lien à mettre en favori
+## The hub — a single link to bookmark
 
-`http://localhost:4200` regroupe tout ce dont on a besoin au quotidien :
+`http://localhost:4200` gathers everything you need day to day:
 
-| Onglet | Ce qu'on y fait |
+| Tab | What you do there |
 | --- | --- |
-| Mission Control | les projets en cours, la vignette de leur dernier rendu, leur état |
-| Studio | les agents au travail |
-| Libraries | la bibliothèque de styles, avec accès aux galeries de previews |
-| Activity | ce qui a bougé récemment |
+| Mission Control | the projects in progress, the thumbnail of their latest render, their state |
+| Studio | the agents at work |
+| Libraries | the style library, with access to the preview galleries |
+| Activity | what moved recently |
 
-La review n'a plus son onglet : on y entre **par le projet**. Ouvrir un projet
-montre son dernier rendu, et « Apporter des modifications » mène à la review
-image par image de ce rendu-là. Une place de moins dans le menu, un chemin de
-moins à choisir.
+The review no longer has its own tab: you enter it **through the project**. Opening a
+project shows its latest render, and "Make changes" leads to the frame-by-frame review of
+that render. One less spot in the menu, one less path to choose.
 
-### Lancer le hub
+### Launching the hub
 
-Double-cliquer `editing-os/Editing OS.command` : il démarre le serveur s'il ne
-tourne pas déjà, puis ouvre le hub dans le navigateur. **Laisser la fenêtre de
-Terminal ouverte** — c'est elle qui fait tourner le hub. La fermer arrête le
-serveur, et le favori ne répond plus.
+Double-click `editing-os/Editing OS.command`: it starts the server if it isn't already
+running, then opens the hub in the browser. **Leave the Terminal window open** — it's what
+runs the hub. Closing it stops the server, and the bookmark stops responding.
 
-Équivalent en ligne de commande : `pnpm run os`.
+Command-line equivalent: `pnpm run os`.
 
-### L'état d'un projet, et non ses étapes
+### A project's state, not its steps
 
-La grille affiche **un état en français** — à démarrer, en montage, prêt à
-relire, à re-rendre, livré — et plus le rail des 9 étapes. Sur la page
-d'accueil on cherche « où en est cette vidéo », pas quel agent a écrit quel
-fichier. Le rail détaillé, avec ses preuves sur disque, reste sur la page
-projet, là où on va justement chercher ce niveau de détail.
+The grid shows **a plain-English state** — to start, editing, ready for review, needs
+re-render, delivered — and no longer the 9-stage rail. On the home page you're looking for
+"where is this video at", not which agent wrote which file. The detailed rail, with its
+on-disk evidence, stays on the project page, where you actually go looking for that level
+of detail.
 
-Même logique pour le nommage : le titre d'une carte **est** le slug embelli,
-donc l'afficher avec le slug revenait à écrire deux fois la même chose. La
-carte montre le titre et la **date du dossier** (`AA-MM-JJ-`) mise en clair ;
-le slug reste visible sur la page projet, dans le chemin. Le badge de famille
-ignore ce préfixe de date — sinon tous les projets d'une même année tombaient
-dans une famille « 26 », qui ne regroupe rien — et disparaît quand il n'y a
-qu'une famille à départager.
+Same logic for naming: a card's title **is** the prettified slug, so showing it with the
+slug meant writing the same thing twice. The card shows the title and the **folder date**
+(`YY-MM-DD-`) spelled out; the slug stays visible on the project page, in the path. The
+family badge ignores that date prefix — otherwise every project from the same year fell
+into a "26" family, which groups nothing — and disappears when there's only one family to
+tell apart.
 
-### Les vignettes de rendu
+### The render thumbnails
 
-Chaque carte de Mission Control montre une image extraite du dernier rendu :
-cinq reels verticaux se ressemblent tous tant qu'on n'en voit qu'un slug. Au
-survol, la vignette passe à une boucle animée de 2,4 s.
+Every Mission Control card shows a frame extracted from the latest render: five vertical
+reels all look alike as long as you only see a slug. On hover, the thumbnail switches to a
+2.4 s animated loop.
 
-Les deux sont produites par ffmpeg à la première demande
-(`GET /api/thumb/<slug>`, `?kind=loop` pour la boucle) et mises en cache dans
-`editing-os/.cache/thumbs/`, indexées par `(fichier, mtime)` : un nouveau rendu
-produit une nouvelle clé, il n'y a jamais rien à invalider à la main. Le cache
-est gitignoré et se régénère seul.
+Both are produced by ffmpeg on first request (`GET /api/thumb/<slug>`, `?kind=loop` for
+the loop) and cached in `editing-os/.cache/thumbs/`, keyed by `(file, mtime)`: a new
+render produces a new key, there is never anything to invalidate by hand. The cache is
+gitignored and regenerates itself.
 
-La grille se filtre aussi **par format** — vertical, horizontal, carré. Le
-format vient des dimensions du dernier rendu, sondées une fois par ffprobe en
-tâche de fond après le relevé (`.cache/media-info.json`) : le scanner, lui,
-n'ouvre toujours aucun fichier média. Un projet dont le format n'est pas encore
-connu n'apparaît que dans « tous les formats ».
+The grid also filters **by format** — vertical, horizontal, square. The format comes from
+the dimensions of the latest render, probed once by ffprobe in the background after the
+scan (`.cache/media-info.json`): the scanner itself still opens no media file. A project
+whose format is not yet known only appears under "all formats".
 
-### La vue Review
+### The Review view
 
-Le rendu proposé par défaut est le **master le plus récent** (`-master.mp4`) :
-c'est celui qu'on regarde pour valider, puisqu'il porte le niveau audio de
-publication. Quand un draft plus frais existe, la page projet le signale au
-lieu de laisser croire qu'on regarde le dernier état du montage.
+The render offered by default is the **most recent master** (`-master.mp4`): it's the one
+you watch to sign off, since it carries the publication audio level. When a fresher draft
+exists, the project page flags it instead of letting you believe you're watching the
+latest state of the edit.
 
-`review.html` est générique et vit dans le hub : un seul fichier pour tous les
-projets, appelé avec `?project=<slug>&render=<fichier>`.
+`review.html` is generic and lives in the hub: one file for all projects, called with
+`?project=<slug>&render=<file>`.
 
-### Un projet, plusieurs livrables
+### One project, several deliverables
 
-Un projet n'est pas une vidéo, c'est un **tournage**. D'un même rush sortent
-quatre ou cinq publicités ; d'une vidéo YouTube sortent plusieurs formats
-verticaux. `26-08-17-demo-3d-maison` le montrait déjà : trois compositions,
-trois rendus, trois vidéos différentes.
+A project is not a video, it's a **shoot**. From one rush come four or five ads; from one
+YouTube video come several vertical formats. `26-08-17-demo-3d-maison` already showed it:
+three compositions, three renders, three different videos.
 
-Le hub regroupe donc les rendus par **livrable** (`lib/deliverables.mjs`). Le
-livrable, c'est le nom de base d'un rendu une fois retirés les suffixes qui ne
-désignent qu'une version : `-v3`, `-master`, `-draft`, un horodatage. Quand le
-projet a un dossier `compositions/`, le nom de la composition fait autorité —
-c'est elle qui a produit le rendu.
+So the hub groups renders by **deliverable** (`lib/deliverables.mjs`). The deliverable is a
+render's base name once the suffixes that only denote a version are removed: `-v3`,
+`-master`, `-draft`, a timestamp. When the project has a `compositions/` folder, the
+composition's name is authoritative — it's what produced the render.
 
     reel-v19-master.mp4  ┐
-    reel-v19.mp4         ├─ livrable « reel », 3 versions
+    reel-v19.mp4         ├─ deliverable "reel", 3 versions
     reel-v17.mp4         ┘
-    b-comparatif.mp4     ── livrable « b-comparatif », 1 version
+    b-comparatif.mp4     ── deliverable "b-comparatif", 1 version
 
-Ce que ça change :
+What this changes:
 
-- **La page projet** liste les livrables avec leur vignette ; cliquer l'un
-  d'eux change le lecteur, et les actions portent sur celui-là.
-- **Un rendu vise sa composition** : `-c compositions/<livrable>.html` vers
-  `renders/<livrable>-draft.mp4`, jamais un `draft.mp4` unique que deux
-  publicités s'écraseraient l'une l'autre.
-- **Le rangement garde les 3 derniers de CHAQUE livrable.** C'est la raison
-  d'être de tout ce qui précède : « garder les 3 derniers du projet » sur un
-  dossier qui porte cinq publicités finies en jetterait deux.
+- **The project page** lists the deliverables with their thumbnail; clicking one switches
+  the player, and the actions apply to that one.
+- **A render targets its composition**: `-c compositions/<deliverable>.html` to
+  `renders/<deliverable>-draft.mp4`, never a single `draft.mp4` that two ads would
+  overwrite each other in.
+- **Pruning keeps the 3 most recent of EACH deliverable.** That's the reason for
+  everything above: "keep the 3 most recent of the project" on a folder that carries five
+  finished ads would throw away two.
 
-### Le Studio HyperFrames, embarqué (`#/edit/<slug>`)
+### The HyperFrames Studio, embedded (`#/edit/<slug>`)
 
-Le hub n'a **pas** d'éditeur à lui. Il ouvre le Studio du projet et le monte en
-plein cadre, sous une bande qui ramène au projet et à la review.
+The hub has **no** editor of its own. It opens the project's Studio and mounts it
+full-frame, under a bar that leads back to the project and the review.
 
-Pourquoi ne pas en écrire un : le Studio fait déjà tout, et mieux — une piste
-par élément avec **images-clés par propriété** lues dans la timeline GSAP,
-rasoir, aimantation, mixeur audio avec formes d'onde calculées côté serveur,
-inspecteur, calques, lint, export. Et surtout il **écrit dans la source** par
-une API transactionnelle (`file-mutations/patch-element`) qui sauvegarde dans
-`.hyperframes/backup` avant chaque écriture et annule le lot si un fichier
-résiste. Vérifié à l'exécution : timing (`data-start`, `data-duration`) et
-géométrie (propriété CSS `translate`, la même astuce que celle décrite plus
-bas) atterrissent bien dans le fichier.
+Why not write one: the Studio already does everything, and better — one track per element
+with **per-property keyframes** read from the GSAP timeline, razor, snapping, an audio
+mixer with server-side waveforms, inspector, layers, lint, export. And above all it
+**writes to source** through a transactional API (`file-mutations/patch-element`) that
+snapshots into `.hyperframes/backup` before every write and rolls the batch back if a file
+resists. Verified at runtime: timing (`data-start`, `data-duration`) and geometry (CSS
+`translate` property, the same trick described further down) do land in the file.
 
-`editing-os/lib/studio.mjs` s'occupe du cycle de vie, avec trois contraintes
-mesurées :
+`editing-os/lib/studio.mjs` handles the lifecycle, with three measured constraints:
 
-- **Il survit au hub** (`detached`, PPID 1), donc il ne peut pas vivre dans
-  `jobs.mjs` : une action y bloque le projet jusqu'à la sortie du process, et un
-  Studio ouvert interdirait rendu et vérification.
-- **Aucun en-tête CORS** : le navigateur du hub ne lira jamais son API. Tout
-  passe par le serveur. En revanche il s'affiche en iframe sans obstacle (ni
-  `X-Frame-Options`, ni CSP).
-- **400 à 600 Mo par Studio ouvert** (il lance son propre pool Chrome). D'où le
-  plafond de 3 et la fermeture du plus ancien.
+- **It survives the hub** (`detached`, PPID 1), so it cannot live in `jobs.mjs`: an action
+  there blocks the project until the process exits, and an open Studio would forbid render
+  and verification.
+- **No CORS headers**: the hub's browser will never read its API. Everything goes through
+  the server. On the other hand it displays in an iframe with no obstacle (no
+  `X-Frame-Options`, no CSP).
+- **400 to 600 MB per open Studio** (it launches its own Chrome pool). Hence the cap of 3
+  and closing the oldest.
 
-La découverte se fait en sondant `GET /__hyperframes_config` sur les ports
-3900-3999 — la fenêtre exacte que balaie la CLI — et non en lisant ses fichiers
-de session : un Studio orphelin y est invisible alors qu'il mange sa mémoire.
+Discovery is done by probing `GET /__hyperframes_config` over ports 3900-3999 — the exact
+window the CLI scans — and not by reading its session files: an orphaned Studio is
+invisible there while it eats its memory.
 
-Trois choses à savoir en l'utilisant :
+Three things to know while using it:
 
-1. **Ouvrir le Studio modifie les fichiers** : il y réécrit des attributs
-   `data-hf-id`. C'est bénin, mais le hub prend une photo dans `.backup/` juste
-   avant, comme pour toute écriture.
-2. **Un Studio lancé à la main sur un autre port est invisible au hub** (3002
-   par défaut). Deux Studios coexisteraient alors pour un même projet.
-3. **Un rendu lancé depuis le Studio échappe au hub** : il contourne la règle
-   « un seul rendu à la fois » et produit un nom horodaté
-   (`<projet>_AAAA-MM-JJ_HH-MM-SS.mp4`) qui ne se range pas dans le bon
-   livrable. Pour rendre, préférer les actions de la page projet.
+1. **Opening the Studio modifies the files**: it rewrites `data-hf-id` attributes into
+   them. It's benign, but the hub takes a snapshot into `.backup/` just before, as for any
+   write.
+2. **A Studio launched by hand on another port is invisible to the hub** (3002 by
+   default). Two Studios would then coexist for the same project.
+3. **A render launched from the Studio escapes the hub**: it bypasses the "one render at a
+   time" rule and produces a timestamped name (`<project>_YYYY-MM-DD_HH-MM-SS.mp4`) that
+   doesn't file under the right deliverable. To render, prefer the project page's actions.
 
-Ce que le hub garde, et que le Studio ignore : la vue de tous les projets et de
-leurs livrables, la review horodatée qui devient un brief pour le monteur, et
-les actions du pipeline.
+What the hub keeps, and the Studio ignores: the view of all projects and their
+deliverables, the timestamped review that becomes a brief for the editor, and the pipeline
+actions.
 
-### Lancer le pipeline depuis le hub
+### Running the pipeline from the hub
 
-La page projet porte un panneau **Actions**, rangé en deux moments — et chaque
-bouton dit ce qu'il fait, parce que « rendre » ne suffit pas à finir un projet :
+The project page carries an **Actions** panel, sorted into two moments — and every button
+says what it does, because "render" is not enough to finish a project:
 
-- **Pendant le montage** : `Rendu draft + vérif` (le geste courant), `Rendu
-  draft seul`, `Lint`, `Vérifier`.
-- **Pour publier** : `Finaliser` — rendu qualité publication, puis master audio
-  à -14 LUFS / -1 dBTP, puis vérification de ce master, en une fois. C'est le
-  fichier `-master.mp4` produit là qu'on envoie.
+- **During editing**: `Draft render + verify` (the common gesture), `Draft render only`,
+  `Lint`, `Verify`.
+- **To publish**: `Finalize` — publication-quality render, then audio master at -14 LUFS /
+  -1 dBTP, then verification of that master, in one go. It's the `-master.mp4` file
+  produced there that you send.
 
-Le chemin de publication force **`--quality high --video-bitrate 12M`**, soit
-~60 Mo pour 44 s de vertical. Mesuré sur le reel de référence : un rendu draft
-sort à **547 kbps** de vidéo en 1080x1920, un standard à 1,8 Mbps. 550 kbps,
-c'est très bas — ça se voit d'abord sur les **dégradés sombres**, qui sont
-justement le fond de la charte. Et les plateformes ré-encodent par-dessus :
-une source pauvre ressort pire qu'elle n'est entrée. Réglages surchargeables
-par projet dans `meta.json` :
+The publication path forces **`--quality high --video-bitrate 12M`**, i.e. ~60 MB for 44 s
+of vertical. Measured on the reference reel: a draft render comes out at **547 kbps** of
+video at 1080x1920, a standard at 1.8 Mbps. 550 kbps is very low — it shows first on the
+**dark gradients**, which are exactly the background of the style guide. And the platforms
+re-encode on top: a poor source comes out worse than it went in. Settings overridable per
+project in `meta.json`:
 
 ```json
 "fps": 30,
 "render": { "quality": "high", "videoBitrate": "12M" }
 ```
 
-Le `fps` est lu à la racine du `meta.json` (c'est là que les scaffolds de
-format le déclarent) ou dans le bloc `render`. Il vit surtout **dans la
-composition** — `data-fps="30"` sur la racine — pour qu'un rendu lancé à la
-main depuis le terminal donne exactement le même fichier que le bouton. `Rendu standard seul` et
-  `Master + vérif` restent disponibles pour reprendre la séquence en cours de
-  route.
+The `fps` is read at the root of `meta.json` (that's where the format scaffolds declare it)
+or in the `render` block. It mostly lives **in the composition** — `data-fps="30"` on the
+root — so that a render launched by hand from the terminal produces exactly the same file
+as the button. `Standard render only` and `Master + verify` stay available to pick the
+sequence back up partway through.
 
-La sortie de la commande défile dans la page, étape par étape, et le projet se
-redessine à la fin — un rendu draft de reel prend ~60 s, donc ce qui coûtait
-cher n'était pas l'attente mais l'aller-retour vers le terminal, et le fait de
-devoir penser à lancer la vérification derrière.
+The command's output scrolls in the page, step by step, and the project redraws itself at
+the end — a draft reel render takes ~60 s, so what was expensive wasn't the wait but the
+round trip to the terminal, and having to remember to run the verification afterward.
 
-Deux garde-fous : la liste des actions est **fermée** (`lib/jobs.mjs`, aucune
-commande construite depuis l'URL, aucun shell — `spawn` avec un tableau
-d'arguments), et **un seul rendu tourne à la fois** sur la machine, puisqu'un
-rendu occupe déjà six workers Chrome. Une action déjà en cours est reprise à
-l'affichage si on revient sur la page.
+Two guardrails: the action list is **closed** (`lib/jobs.mjs`, no command built from the
+URL, no shell — `spawn` with an argument array), and **only one render runs at a time** on
+the machine, since a render already occupies six Chrome workers. An action already in
+progress is picked back up on display if you return to the page.
 
 `GET /api/actions` · `POST /api/run {slug, action}` · `GET /api/job/<id>?since=<n>`
 · `POST /api/job-stop/<id>`.
 
-### Les retours de review, dans le projet
+### Review feedback, in the project
 
-L'interface de review enregistre chaque note dans
-`video-projects/<slug>/review/<rendu>.json`, un fichier par rendu — des notes
-sur la v17 n'ont aucun sens sur la v18, les timecodes ont bougé. N'importe
-quelle session les relit sans copier-coller, et ils survivent au changement de
-navigateur. La grille affiche une pastille « n retours » tant qu'ils ne sont pas
-marqués traités ; la page projet les liste avec leurs timecodes.
+The review interface saves every note in `video-projects/<slug>/review/<render>.json`, one
+file per render — notes on v17 make no sense on v18, the timecodes have moved. Any session
+reads them without copy-paste, and they survive a browser change. The grid shows an "n
+feedback" badge as long as they aren't marked handled; the project page lists them with
+their timecodes.
 
-Le localStorage reste comme filet, mais c'est le fichier du projet qui fait foi.
+localStorage stays as a safety net, but it's the project file that is authoritative.
 
-### Ranger les rendus
+### Pruning the renders
 
-Un reel monté sur 19 versions laisse 19 MP4 dans `renders/`. Le panneau Renders
-d'un projet propose **« Ne garder que les 3 derniers par livrable »** dès qu'il
-y a de quoi ranger. Trois protections, toujours :
+A reel edited over 19 versions leaves 19 MP4s in `renders/`. A project's Renders panel
+offers **"Keep only the 3 most recent per deliverable"** as soon as there's something to
+prune. Three protections, always:
 
-- les **autres livrables** : le compte se fait livrable par livrable, jamais
-  sur le tas de rendus du projet ;
+- the **other deliverables**: the count is done deliverable by deliverable, never on the
+  project's pile of renders;
 
-- les **masters** (`-master.mp4`), qui sont souvent plus anciens que le dernier
-  draft mais qui sont le fichier publié ;
-- `renders/final/`, la livraison.
+- the **masters** (`-master.mp4`), which are often older than the latest draft but are the
+  published file;
+- `renders/final/`, the delivery.
 
-Rien n'est supprimé : les fichiers partent à la **corbeille du système**, et
-l'interface liste nommément ce qui va bouger avant de demander confirmation.
-Rien n'est jamais rangé automatiquement — un rendu qu'on croyait périmé est
-parfois celui qu'on allait publier.
+Nothing is deleted: the files go to the **system Trash**, and the interface lists by name
+what will move before asking for confirmation. Nothing is ever pruned automatically — a
+render you thought was stale is sometimes the one you were about to publish.
 
-`GET /api/prune/<slug>?keep=3` renvoie le plan sans rien toucher ;
-`POST /api/prune {slug, keep}` l'applique.
+`GET /api/prune/<slug>?keep=3` returns the plan without touching anything;
+`POST /api/prune {slug, keep}` applies it.
 
-### La route `/workspace/`
+### The `/workspace/` route
 
-`review.html` vit dans le projet, pas dans `public/` — le serveur l'expose donc
-via `/workspace/<chemin relatif à la racine>`, confiné à la racine du workspace.
+`review.html` lives in the project, not in `public/` — so the server exposes it via
+`/workspace/<path relative to the root>`, confined to the workspace root.
 
-Cette route **supporte les Range requests**, et ce n'est pas optionnel : sans
-elles la barre de progression d'une vidéo ne répond pas et la navigation image
-par image est impossible. C'est la même raison qui fait interdire
-`python -m http.server` pour prévisualiser un rendu (voir CLAUDE.md).
+This route **supports Range requests**, and that is not optional: without them a video's
+progress bar doesn't respond and frame-by-frame navigation is impossible. It's the same
+reason `python -m http.server` is forbidden for previewing a render (see CLAUDE.md).

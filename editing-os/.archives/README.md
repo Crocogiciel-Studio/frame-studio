@@ -1,21 +1,21 @@
-# Ce qui a été remplacé
+# What was replaced
 
-## `editeur-maison.js` — l'éditeur visuel du hub (19/08 → 20/08)
+## `editeur-maison.js` — the hub's visual editor (Aug 19 → Aug 20)
 
-Un éditeur de propriétés maison : scène jouable, timeline à pistes déduites du
-rôle des éléments, inspecteur, écriture dans la source.
+A homegrown property editor: playable scene, track timeline inferred from the elements'
+roles, inspector, writes to source.
 
-**Remplacé par le Studio HyperFrames**, qui faisait déjà tout cela en mieux :
-images-clés par propriété, rasoir, aimantation, mixeur audio avec formes d'onde
-calculées côté serveur, lint, export — et une API d'écriture transactionnelle
-qui sauvegarde avant chaque modification et annule le lot en cas d'échec.
+**Replaced by the HyperFrames Studio**, which already did all of that better: per-property
+keyframes, razor, snapping, an audio mixer with server-side waveforms, lint, export — and a
+transactional write API that snapshots before every change and rolls the batch back on
+failure.
 
-Deux trouvailles de cette version méritent de survivre, elles sont documentées
-dans le README et le CLAUDE.md :
+Two findings from this version deserve to survive; they are documented in the README and
+CLAUDE.md:
 
-1. Le moteur, en iframe, **tamponne** de faux `data-start` sur les éléments qui
-   n'en ont pas. Les lire invente des clips ; les écrire fait disparaître
-   l'élément du début de la vidéo au rendu.
-2. Les propriétés CSS `translate` et `scale` sont indépendantes de `transform`,
-   donc elles se composent avec l'animation GSAP au lieu de l'écraser. C'est
-   d'ailleurs l'astuce qu'utilise le Studio lui-même.
+1. The engine, in an iframe, **stamps** fake `data-start` onto elements that don't have
+   one. Reading them invents clips; writing them makes the element disappear from the start
+   of the video at render time.
+2. The CSS properties `translate` and `scale` are independent of `transform`, so they
+   compose with the GSAP animation instead of overwriting it. That's the very trick the
+   Studio itself uses.

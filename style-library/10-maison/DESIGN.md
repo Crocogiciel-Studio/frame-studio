@@ -15,23 +15,23 @@ in perspective beside the speaker, LED dot-matrix "boot" cards, staged text reve
 where words enter grey and flip to jaune. Fast but never frantic — text SNAPS, panels
 DRIFT. Confident, techy, a little playful.
 
-## Les deux registres de montage (à lire avant tout)
+## The two editing registers (read before anything else)
 
-Le style a UNE identité visuelle (palette, typo, textures) mais DEUX registres
-d'énergie, choisis par le format. Ne jamais les mélanger : un long monté comme
-un reel épuise, un reel monté comme un long endort.
+The style has ONE visual identity (palette, type, textures) but TWO energy registers,
+chosen by the format. Never mix them: a long-form edited like a reel exhausts, a reel
+edited like a long-form puts you to sleep.
 
-| | **LONG · 16:9** (YouTube, tutos) | **COURT · 9:16** (reels, TikTok, Shorts) |
+| | **LONG · 16:9** (YouTube, tutorials) | **SHORT · 9:16** (reels, TikTok, Shorts) |
 | --- | --- | --- |
-| Énergie | SOFT — pose, respire, tient | DYNAMIQUE — motion permanent |
-| Densité de beats | 1 carte toutes les ~15-30s de parole | 1 élément visuel nouveau chaque ~1-2s ; chaque chose nommée est montrée (logiciel = interface, outil = carte, chiffre = compteur) |
-| Entrées | `expo.out` 0.45-0.6s, puis DRIFT | `expo.out` 0.3-0.45s, pops `back.out` |
-| Temps morts | Autorisés — le drift suffit | **Interdits** — toujours un élément vivant (typewriter, shimmer, compteur) |
-| Holds | 4-7s par carte, outro 4-6s | 2-3s max, hors CTA final |
-| Sous-titres | Groupes ou pas de sous-titres | **Karaoké un mot / ~300ms**, obligatoire |
-| Cuts | Cachés dans le mouvement, match cuts | Durs, alternance de canvas, flash cards |
-| Cartes | tier1 / tier2 du pool principal | `maison.soc.*` uniquement |
-| Référence | Section **Motion** ci-dessous | Section **Formats courts** en fin de doc |
+| Energy | SOFT — settle, breathe, hold | DYNAMIC — permanent motion |
+| Beat density | 1 card every ~15-30s of speech | 1 new visual element every ~1-2s; every named thing is shown (software = interface, tool = card, number = counter) |
+| Entrances | `expo.out` 0.45-0.6s, then DRIFT | `expo.out` 0.3-0.45s, `back.out` pops |
+| Dead time | Allowed — the drift is enough | **Forbidden** — always a live element (typewriter, shimmer, counter) |
+| Holds | 4-7s per card, outro 4-6s | 2-3s max, apart from the final CTA |
+| Subtitles | Groups, or no subtitles | **Karaoke one word / ~300ms**, mandatory |
+| Cuts | Hidden in the movement, match cuts | Hard, canvas alternation, flash cards |
+| Cards | tier1 / tier2 from the main pool | `maison.soc.*` only |
+| Reference | **Motion** section below | **Short formats** section at the end of the doc |
 
 ## Palette
 
@@ -54,12 +54,12 @@ dark, charcoal text on cream, jaune for the one emphasized thing.
 
 ## Typography
 
-- **Display:** Garet Black (système de polices le créateur, 17/08 — fallback Inter
-  Tight 900 tant que les fichiers Garet manquent), ALL CAPS, tracking condensé
-  `--track-caps: -0.05em` (= son -50 Canva). Step titles run mega (220px single
+- **Display:** Garet Black (the creator's font system, Aug 17 — fallback Inter Tight 900
+  while the Garet files are missing), ALL CAPS, condensed tracking
+  `--track-caps: -0.05em` (= his -50 in Canva). Step titles run mega (220px single
   word). Kinetic floats run 54–84px.
-- **Serif (2e voix) :** Instrument Serif, idéalement italique, même tracking
-  condensé. Titres cumulatifs, connecteurs éditoriaux.
+- **Serif (2nd voice):** Instrument Serif, ideally italic, same condensed tracking.
+  Cumulative titles, editorial connectors.
 - **Eyebrow:** small caps, wide-tracked (`--track-eyebrow`, 0.34em) — "STEP 1:",
   "STAGE 2" — always above the big word, always subordinate.
 - **Body:** Inter 400–600, sentence case, only inside documents/panels.
@@ -83,10 +83,10 @@ dark, charcoal text on cream, jaune for the one emphasized thing.
 - Speaker PIP (screen-recording sections): rounded rect (`--radius-pip`), bottom-right,
   ~300px wide, with a jaune prompt pill beside it.
 
-## Motion — registre LONG (16:9)
+## Motion — LONG register (16:9)
 
-> Ce qui suit décrit le registre SOFT des formats longs. Pour les 9:16, voir
-> « Formats courts » en fin de document : mêmes tokens, énergie différente.
+> What follows describes the SOFT register of the long formats. For 9:16, see
+> "Short formats" at the end of the document: same tokens, different energy.
 
 Two speeds, always:
 
@@ -172,12 +172,12 @@ planes inside each card stand in for real footage at assembly time.
 
 ## Assembly rules — Maison's own recordings
 
-> Established with le créateur on the kiprun intro/outro edit (Aug 2026). These govern
+> Established with the creator on the kiprun intro/outro edit (Aug 2026). These govern
 > HOW beats are placed over his talking-head footage, on top of the card style above.
 
 ### Protect what's on screen
 
-- **Never cover the videos/inserts le créateur shows.** His edits often carry a vertical
+- **Never cover the videos/inserts the creator shows.** His edits often carry a vertical
   insert on the LEFT (UGC clips, screen recordings) — that insert IS the content.
   While an insert is up: tier2 pills go bottom-RIGHT, no takeovers, no reframe.
 - Map the visual layout first (frame grid every ~5s) before placing anything: find the
@@ -215,15 +215,15 @@ When a beat needs room (lists, panels, banner) and he's too centered:
 ### Brand moments (Génération IA)
 
 - The Génération IA banner is shown **as a glass panel beside him** when he says the
-  name — never as a full-frame takeover (tried and rejected: "ça ferait bizarre").
+  name — never as a full-frame takeover (tried and rejected: "it would look weird").
 - Panel spec: glass tilt, shot ~660×371 `object-fit: cover`, mono label under it in
   jaune, outline flips to `#FFD935` a beat after landing, then drifts.
 - **Callback rule**: the same banner panel appears at BOTH mentions — end of intro
-  ("j'ai fondé Génération IA") and outro. Same treatment, instant recognition.
-- The Skool community screenshot (salle de classe) rides the same panel treatment;
+  ("I founded Génération IA") and outro. Same treatment, instant recognition.
+- The Skool community screenshot (classroom) rides the same panel treatment;
   constrain the label to the image width (`max-width` + wrap) or the glass shows a
   grey slack strip beside the image.
-- Name-card pill: `MAISON TISON` / `ex-Google & TikTok · Fondateur de Génération IA`,
+- Name-card pill: `MAISON TISON` / `ex-Google & TikTok · Founder of Génération IA`,
   bottom-left, on his self-intro.
 
 ### Mechanics that broke and their fixes (don't relearn these)
@@ -238,127 +238,119 @@ When a beat needs room (lists, panels, banner) and he's too centered:
   anchor source for every beat start (beat enters 0.2–0.6s before the anchor word).
 - No em dashes in on-card copy.
 
-## Formats courts (9:16) — le système reels · registre DYNAMIQUE
+## Short formats (9:16) — the reels system · DYNAMIC register
 
-Codifié le 2026-08-16 depuis les reels (Da5cgNmoNDr, DZU-J9roH-O,
-Dba-jOyIbom) + déconstruction frame par frame de nathanhodgson.ai et nick_saraev.
-Les templates vivent dans `cards/social/` (1080×1920, ids `maison.soc.*`).
+Codified on 2026-08-16 from the reels (Da5cgNmoNDr, DZU-J9roH-O, Dba-jOyIbom) +
+frame-by-frame deconstruction of nathanhodgson.ai and nick_saraev. The templates live in
+`cards/social/` (1080×1920, ids `maison.soc.*`).
 
-### Layout canonique — LA CARTE (référence fournie par Maison, 17/08)
+### Canonical layout — THE CARD (reference provided by Maison, Aug 17)
 
-Le format de ses reels publiés, désormais obligatoire :
+The format of his published reels, now mandatory:
 
-- **Jamais le créateur en plein cadre, pas même une frame.** Le split est là dès
-  la frame 1 et jusqu'à la fin.
-- **Fond noir texturé** (vagues concentriques subtiles) sur tout le cadre.
-- **Sa vidéo dans une carte à coins arrondis (~42px) sur le TIERS BAS** :
-  le haut de sa tête arrive environ au tiers bas de l'écran (~y 1280/1920).
-  Sa tête reste petite — jamais « une grosse tête qui cache tout ».
-- **Zone d'illustrations en haut (~58 %)**, coins arrondis en bas, animée
-  en continu dès la frame 1 (mascotte, slam, cartes...).
-- **Le karaoké vit dans l'interstice noir** entre les deux zones — jamais
-  sur le visage, jamais sur une carte.
-- **La tête détourée dépasse FRANCHEMENT du bord de la carte (~130px,
-  référence : le reel publié), cadrage zoomé, visage grand.**
-  Deux couches (vidéo clippée par la carte + détourage non clippé) avec des
-  transforms STRICTEMENT identiques à tout instant — toute divergence de
-  scale dédouble l'image (« 4 oreilles », v12 du reel 26-08-17).
-- **Ligne de tête fixe.** Les punch-ins/zooms sur la carte (origin bas)
-  s'accompagnent TOUJOURS d'une translation `y` vers le bas qui compense la
-  montée due au scale : le haut de la tête ne franchit jamais sa ligne, donc
-  ne rencontre jamais le karaoké. Référence v14 : zone haute 970px, base
-  1.28/y0, punch 1.33/y50, zoom 1.43/y150, karaoké top 985, tête ~y1115.
+- **Never the creator full-frame, not even for one frame.** The split is there from
+  frame 1 and to the end.
+- **Textured black background** (subtle concentric waves) across the whole frame.
+- **His video in a rounded-corner card (~42px) on the LOWER THIRD**: the top of his head
+  arrives roughly at the lower third of the screen (~y 1280/1920). His head stays small
+  — never "a big head that hides everything".
+- **Illustration zone on top (~58 %)**, rounded corners at the bottom, animated
+  continuously from frame 1 (mascot, slam, cards…).
+- **The karaoke lives in the black gap** between the two zones — never on the face,
+  never on a card.
+- **The cut-out head overhangs the edge of the card CLEARLY (~130px, reference: the
+  published reel), zoomed framing, big face.**
+  Two layers (video clipped by the card + unclipped cut-out) with STRICTLY identical
+  transforms at every instant — any scale divergence doubles the image ("4 ears", v12 of
+  the 26-08-17 reel).
+- **Fixed head line.** Punch-ins/zooms on the card (bottom origin) are ALWAYS paired
+  with a downward `y` translation that compensates the rise caused by the scale: the top
+  of the head never crosses its line, so it never meets the karaoke. v14 reference: top
+  zone 970px, base 1.28/y0, punch 1.33/y50, zoom 1.43/y150, karaoke top 985, head
+  ~y1115.
 
-### Règles de montage audio (feedbacks 17/08)
+### Audio editing rules (Aug 17 feedback)
 
-- **Pads d'entrée généreux** : ~0.25-0.3s avant l'attaque du premier mot d'un
-  segment. Un mot dont on rate l'attaque (« Parce que » à peine audible) est
-  une coupe ratée.
-- **Fins de mots complètes** : +0.4-0.7s après le dernier mot (les mots longs
-  comme « professionnel », « l'installer » traînent). Vérifier à l'oreille
-  (whisper naturel sur la fenêtre) les fins de segments.
-- **Répétitions : garder UNIQUEMENT la dernière prise** — c'est toujours la
-  meilleure (règle d'or). Vérifier chaque gap long avec une
-  re-transcription naturelle : whisper fusionne les prises et masque les
-  répétitions.
+- **Generous in-pads**: ~0.25-0.3s before the attack of a segment's first word. A word
+  whose attack you miss ("Because" barely audible) is a botched cut.
+- **Complete word endings**: +0.4-0.7s after the last word (long words like
+  "professional", "install it" trail). Check the segment endings by ear (natural whisper
+  on the window).
+- **Repetitions: keep ONLY the last take** — it's always the best (golden rule). Check
+  every long gap with a natural re-transcription: whisper merges takes and hides the
+  repetitions.
 
-### Réalisme des mockups UI
+### UI mockup realism
 
-Une interface reconstituée doit RESSEMBLER à l'outil réel : Claude = thème
-clair officiel (fond crème #FAF9F5, texte #3d3929, logo orange #D97757,
-réponse en vrai texte qui streame), pas un chat sombre générique. Partir
-d'une capture réelle de l'outil comme référence avant de mocker.
+A reconstructed interface must LOOK like the real tool: Claude = official light theme
+(cream background #FAF9F5, text #3d3929, orange logo #D97757, reply as real streaming
+text), not a generic dark chat. Start from a real screenshot of the tool as a reference
+before mocking it up.
 
-### Layout canonique (historique)
+### Canonical layout (historical)
 
-- **Le split screen est l'ÉTAT PAR DÉFAUT du reel** (confirmé au tournage,
-  2026-08-16 : c'est ce qui fait mouche chez Nathan/Nick) : illustration en
-  haut ~58%, speaker en bas ~40%, en continu. Le plein cadre speaker est
-  l'exception, réservé à l'accroche et au CTA. La zone haute ne se vide
-  jamais entre deux illustrations : elle enchaîne.
-- **Média en haut ~58%** du cadre, coins arrondis 44px en bas, pill source
-  mono en haut à droite. Le talking-head 9:16 occupe le bas (il est la base,
-  pas un overlay). Carte : `soc.media.top`.
-- Variantes de zone haute : stack A/B (`soc.compare.stack`), chat vivant
-  (`soc.ui.chat-live`), badges de vues (`soc.proof.views`), carte profil
-  (`soc.proof.profile`).
-- Bandeau marque persistant en haut si collab/outil nommé (`soc.label.header`).
-- Fin de reel : mot-clé de commentaire en jaune géant (`soc.cta.comment`).
+- **The split screen is the reel's DEFAULT STATE** (confirmed on set, 2026-08-16: it's
+  what lands for Nathan/Nick): illustration on top ~58%, speaker at the bottom ~40%,
+  continuously. Full-frame speaker is the exception, reserved for the hook and the CTA.
+  The top zone never empties between two illustrations: it chains.
+- **Media on top ~58%** of the frame, 44px rounded corners at the bottom, mono source
+  pill top-right. The 9:16 talking-head occupies the bottom (it is the base, not an
+  overlay). Card: `soc.media.top`.
+- Top-zone variants: A/B stack (`soc.compare.stack`), live chat (`soc.ui.chat-live`),
+  view badges (`soc.proof.views`), profile card (`soc.proof.profile`).
+- Persistent brand banner on top if a collab/tool is named (`soc.label.header`).
+- End of reel: comment keyword in giant jaune (`soc.cta.comment`).
 
-### Sous-titres
+### Subtitles
 
-- **Groupes de 1 à 4 mots, remplacés en bloc toutes les 0,6-1,2 s** (tranché par
-  le créateur le 18/08 depuis ses 6 reels publiés, mesures dans
-  `EditingOS-dist/formats/MESURES.md`). Le groupe se coupe sur le SENS, pas sur le
-  compte de mots. Blanc gras 64-66px, ombre portée douce, posé au-dessus de la
-  ligne de tête (top 985 avec tête plafonnée à ~y1115). Mots-clés préfixés `*` →
-  jaune. (Remplace la règle mot-à-mot héritée de Nathan/Nick.)
-- **Jamais sur le visage, jamais devant quoi que ce soit** (règle le créateur
-  17/08) : un sous-titre ne recouvre ni le visage ni un élément visuel. Si
-  la place manque, c'est le layout qu'on ajuste, pas la règle.
+- **Groups of 1 to 4 words, replaced as a block every 0.6-1.2 s** (settled by the
+  creator on Aug 18 from his 6 published reels, measurements in
+  `EditingOS-dist/formats/MESURES.md`). The group breaks on MEANING, not on word count.
+  Bold white 64-66px, soft drop shadow, placed above the head line (top 985 with the
+  head capped at ~y1115). Keywords prefixed `*` → jaune. (Replaces the word-by-word rule
+  inherited from Nathan/Nick.)
+- **Never on the face, never in front of anything** (creator's rule, Aug 17): a subtitle
+  covers neither the face nor a visual element. If there's no room, it's the layout you
+  adjust, not the rule.
 
-### Les 6 règles d'animation (déduites de Nathan/Nick, non négociables)
+### The 6 animation rules (derived from Nathan/Nick, non-negotiable)
 
-1. **L'animation montre le produit en train de FAIRE.** Typewriter = l'outil
-   travaille, barre = installation, courbe = croissance, squelettes = l'IA
-   répond. Zéro animation décorative.
-1a. **Le texte ne couvre JAMAIS le visage** (règle le créateur 17/08). Tout texte
-   (karaoké, CTA, titres) vit dans la zone haute ou dans les marges claires.
-   Si une section n'a pas de place hors visage (CTA final), le split reste
-   engagé et le texte monte dans la zone haute ; le karaoké se coupe plutôt
-   que de chevaucher le visage.
-1b. **ZÉRO FLOTTEMENT dans la zone haute** (vérifié frame par frame chez
-   Nathan : son typewriter avance à CHAQUE frame ; confirmé au tournage
-   17/08). Toute carte en hold porte une animation d'entretien : playhead
-   qui balaye, curseur qui clignote, shimmer qui boucle, zoom lent,
-   pulsation, REC qui clignote. Si une carte est immobile plus de ~0.5s,
-   c'est un bug de montage.
-2. **Jamais de capture d'écran brute.** Toujours : recadrée sur la ligne qui
-   compte, coins arrondis, contour jaune, posée sur fond neutre. Les UIs
-   importantes se RECONSTRUISENT en mockup HTML géant et lisible.
-3. **PAS de glare sweep.** (Retiré le 18/08 sur demande : « ce voile
-   qui passe sur la vidéo, je l'aime pas, retire-le de mon style ».) Les entrées
-   de cartes vivent par le snap + le drift, jamais par un voile qui balaye.
-4. **Toujours un élément vivant** à l'écran pendant que le créateur parle
-   (typewriter qui continue, curseur, drift, shimmer). Jamais une frame morte.
-5. **Deux voix typographiques** : Inter Tight caps pour l'info,
-   `var(--font-serif)` (Instrument Serif italique) pour les connecteurs
-   dramatiques et titres cumulatifs (`soc.section.title-build`).
-6. **Sur cream, l'emphase est or `#B8940F`**, jamais jaune pur (illisible).
-   Le jaune #FFD935 vit sur navy/noir et dans les surlignages derrière du
-   texte charbon.
+1. **The animation shows the product in the act of DOING.** Typewriter = the tool is
+   working, bar = installation, curve = growth, skeletons = the AI replying. Zero
+   decorative animation.
+1a. **The text NEVER covers the face** (creator's rule, Aug 17). All text (karaoke, CTA,
+   titles) lives in the top zone or in the clear margins. If a section has no room off
+   the face (final CTA), the split stays engaged and the text rises into the top zone;
+   the karaoke cuts rather than overlapping the face.
+1b. **ZERO DRIFTING in the top zone** (checked frame by frame on Nathan's: his
+   typewriter advances on EVERY frame; confirmed on set Aug 17). Any card in hold
+   carries a hold animation: a sweeping playhead, a blinking cursor, a looping shimmer,
+   a slow zoom, a pulse, a blinking REC. If a card is still for more than ~0.5s, it's an
+   editing bug.
+2. **Never a raw screenshot.** Always: cropped to the line that matters, rounded
+   corners, jaune outline, placed on a neutral background. The important UIs are
+   REBUILT as a giant, readable HTML mockup.
+3. **NO glare sweep.** (Removed on Aug 18 by request: "that veil that passes over the
+   video, I don't like it, take it out of my style".) Card entrances live by the snap +
+   the drift, never by a veil that sweeps.
+4. **Always a live element** on screen while the creator talks (typewriter still going,
+   cursor, drift, shimmer). Never a dead frame.
+5. **Two typographic voices**: Inter Tight caps for the info, `var(--font-serif)`
+   (Instrument Serif italic) for the dramatic connectors and cumulative titles
+   (`soc.section.title-build`).
+6. **On cream, emphasis is gold `#B8940F`**, never pure jaune (illegible). Jaune #FFD935
+   lives on navy/black and in the highlights behind charcoal text.
 
 ### Sound design
 
-Les SFX suivent la convention de `asset-library/sfx/README.md` : whoosh sur
-les balayages, pop sur les cartes, click sur le typewriter, riser avant les
-moments forts, impact sur les mots-clés massifs, ding sur les complétions.
-Clips `<audio>` calés sur le timestamp de l'animation, volume 0.12-0.25,
-voix toujours à 1.0. Registre court : les événements majeurs sonnent, jamais
-les swaps karaoké. Registre long : transitions de section uniquement.
+The SFX follow the convention of `asset-library/sfx/README.md`: whoosh on the sweeps,
+pop on the cards, click on the typewriter, riser before the peak moments, impact on the
+massive keywords, ding on completions. `<audio>` clips synced to the animation's
+timestamp, volume 0.12-0.25, voice always at 1.0. Short register: the major events
+sound, never the karaoke swaps. Long register: section transitions only.
 
-### Texte derrière le sujet
+### Text behind the subject
 
-Détourage u2net (`pnpm exec hyperframes remove-background`) + titre entre le fond
-et le cutout. Recette validée dans `video-projects/demo-texte-derriere/`.
-Sur fond noir, ajouter le halo jaune subtil derrière le sujet.
+u2net background removal (`pnpm exec hyperframes remove-background`) + title between the
+background and the cutout. Recipe validated in `video-projects/demo-texte-derriere/`. On
+a black background, add the subtle jaune halo behind the subject.

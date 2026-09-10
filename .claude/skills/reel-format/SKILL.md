@@ -1,77 +1,76 @@
 ---
 name: reel-format
 description: >
-  Choisit le format standard d'un reel (01 split carte, 02 avant/après,
-  03 recréer viral), crée le projet daté depuis le scaffold correspondant et pose la
-  checklist de la spec. Déclencher au démarrage de tout nouveau reel : « nouveau
-  reel », « on monte un reel sur… », « quel format pour… », « /reel-format ».
+  Picks the standard format of a reel (01 split card, 02 before/after,
+  03 recreate viral), creates the dated project from the matching scaffold, and lays down
+  the spec's checklist. Trigger at the start of any new reel: "new reel", "we're editing a
+  reel about…", "which format for…", "/reel-format".
 ---
 
-# reel-format — choisir et instancier le format d'un reel
+# reel-format — choose and instantiate a reel's format
 
-Les trois formats standard vivent dans `formats/` (specs) et `style-templates/reel-0*`
-(scaffolds). Ce skill est la porte d'entrée : il choisit, il instancie, il ne monte pas.
+The three standard formats live in `formats/` (specs) and `style-templates/reel-0*`
+(scaffolds). This skill is the entry point: it chooses, it instantiates, it does not edit.
 
-## Étape 1 — Choisir le format
+## Step 1 — Choose the format
 
-Poser LA question : **qu'est-ce que le spectateur doit avoir compris à la seconde 3 ?**
+Ask THE question: **what must the viewer have understood by second 3?**
 
-| Réponse | Format |
+| Answer | Format |
 |---|---|
-| « Il y a un problème / une idée, et il va me l'expliquer » | **01 · split carte** |
-| « Regarde la différence entre ces deux vidéos » | **02 · avant/après** |
-| « Ce truc est dingue, et je vais pouvoir le refaire » | **03 · recréer viral** |
+| "There's a problem / an idea, and he's going to explain it to me" | **01 · split card** |
+| "Look at the difference between these two videos" | **02 · before/after** |
+| "This thing is wild, and I'll be able to do it too" | **03 · recreate viral** |
 
-Aides à la décision :
-- Le sujet est une **sortie d'outil** dont l'effet se voit sur une vidéo
-  lui-même → 02.
-- Le sujet est un **contenu qui circule** (ou généré) qu'on va apprendre à reproduire,
-  avec un doc/prompt à envoyer en DM → 03.
-- Tout le reste (opinion, méthode, annonce, build-in-public) → 01.
+Decision aids:
+- The subject is a **tool launch** whose effect is visible on a video of himself → 02.
+- The subject is a **piece of content that's circulating** (or generated) that we'll learn
+  to reproduce, with a doc/prompt to send in DMs → 03.
+- Everything else (opinion, method, announcement, build-in-public) → 01.
 
-En cas de doute entre deux formats, présenter le choix au créateur avec une ligne
-d'argument par option. Ne jamais mélanger deux formats dans un reel.
+If in doubt between two formats, present the choice to the creator with one line of
+argument per option. Never mix two formats in one reel.
 
-Si le reel ne rentre dans aucun format : le dire, monter à la main, et n'écrire un
-`04-*.md` que lorsque DEUX reels publiés se ressemblent (règle du `formats/README.md`).
+If the reel fits no format: say so, edit it by hand, and only write a `04-*.md` once TWO
+published reels resemble each other (rule from `formats/README.md`).
 
-## Étape 2 — Instancier le projet
+## Step 2 — Instantiate the project
 
 ```bash
-# depuis la racine EditingOS-dist ; slug daté, convention AA-MM-JJ-sujet-kebab
-cp -R style-templates/reel-0N-<format> video-projects/AA-MM-JJ-<sujet>
-cd video-projects/AA-MM-JJ-<sujet>
+# from the EditingOS-dist root; dated slug, convention YY-MM-DD-subject-kebab
+cp -R style-templates/reel-0N-<format> video-projects/YY-MM-DD-<subject>
+cd video-projects/YY-MM-DD-<subject>
 ```
 
-Puis, dans l'ordre :
-1. Mettre à jour `meta.json` (slug, title, notes). Conserver le champ `format`.
-2. Copier `tools/autoverify.py` et `tools/master.py` depuis
-   `video-projects/26-08-17-montage-video-par-ia/tools/` et adapter les
-   mots-sentinelles. **Format 03 : reprendre `muteZones` du `meta.json` dans
-   autoverify** — le hook et le payoff sont muets par design, il ne doit pas les
-   compter en queue morte.
-3. Vérifier que les fonts sont là (`assets/fonts/`) — le scaffold les embarque.
+Then, in order:
+1. Update `meta.json` (slug, title, notes). Keep the `format` field.
+2. Copy `tools/autoverify.py` and `tools/master.py` from
+   `video-projects/26-08-17-montage-video-par-ia/tools/` and adapt the sentinel words.
+   **Format 03: carry over `muteZones` from `meta.json` into autoverify** — the hook and
+   the payoff are silent by design, it must not count them as a dead tail.
+3. Check the fonts are present (`assets/fonts/`) — the scaffold ships them.
 
-## Étape 3 — Annoncer la suite
+## Step 3 — Announce what's next
 
-Le reste est le process standard, inchangé : **`PROCESS.md`** phase par phase
-(transcription → montage parole → `design-beats` → composition → autoverify →
-master → review). La spec du format (`formats/0N-*.md`) s'ajoute à la checklist
-de la phase 4 — sa checklist finale doit passer en entier avant tout envoi.
+The rest is the standard process, unchanged: **`PROCESS.md`** phase by phase (transcription
+→ speech edit → `design-beats` → composition → autoverify → master → review). The format's
+spec (`formats/0N-*.md`) is added to the Phase 4 checklist — its final checklist must pass
+in full before any handoff.
 
-Les trois différences de fabrication à ne pas rater :
+The three production differences not to miss:
 
-- **01** : la densité (jamais > 1,5 s sans changement en zone haute) se vérifie sur
-  le rendu avec `ffmpeg -vf "crop=iw:ih*0.5:0:0,select='gt(scene,0.15)',showinfo"`.
-- **02** : les deux volets = la même prise au même timecode ; vérifier sur images
-  extraites que les gestes coïncident.
-- **03** : la voix ne commence qu'à la fin du hook ; le CTA tombe entre 20 et 30 %
-  de la durée totale ET la suite du script en dépend (« le lien que tu vas recevoir »).
+- **01**: the density (never > 1.5 s without a change in the top zone) is checked on the
+  render with `ffmpeg -vf "crop=iw:ih*0.5:0:0,select='gt(scene,0.15)',showinfo"`.
+- **02**: the two panels = the same take at the same timecode; check on extracted frames
+  that the gestures coincide.
+- **03**: the voice starts only at the end of the hook; the CTA falls between 20 and 30 %
+  of the total runtime AND the rest of the script depends on it ("the link you're about to
+  receive").
 
-## Ce que ce skill ne fait pas
+## What this skill does not do
 
-- Il ne coupe pas la parole (skills `cut-silences`, `cut-mistakes`).
-- Il ne fait pas le storyboard (skill `design-beats`).
-- Il ne choisit pas les cartes (skill `motion-graphics` + `style-library/10-maison`).
-- Il ne modifie jamais `formats/` : les specs n'évoluent que sur mesure de reels
-  publiés, jamais pendant un montage.
+- It does not cut speech (skills `cut-silences`, `cut-mistakes`).
+- It does not do the storyboard (skill `design-beats`).
+- It does not pick the cards (skill `motion-graphics` + `style-library/10-maison`).
+- It never modifies `formats/`: the specs only evolve to match published reels, never
+  during an edit.

@@ -1,107 +1,104 @@
-# Formats — les trois reels standard de Maison
+# Formats — the three standard Maison reels
 
-> Standardisés le 2026-08-18 à partir des 6 reels publiés qu'il a désignés lui-même.
-> Les chiffres viennent tous de [`MESURES.md`](MESURES.md), jamais d'une estimation.
+> Standardized on 2026-08-18 from the 6 published reels he picked himself.
+> Every number comes from [`MESURES.md`](MESURES.md), never from an estimate.
 >
-> **Ce dossier est la source de vérité de la géométrie et de la structure d'un reel.**
-> `style-library/10-maison/DESIGN.md` reste la source de vérité du *look* (palette,
-> typo, motion). Quand les deux se croisent, la géométrie est ici, le look est là-bas.
+> **This folder is the source of truth for a reel's geometry and structure.**
+> `style-library/10-maison/DESIGN.md` remains the source of truth for the *look* (palette,
+> type, motion). When the two overlap, geometry is here, the look is there.
 
-## Choisir en une question
+## Choosing in one question
 
-> **Qu'est-ce que le spectateur doit avoir compris à la seconde 3 ?**
+> **What must the viewer have understood by second 3?**
 
-| Réponse | Format | Fichier |
+| Answer | Format | File |
 |---|---|---|
-| « Il y a un problème / une idée, et il va me l'expliquer » | **01 · Split carte** | [01-split-carte.md](01-split-carte.md) |
-| « Regarde la différence entre ces deux vidéos » | **02 · Avant/après** | [02-avant-apres.md](02-avant-apres.md) |
-| « Ce truc est dingue, et je vais pouvoir le refaire » | **03 · Recréer ce contenu viral** | [03-recreer-viral.md](03-recreer-viral.md) |
+| "There's a problem / an idea, and he's going to explain it to me" | **01 · Split card** | [01-split-carte.md](01-split-carte.md) |
+| "Look at the difference between these two videos" | **02 · Before/after** | [02-avant-apres.md](02-avant-apres.md) |
+| "This thing is wild, and I'll be able to do it too" | **03 · Recreate this viral content** | [03-recreer-viral.md](03-recreer-viral.md) |
 
-Si la réponse est « je ne sais pas », le reel n'est pas prêt à être monté. Ce n'est
-pas un problème de montage.
+If the answer is "I don't know", the reel is not ready to be edited. That is not an editing
+problem.
 
-## Les trois formats en une ligne
+## The three formats in one line
 
-| | 01 · Split carte | 02 · Avant/après | 03 · Recréer viral |
+| | 01 · Split card | 02 · Before/after | 03 · Recreate viral |
 |---|---|---|---|
-| **Ce que ça vend** | un point de vue | un outil | une recette |
-| **Ce qu'on voit d'abord** | l'illustration + lui | les deux volets qui divergent | le contenu viral, en grand, muet |
-| **Il est à l'écran** | tout du long, carte tiers bas | jamais dans la démo ; carte dans la vente | 0–9 s en détouré, puis plus du tout |
-| **Durée type** | 30–60 s | 35–55 s | 30–65 s |
-| **CTA** | en sortie (85–95 %) | en sortie (90–95 %) | **à ~20–25 %**, en étape 1 |
-| **Densité zone haute** | 1 chgt / ~0,8 s | démo continue | 1 chgt / ~1 s |
-| **Référence mesurée** | F1a `DbQDB7Go39M` ×0,86 | F2b `DZS0GnEoeps` ×1,00 | F3a `Db578PhInhG` **×2,37** |
-| **Exemple rendu** | [exemples/01](exemples/01-split-carte.mp4) | [exemples/02](exemples/02-avant-apres.mp4) | [exemples/03](exemples/03-recreer-viral.mp4) |
+| **What it sells** | a point of view | a tool | a recipe |
+| **What you see first** | the illustration + him | the two panels diverging | the viral content, big, silent |
+| **He's on screen** | the whole time, card lower third | never in the demo; card in the pitch | 0–9 s cut out, then not at all |
+| **Typical length** | 30–60 s | 35–55 s | 30–65 s |
+| **CTA** | on the way out (85–95 %) | on the way out (90–95 %) | **at ~20–25 %**, as step 1 |
+| **Top-zone density** | 1 change / ~0.8 s | continuous demo | 1 change / ~1 s |
+| **Measured reference** | F1a `DbQDB7Go39M` ×0.86 | F2b `DZS0GnEoeps` ×1.00 | F3a `Db578PhInhG` **×2.37** |
+| **Rendered example** | [exemples/01](exemples/01-split-carte.mp4) | [exemples/02](exemples/02-avant-apres.mp4) | [exemples/03](exemples/03-recreer-viral.mp4) |
 | **Scaffold** | `style-templates/reel-01-split-carte/` | `.../reel-02-avant-apres/` | `.../reel-03-recreer-viral/` |
 
-## La colonne vertébrale commune
+## The shared backbone
 
-Ces cinq règles valent pour les trois formats. Elles ne se renégocient pas par vidéo.
+These five rules hold for all three formats. They are not renegotiated per video.
 
-1. **Cadre 1080×1920, 30 fps.** Les 10 % du bas et les 15 % du haut peuvent être
-   mangés par l'UI Instagram : rien d'indispensable n'y vit jamais.
-2. **Rien ne recouvre le visage.** Ni sous-titre, ni carte, ni étiquette. Si la place
-   manque, on déplace le layout, jamais la règle.
-3. **Zéro frame morte.** Tout élément qui tient plus de ~0,5 s porte une animation
-   d'entretien (curseur, playhead, shimmer, zoom lent, compteur). Un plan figé est un
-   bug de montage, pas un choix.
-4. **La parole finit avec la vidéo** — dernier mot à ~0,2 s de la fin — *sauf* payoff
-   muet volontaire (format 03). Pas de queue morte, jamais.
-5. **Master à −14 LUFS / −1 dBTP**, vérifié par `autoverify` sur le master, pas sur le
-   draft. C'est ce fichier-là qu'on publie.
+1. **Frame 1080×1920, 30 fps.** The bottom 10 % and the top 15 % can be eaten by the
+   Instagram UI: nothing essential ever lives there.
+2. **Nothing covers the face.** Not a subtitle, not a card, not a label. If there's no
+   room, move the layout, never the rule.
+3. **Zero dead frame.** Any element that stays longer than ~0.5 s carries a hold animation
+   (cursor, playhead, shimmer, slow zoom, counter). A frozen shot is an editing bug, not a
+   choice.
+4. **Speech ends with the video** — last word ~0.2 s from the end — *except* for a
+   deliberate silent payoff (format 03). No dead tail, ever.
+5. **Master at −14 LUFS / −1 dBTP**, verified by `autoverify` on the master, not the draft.
+   That is the file you publish.
 
-Et une règle de fabrication : **tout se cale sur les timestamps de mots du transcript**,
-jamais à l'oreille. Un beat entre 0,2 à 0,6 s *avant* le mot qu'il illustre.
+And one production rule: **everything snaps to the transcript's word timestamps**, never by
+ear. A beat lands 0.2 to 0.6 s *before* the word it illustrates.
 
-## Ce qui change d'un format à l'autre
+## What changes from one format to the next
 
-Seulement trois choses. Tout le reste est commun.
+Only three things. Everything else is shared.
 
-- **La division du cadre** — une carte en tiers bas / deux volets empilés / un média
-  plein cadre.
-- **La place** — présent tout du long / absent puis présent / présent puis
-  absent.
-- **La place du CTA** — en sortie / en sortie / en étape 1.
+- **How the frame is divided** — a card in the lower third / two stacked panels / a
+  full-frame media.
+- **His presence** — present the whole time / absent then present / present then absent.
+- **Where the CTA goes** — on the way out / on the way out / as step 1.
 
-## Les exemples rendus
+## The rendered examples
 
-`exemples/` contient un rendu court par format, visible aussi dans le dashboard
-(Bibliothèques → Formats de reel → clic sur un format). L'exemple 01 est un extrait du
-reel v18 réel ; les exemples 02 et 03 sont montés depuis les scaffolds avec les rushes
-du même projet. Ils montrent la structure, pas un produit fini.
+`exemples/` contains one short render per format, also visible in the dashboard (Libraries →
+Reel formats → click a format). Example 01 is an extract of the real v18 reel; examples 02
+and 03 are edited from the scaffolds with the rushes of the same project. They show the
+structure, not a finished product.
 
-## Les références Instagram
+## The Instagram references
 
-`references/` contient une frame par format, extraite du reel publié le plus
-représentatif (le layout entier en une image). Elle s'affiche à côté de l'exemple
-rendu sur la page du format dans le dashboard. Le reste de la matière brute est
-dans `MESURES.md`.
+`references/` contains one frame per format, extracted from the most representative
+published reel (the whole layout in one image). It shows next to the rendered example on
+the format's page in the dashboard. The rest of the raw material is in `MESURES.md`.
 
-## Comment on s'en sert
+## How to use it
 
 ```bash
-# 1. le skill choisit le format, crée le projet daté et instancie le scaffold
-#    (dans Claude Code : /reel-format)
+# 1. the skill picks the format, creates the dated project and instantiates the scaffold
+#    (in Claude Code: /reel-format)
 
-# 2. le reste est le process habituel, inchangé
+# 2. the rest is the usual process, unchanged
 cat PROCESS.md
 ```
 
-Le skill `reel-format` ne remplace pas `PROCESS.md` : il pose la phase 0 et la phase 3
-(le squelette de composition). Le montage parole, `design-beats`, la vérification et
-la boucle de review restent identiques pour les trois formats.
+The `reel-format` skill does not replace `PROCESS.md`: it lays down Phase 0 and Phase 3
+(the composition skeleton). The speech edit, `design-beats`, the verification and the
+review loop stay identical for all three formats.
 
-## Ce qui n'est pas standardisé (volontairement)
+## What is not standardized (on purpose)
 
-- **Le fond de la zone haute.** Noir texturé (vagues concentriques) par défaut, mais
-  un média plein cadre est légitime.
-- **Le nombre de segments de parole.** Ça dépend du texte.
-- **Les cartes de la zone haute.** Elles viennent de `style-library/10-maison/cards/social/`
-  et se choisissent au storyboard, via le skill `design-beats`.
+- **The background of the top zone.** Textured black (concentric waves) by default, but a
+  full-frame media is legitimate.
+- **The number of speech segments.** It depends on the script.
+- **The top-zone cards.** They come from `style-library/10-maison/cards/social/` and are
+  picked at storyboard time, via the `design-beats` skill.
 
-## Une nouvelle famille de reels ?
+## A new family of reels?
 
-Si un reel ne rentre dans aucun des trois, ne pas tordre un format existant : le
-monter à la main, le publier, et **attendre d'en avoir deux qui se ressemblent**
-avant d'écrire un `04-*.md`. Les trois formats d'ici viennent chacun de deux reels
-réels, pas d'une intention.
+If a reel fits none of the three, do not bend an existing format: edit it by hand, publish
+it, and **wait until you have two that resemble each other** before writing a `04-*.md`.
+The three formats here each come from two real reels, not from an intention.

@@ -1,31 +1,29 @@
-# SFX — sound design du style maison
+# SFX — the Maison style's sound design
 
-Pack réel fourni au tournage le 2026-08-17 (ses sons de montage habituels).
-Les noms de fichiers sont des RÔLES : pour changer un son, remplacer le
-fichier en gardant le nom, rien d'autre ne bouge.
+Real pack provided on set on 2026-08-17 (his usual editing sounds). The file names are
+ROLES: to change a sound, replace the file and keep the name, nothing else moves.
 
-## Mapping son ↔ animation (convention du style)
+## Sound ↔ animation mapping (style convention)
 
-| Fichier | Durée | Source | Se déclenche sur | Volume |
+| File | Length | Source | Triggers on | Volume |
 | --- | --- | --- | --- | --- |
-| `whoosh.wav` | 0.64s | Whoosh | glare sweep, balayage hors champ, transition whip, ouverture du split | 0.2 |
-| `pop.wav` | 0.75s | Plop | pop d'une carte/pill/badge/logo (`back.out`) | 0.2 |
-| `click.wav` | 0.14s | Mouse Click | clic d'envoi, sélection, flip discret | 0.15 |
-| `typing.wav` | 6.5s | clavier | typewriter (caler `data-duration` sur la durée de frappe) | 0.15 |
+| `whoosh.wav` | 0.64s | Whoosh | glare sweep, off-screen wipe, whip transition, split opening | 0.2 |
+| `pop.wav` | 0.75s | Plop | pop of a card/pill/badge/logo (`back.out`) | 0.2 |
+| `click.wav` | 0.14s | Mouse Click | send click, selection, subtle flip | 0.15 |
+| `typing.wav` | 6.5s | keyboard | typewriter (match `data-duration` to the typing duration) | 0.15 |
 | `shutter.wav` | 0.83s | CameraShutter | punch-in jump cut, freeze frame | 0.18 |
-| `cash.wav` | 3.3s | Cash | chiffre/compteur qui tombe, livrable révélé (Finder), victoire | 0.15 |
-| `impact.wav` | 3.5s | Boom Cinematic | mot-clé massif qui claque (CTA), slam du hook | 0.22 |
-| `riser.wav` | 5.3s | Riser | montée vers un moment fort (démarrer ~1.3s avant l'impact, trim via data-duration) | 0.15 |
-| `horloge.wav` | 9.6s | Horloge | attente, compte à rebours, tension (boucle d'ambiance courte) | 0.10 |
-| `buzzer.wav` | 2.9s | Wrong Buzzer | rejet, erreur, « ni X ni Y » (trim 0.5s via data-duration) | 0.13 |
-| `whoosh-2.wav` | 0.67s | Whoosh variante | alterner avec whoosh.wav quand deux balayages se suivent | 0.2 |
+| `cash.wav` | 3.3s | Cash | number/counter landing, deliverable revealed (Finder), win | 0.15 |
+| `impact.wav` | 3.5s | Boom Cinematic | massive keyword slamming (CTA), hook slam | 0.22 |
+| `riser.wav` | 5.3s | Riser | build toward a peak moment (start ~1.3s before the impact, trim via data-duration) | 0.15 |
+| `horloge.wav` | 9.6s | Clock | waiting, countdown, tension (short ambient loop) | 0.10 |
+| `buzzer.wav` | 2.9s | Wrong Buzzer | rejection, error, "neither X nor Y" (trim 0.5s via data-duration) | 0.13 |
+| `whoosh-2.wav` | 0.67s | Whoosh variant | alternate with whoosh.wav when two wipes follow each other | 0.2 |
 
-## Règles
+## Rules
 
-- Clips `<audio>` : `data-start` = timestamp de l'animation soulignée,
-  `data-duration` pour trimmer les sons longs, `data-track-index` dédié (≥ 10).
-- La voix reste à 1.0. Jamais un SFX au-dessus de 0.25.
-- Registre LONG : SFX rares (transitions de section). Registre COURT : chaque
-  événement visuel majeur peut sonner, jamais les swaps karaoké.
-- Pas plus de 2 SFX simultanés.
-
+- `<audio>` clips: `data-start` = timestamp of the underscored animation, `data-duration`
+  to trim the long sounds, a dedicated `data-track-index` (≥ 10).
+- The voice stays at 1.0. Never an SFX above 0.25.
+- LONG register: rare SFX (section transitions). SHORT register: every major visual event
+  can sound, never the karaoke swaps.
+- No more than 2 simultaneous SFX.

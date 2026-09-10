@@ -1,94 +1,93 @@
 ---
 name: design-beats
-description: Directeur artistique du reel. Écoute le transcript monté et propose une animation avancée quasi chaque seconde, comme un designer, AVANT toute composition. Déclencher après le montage parole (bake propre) et avant d'écrire la moindre ligne de composition HyperFrames — ou quand le créateur dit "storyboard", "propose les animations", "fais le designer".
+description: The reel's art director. Listens to the edited transcript and proposes an advanced animation almost every second, like a designer, BEFORE any composition. Trigger after the speech edit (clean bake) and before writing a single line of HyperFrames composition — or when the creator says "storyboard", "propose the animations", "be the designer".
 ---
 
-# Design Beats — le designer qui écoute
+# Design Beats — the designer who listens
 
-## Pourquoi cette étape existe
+## Why this step exists
 
-Constat (17/08, reel montage-ia) : la v1 était loin du résultat final —
-tout le niveau « designer » est arrivé par ses retours successifs (drag & drop montré,
-timeline de nettoyage, croix rouges, PDF qui scrolle...). Cette étape fait ce travail
-AVANT la première version : on écoute ce qu'il dit, seconde par seconde, et on propose
-l'animation qui le MONTRE. La v1 doit ressembler à une v10.
+Observation (Aug 17, montage-ia reel): the v1 was far from the final result — the whole
+"designer" level arrived through his successive rounds of feedback (drag & drop shown,
+cleanup timeline, red crosses, scrolling PDF…). This step does that work BEFORE the first
+version: we listen to what he says, second by second, and propose the animation that SHOWS
+it. The v1 must look like a v10.
 
-## Entrées
+## Inputs
 
-1. Le transcript mot à mot du montage parole terminé (bake propre, temps édités via `ed(src)`).
-2. `style-library/10-maison/DESIGN.md` — lu EN ENTIER avant de proposer quoi que ce soit.
-3. `style-library/10-maison/PLAYBOOK.md` — la grammaire de montage (18/08, dérivée
-   des corpus Nathan Hodgson et Nick Saraev). C'est lui qui fixe le choix
-   ci-dessous et les trois lois (zéro frame morte, course aux assets, tout animé).
-4. `PROCESS.md` et la mémoire persistante (règles gravées des retours précédents).
+1. The word-by-word transcript of the finished speech edit (clean bake, edited times via
+   `ed(src)`).
+2. `style-library/10-maison/DESIGN.md` — read IN FULL before proposing anything.
+3. `style-library/10-maison/PLAYBOOK.md` — the editing grammar (Aug 18, derived from the
+   Nathan Hodgson and Nick Saraev corpora). It sets the choice below and the three laws
+   (zero dead frame, asset race, everything animated).
+4. `PROCESS.md` and persistent memory (rules carved from previous feedback).
 
-## La méthode
+## The method
 
-### 0. Choisir la grammaire (PLAYBOOK.md, « La règle de choix »)
+### 0. Choose the grammar (PLAYBOOK.md, "The choice rule")
 
-Avant tout storyboard, lire le script et trancher :
+Before any storyboard, read the script and decide:
 
-- **WORKFLOW** (« voilà comment je fais X ») → plans de 3-6 s, chaque étape
-  devient une séquence d'UI redessinée qui S'EXÉCUTE (`soc-ui-run`) ;
-  15-18 beats/minute.
-- **NEWS** (« X vient de sortir ») → plans de 1-3 s, captures RÉELLES en preuve,
-  cycles NOM → PREUVE → MÉCANISME → BÉNÉFICE ; 25-30 beats/minute.
+- **WORKFLOW** ("here's how I do X") → 3–6 s shots, each step becomes a redrawn UI sequence
+  that EXECUTES (`soc-ui-run`); 15–18 beats/minute.
+- **NEWS** ("X just came out") → 1–3 s shots, REAL screenshots as proof, NAME → PROOF →
+  MECHANISM → BENEFIT cycles; 25–30 beats/minute.
 
-Annoncer le choix en tête du storyboard. Ensuite, **lancer la course aux
-assets** : chaque nom propre du script → un asset web via `insert-broll`
-(screenshot Playwright, page GitHub, logo). La beat-map liste l'asset requis
-par beat ; rien ne se compose avant que les assets existent.
+Announce the choice at the top of the storyboard. Then **start the asset race**: every
+proper noun in the script → a web asset via `insert-broll` (Playwright screenshot, GitHub
+page, logo). The beat-map lists the required asset per beat; nothing gets composed before
+the assets exist.
 
-### 1. Écouter, pas survoler
+### 1. Listen, don't skim
 
-Relire le texte monté phrase par phrase en se posant, pour chaque groupe de sens
-(~1-3 s de parole), LA question du designer : **« qu'est-ce qu'on MONTRE pendant
-qu'il dit ça ? »** Jamais « quel texte on affiche » — qu'est-ce qu'on montre.
+Re-read the edited text sentence by sentence, asking, for each sense group (~1–3 s of
+speech), THE designer's question: **"what do we SHOW while he says that?"** Never "what text
+do we display" — what do we show.
 
-### 2. La grille de traduction (chaque chose nommée → son visuel)
+### 2. The translation grid (every named thing → its visual)
 
-| Il dit... | On montre... |
+| He says… | We show… |
 | --- | --- |
-| un fichier, une vidéo donnée à un outil | le chip du fichier qui se **drag & drop** dans l'interface, pièce jointe visible |
-| un outil qu'il utilise | l'interface réaliste de l'outil (thème officiel), en train de FAIRE |
-| un outil qu'il n'utilise PAS | sa carte + **croix rouge qui se dessine** (2 traits, buzzer) |
-| couper les silences / ratés, caler, poser des SFX | la **timeline de montage animée** : gaps qui se referment, clip ✕ éjecté, pills qui tombent |
-| un chiffre, de l'argent | **compteur animé** (count-up/down), gradient or |
-| un document, un guide | la **carte doc qui scrolle** par pages (skeleton + code + checklist) |
-| une action de tournage/création | la **mascotte Claude** qui la joue (pixel, blinks, pattes) |
-| une conversation avec l'IA | le **chat vivant** : typewriter, envoi, réponse qui streame |
-| un avant/après | stack comparatif A/B |
-| un chiffre SUR une vraie page (prix, étoiles GitHub, leaderboard) | le **spotlight jaune** : la capture réelle floutée sauf la zone, cadre jaune (`soc-spotlight-jaune`, 1-2 par reel max) |
-| un asset du web sans zone à pointer (site, logo, UI) | le **media-slam** : une des 5 entrées animées + dérive continue (`soc-media-slam`, alterner les variantes) |
-| une étape de workflow (« dis à Claude de... ») | l'**UI rejouée qui s'exécute** : frappe 45 ms/car, statuts, badges jaunes, compteur (`soc-ui-run`, ne jamais couper avant la fin) |
-| le CTA | mot-clé jaune géant + **barre de commentaire qui se tape et se publie** — TOUJOURS la même carte (`soc-cta-comment`), c'est la répétition qui fait l'actif de marque |
+| a file, a video handed to a tool | the file chip that **drag & drops** into the interface, attachment visible |
+| a tool he uses | the tool's realistic interface (official theme), in the act of DOING |
+| a tool he does NOT use | its card + **red cross that draws itself** (2 strokes, buzzer) |
+| cutting silences / flubs, syncing, placing SFX | the **animated editing timeline**: gaps closing, clip ✕ ejected, pills dropping |
+| a number, money | **animated counter** (count-up/down), gold gradient |
+| a document, a guide | the **scrolling doc card** page by page (skeleton + code + checklist) |
+| a shooting/creation action | the **Claude mascot** acting it out (pixel, blinks, paws) |
+| a conversation with the AI | the **live chat**: typewriter, send, streaming reply |
+| a before/after | comparative A/B stack |
+| a number ON a real page (price, GitHub stars, leaderboard) | the **yellow spotlight**: the real screenshot blurred except the zone, yellow frame (`soc-spotlight-jaune`, 1–2 per reel max) |
+| a web asset with no zone to point at (site, logo, UI) | the **media-slam**: one of the 5 animated entrances + continuous drift (`soc-media-slam`, alternate the variants) |
+| a workflow step ("tell Claude to…") | the **replayed UI that executes**: typing 45 ms/char, statuses, yellow badges, counter (`soc-ui-run`, never cut before the end) |
+| the CTA | giant yellow keyword + **comment bar being typed and posted** — ALWAYS the same card (`soc-cta-comment`), it's the repetition that makes the brand asset |
 
-Si rien ne colle : INVENTER un pattern dans le style (le vocabulaire ci-dessus est
-né comme ça). Interdits : carte-label statique, texte qui répète la parole, décor.
+If nothing fits: INVENT a pattern in the style (the vocabulary above was born that way).
+Forbidden: static label card, text that repeats the speech, decoration.
 
-### 3. Densité et rythme
+### 3. Density and rhythm
 
-- **Un événement visuel nouveau chaque ~1-2 s.** Un beat sans nouvel événement
-  pendant 2 s doit porter une animation d'entretien (playhead, curseur, shimmer).
-- L'animation d'un mot **démarre quand le mot commence** et vit assez longtemps.
-- Les mots-chocs slamment dans l'espace LIBRE (jamais sur l'illustration en cours).
-- Chaque beat note son SFX (rôles du pack : whoosh, pop, click, buzzer, cash,
-  riser, shutter, typing) — jamais de SFX sur les swaps karaoké.
+- **A new visual event every ~1–2 s.** A beat with no new event for 2 s must carry a hold
+  animation (playhead, cursor, shimmer).
+- A word's animation **starts when the word starts** and lives long enough.
+- Punch words slam into FREE space (never over the illustration in progress).
+- Every beat notes its SFX (pack roles: whoosh, pop, click, buzzer, cash, riser, shutter,
+  typing) — never SFX on the karaoke swaps.
 
-### 4. Le livrable : un storyboard timecodé, présenté AVANT de composer
+### 4. The deliverable: a timecoded storyboard, presented BEFORE composing
 
-Un tableau, une ligne par beat :
+A table, one row per beat:
 
 ```
-| t_in–t_out (monté) | il dit (verbatim) | on montre | entrée / entretien / sortie | SFX |
+| t_in–t_out (edited) | he says (verbatim) | we show | in / hold / out | SFX |
 ```
 
-Chaque `t_in` est ancré sur un mot précis du transcript (via `ed`). Présenter le
-storyboard complet au créateur **avant d'écrire la composition** — c'est lui le DA
-final : il coche, corrige, remplace. Ne composer qu'après son passage.
+Each `t_in` is anchored on a precise word of the transcript (via `ed`). Present the full
+storyboard to the creator **before writing the composition** — he is the final art
+director: he checks off, corrects, replaces. Only compose after his pass.
 
-### 5. Après accord
+### 5. After sign-off
 
-Dérouler la composition (PROCESS.md phase 3) beat par beat depuis le storyboard
-approuvé. Tout écart en cours de route (place, lisibilité) se re-propose, ne se
-décide pas en silence.
+Roll out the composition (PROCESS.md phase 3) beat by beat from the approved storyboard.
+Any deviation along the way (placement, legibility) is re-proposed, not decided silently.

@@ -1,107 +1,105 @@
-# Format 02 · Avant/après
+# Format 02 · Before/after
 
-> « Format comparaison avant après. »
-> Références mesurées : [F2b `DZS0GnEoeps`](https://www.instagram.com/reel/DZS0GnEoeps/)
-> (×1,00, la version pure) et [F2a `Dba-jOyIbom`](https://www.instagram.com/reel/Dba-jOyIbom/)
-> (×0,71, la version collab avec vente en fin).
+> "Before-after comparison format."
+> Measured references: [F2b `DZS0GnEoeps`](https://www.instagram.com/reel/DZS0GnEoeps/)
+> (×1.00, the pure version) and [F2a `Dba-jOyIbom`](https://www.instagram.com/reel/Dba-jOyIbom/)
+> (×0.71, the collab version with a pitch at the end).
 
-Le format des sorties d'outil. Il ne raconte rien : il **montre la même prise avant et
-après**, en simultané, et laisse l'écart faire le travail. C'est le seul des trois où
-le créateur n'est pas monteur mais cobaye — il est *dans* les deux volets, pas à côté.
+The tool-launch format. It tells no story: it **shows the same take before and after**,
+side by side, and lets the gap do the work. It's the only one of the three where the
+creator is not the editor but the guinea pig — he is *in* both panels, not next to them.
 
-## Le cadre
+## The frame
 
 ```
  0 %  ┌──────────────────────────┐
-      │  BANDEAU TITRE           │  noir plein, 2 lignes, blanc gras + emoji
+      │  TITLE BAR               │  solid black, 2 lines, bold white + emoji
 18 %  ├──────────────────────────┤
-      │  étiquette « Après »     │  blanc gras ~28 px, centrée, sur le noir
+      │  "After" label          │  bold white ~28 px, centered, on the black
 21 %  ├──────────────────────────┤
-      │  VOLET A — transformé    │  crop 16:9 de la prise, pleine largeur
+      │  PANEL A — transformed   │  16:9 crop of the take, full width
 53 %  ├──────────────────────────┤
-      │  étiquette « Originale » │
+      │  "Original" label       │
 58 %  ├──────────────────────────┤
-      │  VOLET B — original      │  crop 16:9, MÊME hauteur au pixel près
+      │  PANEL B — original      │  16:9 crop, SAME height to the pixel
 90 %  ├──────────────────────────┤
-      │  noir de pied            │  laissé vide pour l'UI Instagram
+      │  bottom black            │  left empty for the Instagram UI
 100 % └──────────────────────────┘
 ```
 
-**Valeurs canoniques en 1080×1920** (converties depuis F2b mesuré au pixel) :
+**Canonical values at 1080×1920** (converted from F2b measured in pixels):
 
-| Élément | Valeur |
+| Element | Value |
 |---|---|
-| Bandeau titre | `0 → 354px` — L1 66 px poids 800, L2 54 px poids 700, blanc, centré |
-| Étiquette volet A | baseline ~`y 366` — 42 px, poids 800, blanc |
-| Volet A | `y 399 → 1008` (609 px = 1080×9/16), pleine largeur |
-| Étiquette volet B | baseline ~`y 1073` |
-| Volet B | `y 1110 → 1719` — **hauteur identique à A, au pixel** |
-| Noir de pied | `y 1719 → 1920` (10,5 %) — reste vide |
-| Fond | noir plein `#000` (pas de texture ici : les deux volets portent tout) |
+| Title bar | `0 → 354px` — L1 66 px weight 800, L2 54 px weight 700, white, centered |
+| Panel A label | baseline ~`y 366` — 42 px, weight 800, white |
+| Panel A | `y 399 → 1008` (609 px = 1080×9/16), full width |
+| Panel B label | baseline ~`y 1073` |
+| Panel B | `y 1110 → 1719` — **height identical to A, to the pixel** |
+| Bottom black | `y 1719 → 1920` (10.5 %) — stays empty |
+| Background | solid black `#000` (no texture here: the two panels carry everything) |
 
-### Les règles non négociables
+### The non-negotiable rules
 
-1. **Les deux volets sont la même prise, au même instant.** Pas un rush voisin, pas un
-   plan approchant : la même seconde, cadrée pareil. Toute la crédibilité tient là.
-2. **Hauteurs strictement égales.** Un volet plus grand que l'autre suggère lequel est
-   « le bon » et casse la démonstration.
-3. **Ordre : transformé EN HAUT, original EN BAS.** Le pouce s'arrête sur le haut de
-   l'écran. La version qui étonne y va.
-4. **Le bandeau titre ne bouge pas de la vidéo entière.** C'est le seul texte permanent
-   du format ; il porte le hook parce que ce format n'a pas de sous-titres pour le porter.
-5. **Le noir de pied reste vide.** Rien d'important sous 90 %.
+1. **The two panels are the same take, at the same instant.** Not a neighboring rush, not
+   an approximate shot: the same second, framed the same. All the credibility rests there.
+2. **Strictly equal heights.** One panel bigger than the other suggests which one is "the
+   right one" and breaks the demonstration.
+3. **Order: transformed ON TOP, original ON THE BOTTOM.** The thumb stops on the top of the
+   screen. The version that surprises goes there.
+4. **The title bar does not move for the whole video.** It is the format's only permanent
+   text; it carries the hook because this format has no subtitles to carry it.
+5. **The bottom black stays empty.** Nothing important below 90 %.
 
-### Étiquettes : centrées au-dessus, pas dans le volet
+### Labels: centered above, not inside the panel
 
-F2a les met en bas à gauche *à l'intérieur* de chaque volet, F2b centrées au-dessus,
-sur le noir. **La spec retient F2b** : dans le volet, l'étiquette recouvre l'image au
-moment précis où on demande au spectateur de la comparer, et elle change de lisibilité
-selon le fond. Sur le noir, elle est toujours lisible et ne coûte rien.
+F2a puts them bottom-left *inside* each panel, F2b centered above, on the black. **The spec
+keeps F2b**: inside the panel, the label covers the image at the exact moment you're asking
+the viewer to compare it, and its legibility changes with the background. On the black, it
+is always legible and costs nothing.
 
-## La structure temporelle
+## The time structure
 
-| Phase | Part | Ce qui s'y passe |
+| Phase | Share | What happens |
 |---|---|---|
-| **Démo** | 0 → 60–100 % | Les deux volets tournent. Une transformation nouvelle toutes les ~4 s (saison, vêtement, décor, disparition, animal…). Voix off, pas de sous-titres. |
-| **Vente** *(optionnelle)* | 60 → 90 % | Bascule en split carte (format 01) : comment on fait, l'offre. |
-| **CTA** | 90 → 100 % | Une ligne, mot-clé en `#FFD935`. |
+| **Demo** | 0 → 60–100 % | The two panels play. A new transformation every ~4 s (season, clothing, set, disappearance, animal…). Voiceover, no subtitles. |
+| **Pitch** *(optional)* | 60 → 90 % | Switch to split card (format 01): how it's done, the offer. |
+| **CTA** | 90 → 100 % | One line, keyword in `#FFD935`. |
 
-Durée cible **35 à 55 s**. Cadence **209 à 227 mots/min** — un peu plus lent que le
-format 01 : il faut laisser le temps de comparer.
+Target length **35 to 55 s**. Pace **209 to 227 words/min** — a bit slower than format 01:
+you have to give time to compare.
 
-**Deux variantes, les deux légitimes :**
-- **Pure** (F2b, 35,8 s, ×1,00) — l'empilement du début à la fin, CTA en surimpression
-  sur le volet A dans les 2 dernières secondes. C'est la version la plus propre.
-- **Collab** (F2a, 55,1 s, ×0,71) — 38 s d'empilement, puis bascule en split carte pour
-  le tuto + l'offre partenaire. À réserver aux collabs : la bascule coûte de la
-  rétention, et c'est la variante la moins performante du panel.
+**Two variants, both legitimate:**
+- **Pure** (F2b, 35.8 s, ×1.00) — the stack from start to finish, CTA superimposed on
+  panel A in the last 2 seconds. It's the cleanest version.
+- **Collab** (F2a, 55.1 s, ×0.71) — 38 s of stack, then switch to split card for the
+  tutorial + the partner offer. Reserve it for collabs: the switch costs retention, and it's
+  the lowest-performing variant of the panel.
 
-## La démo — ce qui la rend regardable
+## The demo — what makes it watchable
 
-- **Une transformation par idée, ~4 s chacune.** Saison, oiseaux, disparition, singe,
-  vêtements, décor, angle de caméra. Chaque nouvelle est plus improbable que la
-  précédente.
-- **Il continue de parler et de bouger dans les deux volets.** Une comparaison sur un
-  plan fixe ne prouve rien : c'est le mouvement identique des deux côtés qui prouve
-  que c'est la même prise.
-- **Pas de sous-titres pendant la démo.** L'œil compare, il ne lit pas. Le bandeau
-  titre porte le message.
+- **One transformation per idea, ~4 s each.** Season, birds, disappearance, monkey,
+  clothes, set, camera angle. Each new one is more improbable than the previous.
+- **He keeps talking and moving in both panels.** A comparison on a static shot proves
+  nothing: it's the identical motion on both sides that proves it's the same take.
+- **No subtitles during the demo.** The eye compares, it doesn't read. The title bar
+  carries the message.
 
-## Checklist avant envoi
+## Checklist before sending
 
-- [ ] Les deux volets sont la même prise, au même timecode (vérifié sur images)
-- [ ] Hauteurs des volets identiques au pixel
-- [ ] Transformé en haut, original en bas
-- [ ] Bandeau titre présent frame 1 → dernière frame, jamais recouvert
-- [ ] Rien sous 90 % de la hauteur
-- [ ] Une transformation nouvelle au moins toutes les 5 s
-- [ ] Aucun sous-titre pendant la démo
-- [ ] Dernier mot à ≤ 0,3 s de la fin
-- [ ] `pnpm exec hyperframes lint` → propre
-- [ ] Master à −14 LUFS / −1 dBTP, `autoverify` PASS
+- [ ] The two panels are the same take, at the same timecode (checked on frames)
+- [ ] Panel heights identical to the pixel
+- [ ] Transformed on top, original on the bottom
+- [ ] Title bar present frame 1 → last frame, never covered
+- [ ] Nothing below 90 % of the height
+- [ ] A new transformation at least every 5 s
+- [ ] No subtitle during the demo
+- [ ] Last word within ≤ 0.3 s of the end
+- [ ] `pnpm exec hyperframes lint` → clean
+- [ ] Master at −14 LUFS / −1 dBTP, `autoverify` PASS
 
 ## Scaffold
 
 ```bash
-cp -R style-templates/reel-02-avant-apres video-projects/AA-MM-JJ-mon-sujet
+cp -R style-templates/reel-02-avant-apres video-projects/YY-MM-DD-my-subject
 ```
