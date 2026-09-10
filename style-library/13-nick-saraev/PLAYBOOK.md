@@ -1,142 +1,139 @@
-# Nick Saraev — Playbook de montage
+# Nick Saraev — Editing Playbook
 
-> Le DESIGN.md dit à quoi ça ressemble. Ce fichier dit **comment on fabrique un
-> reel entier** dans ce style, de A à Z. La preuve à l'appui : le reel
-> « 5 plugins » (`Dbn6ElTvw_W`, 492k vues) décomposé plan par plan en bas de page.
+> The DESIGN.md says what it looks like. This file says **how you build a whole reel** in
+> this style, end to end. With the proof: the "5 plugins" reel (`Dbn6ElTvw_W`, 492k views)
+> broken down shot by shot at the bottom of the page.
 
-Ce qui rend son montage bon tient en trois lois, dans cet ordre :
+What makes his editing good comes down to three laws, in this order:
 
-1. **La cadence** — pas une frame où il ne se passe rien.
-2. **Les assets viennent du web** — quand il parle d'un outil, on VOIT l'outil :
-   son site, son GitHub, son UI, son logo. Jamais du texte à la place d'une preuve.
-3. **Chaque élément est montré avec une animation** — zoom in, zoom out, whip,
-   pop. Un asset posé statique n'existe pas dans ce style.
+1. **The pace** — not a frame where nothing happens.
+2. **The assets come from the web** — when he talks about a tool, you SEE the tool: its
+   site, its GitHub, its UI, its logo. Never text in place of proof.
+3. **Every element is shown with an animation** — zoom in, zoom out, whip, pop. An asset
+   placed statically doesn't exist in this style.
 
 ---
 
-## Loi 1 — La cadence : zéro frame morte
+## Law 1 — The pace: zero dead frame
 
-Trois mécanismes se superposent pour qu'il se passe toujours quelque chose :
+Three mechanisms stack so that something is always happening:
 
-| Mécanisme | Règle |
+| Mechanism | Rule |
 | --- | --- |
-| **La coupe** | un plan = UNE information. 1 à 3 s. Plan médian mesuré : 2,1 s. Si une phrase contient deux idées, elle a deux plans. |
-| **L'entrée** | tout ce qui apparaît a une entrée animée de 0,2-0,3 s (whip, stamp, pop). Rien ne « est déjà là » au début d'un plan, sauf le visage. |
-| **Le mouvement continu** | après l'entrée, l'élément DÉRIVE (zoom lent, pan, bob) jusqu'à la coupe. La coupe tombe pendant le mouvement, jamais après. |
+| **The cut** | one shot = ONE fact. 1 to 3 s. Measured median shot: 2.1 s. If a sentence has two ideas, it has two shots. |
+| **The entrance** | everything that appears has a 0.2-0.3 s animated entrance (whip, stamp, pop). Nothing "is already there" at the start of a shot, except the face. |
+| **The continuous motion** | after the entrance, the element DRIFTS (slow zoom, pan, bob) up to the cut. The cut falls during the motion, never after. |
 
-**Le test QC final** : faire défiler le rendu image par image. À chaque instant,
-une de ces trois choses doit être vraie : quelque chose vient d'entrer (< 0,3 s),
-quelque chose bouge, ou on est sur le visage qui parle (max 2-3 s d'affilée).
-Sinon, le plan est mort → le couper ou lui donner une dérive.
+**The final QC test**: step through the render frame by frame. At every instant, one of
+these three things must be true: something just entered (< 0.3 s), something moves, or
+you're on the face talking (max 2-3 s in a row). Otherwise the shot is dead → cut it or
+give it a drift.
 
-Cadence cible : **25-30 coupes/minute**. En pratique : sur un script de 55 s,
-viser 25-30 plans.
+Target pace: **25-30 cuts/minute**. In practice: on a 55 s script, aim for 25-30 shots.
 
-## Loi 2 — Les assets viennent du web
+## Law 2 — The assets come from the web
 
-**Chaque nom propre du script génère une course aux assets.** Pour chaque outil
-mentionné, récupérer AVANT le montage (c'est le travail d'`insert-broll`, qui
-sait déjà faire tout ça et met en cache dans `asset-library/`) :
+**Every proper noun in the script generates an asset race.** For each tool mentioned,
+fetch BEFORE editing (that's `insert-broll`'s job, which already knows how to do all of
+this and caches into `asset-library/`):
 
-| Asset | Source | Usage type |
+| Asset | Source | Typical use |
 | --- | --- | --- |
-| Screenshot du site / landing | Playwright local (`insert-broll`) | media-slam `whip` ou `pan` |
-| Page GitHub (README, étoiles) | Playwright sur github.com | spotlight néon sur le compteur d'étoiles |
-| L'UI du produit | screenshots du site, docs, ou captures d'écran de démos | spotlight néon sur LA zone dont on parle |
+| Site / landing screenshot | local Playwright (`insert-broll`) | media-slam `whip` or `pan` |
+| GitHub page (README, stars) | Playwright on github.com | neon spotlight on the star counter |
+| The product's UI | screenshots of the site, docs, or demo screen grabs | neon spotlight on THE zone being discussed |
 | Logo | Clearbit / Simple Icons (`insert-broll`) | media-slam `pop` (fit contain) |
-| Leaderboard / benchmark | Playwright sur la page réelle | spotlight néon sur la ligne n°1 |
+| Leaderboard / benchmark | Playwright on the real page | neon spotlight on row #1 |
 
-Règle d'or : **les captures sont vraies**. On ne redessine pas (ça, c'est le
-geste de Nathan Hodgson, style 12). L'effet de preuve vient de ce qu'on
-reconnaît un vrai site, un vrai terminal, un vrai compteur GitHub.
+Golden rule: **the screenshots are real**. You don't redraw (that's Nathan Hodgson's
+gesture, style 12). The proof effect comes from recognizing a real site, a real terminal,
+a real GitHub counter.
 
-Une capture haute (landing page entière) se montre en `pan` ou se découpe en
-2-3 plans distincts (hero → features → pricing) plutôt qu'en un seul plan long.
+A tall screenshot (a whole landing page) is shown as a `pan` or cut into 2-3 distinct
+shots (hero → features → pricing) rather than one long shot.
 
-## Loi 3 — Tout est montré avec une animation
+## Law 3 — Everything is shown with an animation
 
-La carte-atelier est **`soc-media-slam`** : elle prend n'importe quel asset et
-applique une des cinq entrées + la dérive continue. C'est elle qu'on utilise
-par défaut pour tout ce que la course aux assets a rapporté.
+The workshop card is **`soc-media-slam`**: it takes any asset and applies one of the five
+entrances + the continuous drift. It's what you use by default for everything the asset
+race brought back.
 
-| Variante | Quand |
+| Variant | When |
 | --- | --- |
-| `whip` | le défaut — l'asset claque, puis zoom-in lent |
-| `zoomin` | montrer la page entière PUIS serrer vers ce qui compte |
-| `zoomout` | partir du détail (un chiffre, un bouton) et révéler le contexte |
-| `pan` | les pages hautes, les listes |
-| `pop` | les logos et petites cartes, posés sur la scène avec ombre |
+| `whip` | the default — the asset snaps, then a slow zoom-in |
+| `zoomin` | show the whole page THEN tighten toward what matters |
+| `zoomout` | start from the detail (a number, a button) and reveal the context |
+| `pan` | tall pages, lists |
+| `pop` | logos and small cards, placed on the scene with a shadow |
 
-**Alterner les variantes.** Deux `whip` de suite passent ; trois, ça se voit.
-Le spotlight néon (`soc-neon-spotlight`) est la version « annotée » du même
-geste : on le réserve aux 1-2 moments par reel où il faut pointer UNE zone
-précise (le chiffre, le bouton, la ligne du leaderboard).
+**Alternate the variants.** Two `whip`s in a row pass; three, it shows. The neon spotlight
+(`soc-neon-spotlight`) is the "annotated" version of the same gesture: reserve it for the
+1-2 moments per reel where you need to point at ONE precise zone (the number, the button,
+the leaderboard row).
 
 ---
 
-## La recette, étape par étape
+## The recipe, step by step
 
-### 1. Le script → la beat-map
+### 1. The script → the beat-map
 
-Passer le script phrase par phrase et attribuer un type de plan avec cette
-table de correspondance :
+Go through the script sentence by sentence and assign a shot type with this mapping table:
 
-| Ce que dit la voix | Plan | Carte |
+| What the voice says | Shot | Card |
 | --- | --- | --- |
-| Le hook (« Don't use X unless... ») | prop ou visage plein cadre | `soc-media-slam` pop / visage |
-| Il NOMME un outil | le nom à l'écran : logo pop, prop beige + mascotte, ou mot serif | `soc-media-slam` pop / `t1-serif-stamp` |
-| Il donne un CHIFFRE (« 200 providers », « 76k stars ») | la vraie page, néon sur le chiffre | `soc-neon-spotlight` |
-| Il décrit un MÉCANISME (« it switches models ») | la vraie UI en zoom, ou mock minimal | `soc-media-slam` zoomin |
-| Il donne le BÉNÉFICE (« same results, fewer tokens ») | mot-choc serif plein cadre | `t1-serif-stamp` |
-| Transition entre deux idées | mascotte qui sautille, 1 s | `soc-mascot-pixel` |
-| Respiration (« so », « and honestly ») | visage détouré sur plaque | `soc-face-plate` |
-| Il parle de TEXTE / d'écriture | le markup éditorial | `t1-editorial-markup` |
-| Le CTA final | script à cheval sur le visage | `soc-cta-script` |
+| The hook ("Don't use X unless…") | prop or full-frame face | `soc-media-slam` pop / face |
+| He NAMES a tool | the name on screen: logo pop, beige prop + mascot, or serif word | `soc-media-slam` pop / `t1-serif-stamp` |
+| He gives a NUMBER ("200 providers", "76k stars") | the real page, neon on the number | `soc-neon-spotlight` |
+| He describes a MECHANISM ("it switches models") | the real UI in zoom, or minimal mock | `soc-media-slam` zoomin |
+| He gives the BENEFIT ("same results, fewer tokens") | full-frame serif punch word | `t1-serif-stamp` |
+| Transition between two ideas | hopping mascot, 1 s | `soc-mascot-pixel` |
+| Breath ("so", "and honestly") | face cut out on a plate | `soc-face-plate` |
+| He talks about TEXT / writing | the editorial markup | `t1-editorial-markup` |
+| The final CTA | script straddling the face | `soc-cta-script` |
 
-Structure type pour un « listicle » (N outils) — chaque segment de ~8-11 s suit
-le même cycle : **NOM → PREUVE → MÉCANISME → BÉNÉFICE**, puis respiration visage
-ou mascotte avant le segment suivant.
+Typical structure for a "listicle" (N tools) — each ~8-11 s segment follows the same
+cycle: **NAME → PROOF → MECHANISM → BENEFIT**, then a face or mascot breath before the
+next segment.
 
-### 2. La course aux assets
+### 2. The asset race
 
-Pour chaque ligne de la beat-map qui demande une preuve : invoquer
-`insert-broll` (screenshots Playwright, logos Clearbit, cache asset-library).
-Un asset introuvable ne se remplace PAS par du texte : on prend la page GitHub,
-ou à défaut le logo en pop. Il y a toujours quelque chose à montrer.
+For each beat-map row that needs proof: invoke `insert-broll` (Playwright screenshots,
+Clearbit logos, asset-library cache). An asset you can't find is NOT replaced with text:
+take the GitHub page, or failing that the logo in a pop. There is always something to
+show.
 
-### 3. L'assemblage
+### 3. The assembly
 
-Une composition par plan, enchaînées en coupes franches. Alterner les scènes
-(blanc / noir) et les variantes d'entrée. Les sous-titres gras minuscules
-(voix 2) courent par-dessus en overlay séparé, calés sur le transcript.
+One composition per shot, chained with hard cuts. Alternate the scenes (white / black)
+and the entrance variants. The bold lowercase subtitles (voice 2) run over the top as a
+separate overlay, synced to the transcript.
 
-### 4. Le QC cadence
+### 4. The pace QC
 
-Le test des trois vérités (Loi 1) sur le rendu draft, puis `autoverify.py`
-comme pour tout reel (PROCESS.md).
+The three-truths test (Law 1) on the draft render, then `autoverify.py` as for any reel
+(PROCESS.md).
 
 ---
 
-## La preuve : « 5 plugins » décomposé (Dbn6ElTvw_W, 57 s, 34 coupes, 492k vues)
+## The proof: "5 plugins" broken down (Dbn6ElTvw_W, 57 s, 34 cuts, 492k views)
 
-Transcription word-level + détection de plans alignées :
+Word-level transcription + aligned shot detection:
 
-| t | Voix | À l'écran | Geste |
+| t | Voice | On screen | Gesture |
 | --- | --- | --- | --- |
-| 0,0–1,2 | « Don't use Claude Code unless... » | carte beige « Claude Code Plugin Installer » + jauge | prop pop |
-| 1,2–3,2 | « ...installed these five plugins » | « 1 2 3 4 5 » flèches au-dessus d'une icône pixel | compteur animé |
-| 3,2–4,6 | « The first is OmniRoute » | terminal noir, ASCII infini corail | media whip (noir) |
-| 4,6–6,9 | « gives Claude Code almost unlimited usage » | script corail « which gives Claude Code » à cheval | script overlap |
-| 6,9–9,9 | « 200 free AI API providers » | **vraie page** « 251 AI Providers », cadre néon orange sur la grille | spotlight néon |
-| 9,9–13,5 | « the moment your limit runs out, it switches » | mock « Switching model... » avec la carte Kimi qui s'allume | UI zoomin |
-| 13,5–16,9 | « 1.6 billion free tokens every month » | visage + sous-titre gras | respiration |
-| 16,9–22,8 | « ClaudeMem... memory across every session » | « EVERY SESSION » serif blanc sur noir → **vrai README GitHub** claude-mem | stamp → media whip |
-| 23,9–31,2 | « Headroom... only passes what matters » | badge LED « HEADROOM » + robot pixel → terminal réel, « UNNECESSARY » serif | pop → spotlight → stamp |
-| 33,6–43,1 | « ClaudeCodeSetup... scans your codebase » | « THE FOURTH » serif sur icône pixel → **vrai /context terminal** → « MCP » serif + UI | stamp → media → stamp |
-| 45,6–53,2 | « TaskObserver... learns your style » | capture sombre agent-prompt → cartes checklist beiges + mascotte | media → props |
-| 53,2–57,4 | « comment Claude down below » | visage plein cadre + « *comment* "Claude" » | cta script |
+| 0.0–1.2 | "Don't use Claude Code unless…" | beige card "Claude Code Plugin Installer" + gauge | prop pop |
+| 1.2–3.2 | "…installed these five plugins" | "1 2 3 4 5" arrows above a pixel icon | animated counter |
+| 3.2–4.6 | "The first is OmniRoute" | black terminal, infinite coral ASCII | media whip (black) |
+| 4.6–6.9 | "gives Claude Code almost unlimited usage" | coral script "which gives Claude Code" straddling | script overlap |
+| 6.9–9.9 | "200 free AI API providers" | **real page** "251 AI Providers", orange neon frame on the grid | neon spotlight |
+| 9.9–13.5 | "the moment your limit runs out, it switches" | mock "Switching model…" with the Kimi card lighting up | UI zoomin |
+| 13.5–16.9 | "1.6 billion free tokens every month" | face + bold subtitle | breath |
+| 16.9–22.8 | "ClaudeMem… memory across every session" | "EVERY SESSION" white serif on black → **real claude-mem GitHub README** | stamp → media whip |
+| 23.9–31.2 | "Headroom… only passes what matters" | LED badge "HEADROOM" + pixel robot → real terminal, "UNNECESSARY" serif | pop → spotlight → stamp |
+| 33.6–43.1 | "ClaudeCodeSetup… scans your codebase" | "THE FOURTH" serif on a pixel icon → **real /context terminal** → "MCP" serif + UI | stamp → media → stamp |
+| 45.6–53.2 | "TaskObserver… learns your style" | dark agent-prompt screenshot → beige checklist cards + mascot | media → props |
+| 53.2–57.4 | "comment Claude down below" | full-frame face + "*comment* \"Claude\"" | cta script |
 
-À retenir de cette décomposition : **chaque outil suit le cycle
-NOM → PREUVE → MÉCANISME → BÉNÉFICE en ~10 s et 4-6 plans**, les vraies captures
-portent les chiffres, les mots serif portent les bénéfices, et il n'y a pas un
-seul plan sans entrée animée ni dérive.
+Takeaway from this breakdown: **each tool follows the NAME → PROOF → MECHANISM → BENEFIT
+cycle in ~10 s and 4-6 shots**, the real screenshots carry the numbers, the serif words
+carry the benefits, and there isn't a single shot with no animated entrance or drift.

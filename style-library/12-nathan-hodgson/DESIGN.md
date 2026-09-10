@@ -1,226 +1,215 @@
 # Nathan Hodgson — Design Spec
 
-> Source de vérité : les frames dans `references/`, extraites des **10 derniers
-> reels** de [instagram.com/nathanhodgson.ai](https://www.instagram.com/nathanhodgson.ai/)
-> (3 → 17 août 2026 : `DcJ0T19xsFx`, `DcHRrxNReQv`, `DcEfmJeutHp`, `DcCSsqsxGW8`,
+> Source of truth: the frames in `references/`, extracted from the **last 10 reels** of
+> [instagram.com/nathanhodgson.ai](https://www.instagram.com/nathanhodgson.ai/)
+> (Aug 3 → 17, 2026: `DcJ0T19xsFx`, `DcHRrxNReQv`, `DcEfmJeutHp`, `DcCSsqsxGW8`,
 > `Db_uV82x_2_`, `Db80jdBxmNc`, `Db6G_VhO8lh`, `Db3dRm9s1yg`, `Db1Ba0iu5fy`,
-> `Dbydve0OqNc`). Couleurs échantillonnées au pixel, cadences mesurées par
-> détection de plans. Tout ce qui suit en est dérivé.
+> `Dbydve0OqNc`). Colors sampled per pixel, pacing measured by shot detection. Everything
+> below is derived from it.
 
-**Ce style est fait pour le reel vertical 9:16**, 35 à 55 secondes, un seul
-sujet : « voilà un outil, voilà ce qu'il fait, commente le mot-clé ». C'est le
-format le plus proche de ce que le créateur produit déjà — et c'est le complément
-court de [Dan Kieft](../11-dankieft/DESIGN.md), qui couvre le YouTube long.
+**This style is for the vertical 9:16 reel**, 35 to 55 seconds, a single subject: "here's
+a tool, here's what it does, comment the keyword". It's the format closest to what the
+creator already produces — and it's the short-form complement to
+[Dan Kieft](../11-dankieft/DESIGN.md), which covers the YouTube long-form.
 
-## Le feel
+## The feel
 
-Un mec qui parle dans une pièce chaude, et **au-dessus de sa tête, le logiciel
-tourne tout seul**. Pas une capture d'écran collée : une interface *redessinée*,
-propre, lisible à 1080 de large, qui tape sa propre requête, coche ses propres
-statuts, remplit sa propre jauge. Le spectateur regarde une démo qui se joue
-pendant qu'on lui explique.
+A guy talking in a warm room, and **above his head, the software runs on its own**. Not a
+pasted screenshot: a *redrawn* interface, clean, legible at 1080 wide, that types its own
+request, checks its own statuses, fills its own gauge. The viewer watches a demo playing
+while it's being explained to them.
 
-Le style ne cherche jamais l'effet. Il cherche la **preuve**. Tout ce qui bouge
-à l'écran raconte que la chose marche.
+The style never goes for effect. It goes for **proof**. Everything moving on screen says
+the thing works.
 
-## L'architecture du cadre — le sandwich
+## The frame architecture — the sandwich
 
-C'est la règle structurelle du style, présente dans les 10 reels :
+It's the style's structural rule, present in all 10 reels:
 
 ```
  0%   ┌────────────────────────┐
-      │   ZONE GRAPHIQUE        │   scène crème, UI rejouée, ou capture réelle
+      │   GRAPHICS ZONE         │   cream scene, replayed UI, or real screenshot
       │                         │
-~52%  ├─────────────────────────┤   ← ARÊTE FRANCHE, jamais un fondu
-      │   [ mot ]               │   ← la pastille de sous-titre s'y pose
+~52%  ├─────────────────────────┤   ← HARD EDGE, never a fade
+      │   [ word ]              │   ← the subtitle pill lands here
       │   TALKING HEAD          │
       │                         │
 100%  └─────────────────────────┘
 ```
 
-L'arête bouge entre **44% et 60%** selon la hauteur de l'asset, jamais au-delà.
-Elle est **franche** : deux images superposées, pas de dégradé, pas d'ombre
-portée entre les deux. Quand le graphique est plein cadre (carte de titre,
-document zoomé, carte de fin), le visage disparaît complètement — mais il
-revient toujours dans les 2 à 3 secondes.
+The edge moves between **44% and 60%** depending on the asset's height, never beyond. It's
+**hard**: two superimposed images, no gradient, no drop shadow between the two. When the
+graphic is full-frame (title card, zoomed document, end card), the face disappears
+completely — but it always comes back within 2 to 3 seconds.
 
-## Les deux scènes
+## The two scenes
 
-**La scène crème** porte tout ce qui est construit. Elle n'est **jamais un
-aplat** : dégradé chaud `#F1E7DC` → `#E0CABB` du haut vers le bas, plus des
-rectangles arrondis flous, à peine plus clairs que le fond, qui dérivent très
-lentement derrière. C'est ce bruit doux qui fait que la scène ne ressemble pas
-à une slide PowerPoint.
+**The cream scene** carries everything that's built. It's **never a flat fill**: warm
+gradient `#F1E7DC` → `#E0CABB` from top to bottom, plus blurred rounded rectangles,
+barely lighter than the background, drifting very slowly behind. It's that soft noise that
+keeps the scene from looking like a PowerPoint slide.
 
-**La scène sombre** `#25201F` porte les interfaces. Elle n'apparaît jamais en
-plein cadre nu : toujours sous forme de **carte arrondie** (`--r-panel: 34px`)
-avec une ombre chaude, posée sur la scène crème. L'app est un objet dans la
-pièce, pas un fond.
+**The dark scene** `#25201F` carries the interfaces. It never appears bare full-frame:
+always as a **rounded card** (`--r-panel: 34px`) with a warm shadow, placed on the cream
+scene. The app is an object in the room, not a background.
 
-## La palette
+## The palette
 
-Un seul accent. Deux statuts. Rien d'autre.
+One accent. Two statuses. Nothing else.
 
-| Token | Hex | Rôle |
+| Token | Hex | Role |
 | --- | --- | --- |
-| `--orange` | `#E88050` | **L'accent unique.** Chiffres, filet de titre, playhead, jauges, `↑ 0 KB`, l'astérisque Claude. |
-| `--orange-deep` / `--orange-lit` | `#C86038` / `#F8A078` | Les deux extrémités du **filet dégradé** sous chaque titre. |
-| `--cream` / `--cream-deep` | `#F1E7DC` / `#E0CABB` | La scène claire, en dégradé haut→bas. |
-| `--panel` | `#25201F` | Le corps d'une app redessinée. Brun-noir, jamais bleu. |
-| `--ink` | `#1F140E` | Les titres. Brun très sombre, **jamais `#000`**. |
-| `--green` | `#489860` | Statut « fait » : `✓ APPLIED`. Le seul vert. |
-| `--blue` | `#0068B8` | Les logos tiers uniquement (LinkedIn, Chrome, Google). |
-| `--select` | `#2D5ECB` | La sélection de texte du navigateur. **C'est son surligneur.** |
-| `--violet` … | `#100038` → `#4D1289` | La carte de fin. Nulle part ailleurs. |
+| `--orange` | `#E88050` | **The single accent.** Numbers, title rule, playhead, gauges, `↑ 0 KB`, the Claude asterisk. |
+| `--orange-deep` / `--orange-lit` | `#C86038` / `#F8A078` | The two ends of the **gradient rule** under each title. |
+| `--cream` / `--cream-deep` | `#F1E7DC` / `#E0CABB` | The light scene, gradient top→bottom. |
+| `--panel` | `#25201F` | The body of a redrawn app. Brown-black, never blue. |
+| `--ink` | `#1F140E` | The titles. Very dark brown, **never `#000`**. |
+| `--green` | `#489860` | "Done" status: `✓ APPLIED`. The only green. |
+| `--blue` | `#0068B8` | Third-party logos only (LinkedIn, Chrome, Google). |
+| `--select` | `#2D5ECB` | The browser's text selection. **That's his highlighter.** |
+| `--violet` … | `#100038` → `#4D1289` | The end card. Nowhere else. |
 
-> Note pour le créateur : le style se transpose sur le jaune `#FFD935` sans casser,
-> parce qu'il n'y a **qu'un** accent à remplacer — voir « Adapter » plus bas.
+> Note for the creator: the style transposes onto jaune `#FFD935` without breaking,
+> because there is **only one** accent to replace — see "Adapting" below.
 
-## La typographie
+## The typography
 
-Deux voix, et une seule sert de titre.
+Two voices, and only one serves as a title.
 
-- **Titre de section** — grotesque lourde, CAPITALES, **très serrée**
-  (`letter-spacing: -0.035em`). C'est le seul endroit où le texte est énorme.
-  `HANDS OFF`, `BIG DECISIONS`, `5 ADVISORS`, `10 INTERVIEWS`. Substitut libre :
-  Inter Tight 900. **Quand le titre contient un nombre, le nombre est orange et
-  il compte.** `0 INTERVIEWS` devient `10 INTERVIEWS` sous les yeux.
-- **Tout le reste** — une géométrique (Poppins). Les labels d'UI, les corps de
-  carte, et surtout **les sous-titres**. C'est elle qui donne l'air « produit ».
-- **Mono** (JetBrains Mono) — valeurs, compteurs, chemins, statuts :
-  `frame 0650 / 1800 · on-device`, `$0.42`, `85% MATCH`. Jamais une phrase.
+- **Section title** — heavy grotesque, CAPITALS, **very tight** (`letter-spacing:
+  -0.035em`). It's the only place the text is huge. `HANDS OFF`, `BIG DECISIONS`,
+  `5 ADVISORS`, `10 INTERVIEWS`. Free substitute: Inter Tight 900. **When the title
+  contains a number, the number is orange and it counts.** `0 INTERVIEWS` becomes
+  `10 INTERVIEWS` before your eyes.
+- **Everything else** — a geometric (Poppins). The UI labels, the card bodies, and above
+  all **the subtitles**. It's what gives the "product" look.
+- **Mono** (JetBrains Mono) — values, counters, paths, statuses:
+  `frame 0650 / 1800 · on-device`, `$0.42`, `85% MATCH`. Never a sentence.
 
-Aucune serif dans le style. Celles qu'on voit (`Verdict`, `The Chairman`)
-appartiennent au **document filmé à l'écran**, pas au graphisme.
+No serif in the style. The ones you see (`Verdict`, `The Chairman`) belong to the
+**document filmed on screen**, not to the graphics.
 
-## Les quatre gestes signature
+## The four signature gestures
 
-### 1. Le titre au filet dégradé (`cards/tier1/t1-title-rule.html`)
+### 1. The gradient-rule title (`cards/tier1/t1-title-rule.html`)
 
-Astérisque orange (le sparkle Claude) centré, petit. Sous lui le titre en caps
-serrées. Sous le titre un **filet arrondi de 7px, en dégradé orange foncé →
-orange clair, large de 43% du cadre**, qui se dessine de gauche à droite en
-0.32s. C'est le tampon du style : il est là dans tous les reels, toujours
-identique.
+Orange asterisk (the Claude sparkle) centered, small. Below it the title in tight caps.
+Below the title a **7px rounded rule, gradient dark orange → light orange, 43% of the
+frame wide**, that draws itself left to right in 0.32s. It's the style's stamp: it's there
+in every reel, always identical.
 
-### 2. L'UI rejouée qui s'exécute (`cards/tier1/t1-ui-run.html`)
+### 2. The replayed UI that executes (`cards/tier1/t1-ui-run.html`)
 
-**Le cœur du style, et ce que les gens ratent en essayant de le copier.**
-Ce n'est pas une capture d'écran : c'est l'interface redessinée en HTML, à la
-bonne taille pour un téléphone, et qui **joue une séquence** :
-
-```
-1. la bulle de prompt arrive à droite            pop, 0.32s
-2. la requête se tape caractère par caractère    45ms/car, curseur clignotant
-3. une ligne de statut apparaît                  « Opening browser ✓ »
-4. les lignes de résultat tombent une par une    stagger 0.18s
-5. les badges basculent                          85% MATCH → ✓ APPLIED
-6. le compteur monte et la jauge se remplit      APPLIED 99 / 100, linéaire
-```
-
-Rien n'est « présenté ». Tout **arrive**, dans l'ordre où il arriverait
-vraiment. Le compteur est linéaire (`ease: none`) : c'est une machine, pas une
-animation. La composer bar de Claude reste en bas, inerte, comme preuve du
-contexte.
-
-### 3. Les lignes de specs (`cards/tier2/t2-spec-rows.html`)
-
-Trois cartes blanches empilées, arrondi 22px, ombre douce. Chacune : une
-pastille d'icône carrée à gauche, un label gras, un sous-label gris, et **une
-valeur en mono alignée à droite**. Elles arrivent une par une, du bas, 0.18s
-d'écart. C'est la carte « voilà pourquoi c'est mieux » — jamais plus de trois
-lignes, jamais une phrase dans la valeur.
-
-### 4. La sélection de texte comme surligneur (`cards/social/soc-doc-select.html`)
-
-Quand il montre un vrai document ou une vraie page, il **zoome à 200-300%** et
-**sélectionne la phrase à la souris**. Le bloc bleu `#2D5ECB` balaie le texte de
-gauche à droite pendant qu'il le dit. Pas de cadre dessiné, pas de flèche : la
-sélection native du navigateur *est* l'annotation.
-
-C'est l'inverse exact du geste de [Nick Saraev](../13-nick-saraev/DESIGN.md),
-qui encadre une zone en néon. Ne pas mélanger les deux.
-
-## Les sous-titres
-
-Un mot à la fois, dans une **pastille grise translucide** `rgba(37,27,21,0.56)`,
-arrondi 14px, texte blanc gras en géométrique. Centrée. Elle se pose sous
-l'arête du sandwich, autour de 56% de hauteur — **jamais sur la bouche**.
-
-Le mot change à l'onset exact du mot parlé, avec un micro-pop (scale 0.86 → 1,
-0.16s). Les mots sont ceux réellement prononcés, en minuscules, ponctuation
-comprise quand elle existe.
-
-## La carte de fin — la règle absolue
-
-**10 reels sur 10 se terminent par la même carte**, mesurée : un violet occupant
-21 à 28% du haut du cadre, 2 à 3 secondes avant la fin.
+**The core of the style, and what people miss trying to copy it.** It's not a screenshot:
+it's the interface redrawn in HTML, at the right size for a phone, and it **plays a
+sequence**:
 
 ```
-dégradé violet #280850 → #100038, lueur #4D1289 en haut à droite
-« Comment » en géométrique blanche, ~92px
-une pastille blanche pleine hauteur 90px :  [IG] Mot-clé            [partage]
-puis l'arête, et le visage en dessous
+1. the prompt bubble arrives on the right         pop, 0.32s
+2. the request types character by character       45ms/char, blinking cursor
+3. a status line appears                          "Opening browser ✓"
+4. the result lines drop one by one              stagger 0.18s
+5. the badges flip                               85% MATCH → ✓ APPLIED
+6. the counter climbs and the gauge fills        APPLIED 99 / 100, linear
 ```
 
-Le mot-clé est en **poids normal**, pas gras — c'est la seule typo non grasse du
-style. Elle imite un champ de commentaire Instagram réel.
+Nothing is "presented". Everything **arrives**, in the order it really would. The counter
+is linear (`ease: none`): it's a machine, not an animation. Claude's composer bar stays at
+the bottom, inert, as proof of context.
 
-## Le rythme, mesuré
+### 3. The spec rows (`cards/tier2/t2-spec-rows.html`)
 
-| Mesure | Valeur | Note |
+Three stacked white cards, radius 22px, soft shadow. Each: a square icon pill on the left,
+a bold label, a grey sub-label, and **a mono value right-aligned**. They arrive one by
+one, from the bottom, 0.18s apart. It's the "here's why it's better" card — never more
+than three rows, never a sentence in the value.
+
+### 4. Text selection as a highlighter (`cards/social/soc-doc-select.html`)
+
+When he shows a real document or a real page, he **zooms to 200-300%** and **selects the
+sentence with the mouse**. The blue block `#2D5ECB` sweeps the text left to right while he
+says it. No drawn frame, no arrow: the browser's native selection *is* the annotation.
+
+It's the exact opposite of [Nick Saraev](../13-nick-saraev/DESIGN.md)'s gesture, who
+frames a zone in neon. Don't mix the two.
+
+## The subtitles
+
+One word at a time, in a **translucent grey pill** `rgba(37,27,21,0.56)`, radius 14px,
+bold white geometric text. Centered. It lands under the sandwich edge, around 56% of the
+height — **never on the mouth**.
+
+The word changes at the exact onset of the spoken word, with a micro-pop (scale 0.86 → 1,
+0.16s). The words are the ones actually spoken, in lowercase, punctuation included when it
+exists.
+
+## The end card — the absolute rule
+
+**10 reels out of 10 end with the same card**, measured: a violet occupying 21 to 28% of
+the top of the frame, 2 to 3 seconds before the end.
+
+```
+violet gradient #280850 → #100038, #4D1289 glow top-right
+"Comment" in white geometric, ~92px
+a full-height white pill 90px:  [IG] Keyword            [share]
+then the edge, and the face below
+```
+
+The keyword is in **normal weight**, not bold — it's the style's only non-bold type. It
+imitates a real Instagram comment field.
+
+## The rhythm, measured
+
+| Measure | Value | Note |
 | --- | --- | --- |
-| Durée | 34–54 s | médiane 44 s |
-| Coupes / minute | **16,9** | de 11,4 (Db_uV82x_2_) à 22,3 (Db80jdBxmNc) |
-| Plan médian | **3,0 s** | de 2,3 à 5,1 s |
-| Format source | 1080×1920, 25–30 fps | |
-| Carte de fin | 10/10 | à −1 à −3 s |
+| Length | 34–54 s | median 44 s |
+| Cuts / minute | **16.9** | from 11.4 (Db_uV82x_2_) to 22.3 (Db80jdBxmNc) |
+| Median shot | **3.0 s** | from 2.3 to 5.1 s |
+| Source format | 1080×1920, 25–30 fps | |
+| End card | 10/10 | at −1 to −3 s |
 
-**Deux fois plus lent que Nick Saraev.** C'est cohérent : chaque plan doit tenir
-le temps qu'une séquence d'UI se joue. Ne pas accélérer ce style — les coupes
-rapides détruisent la démonstration.
+**Twice as slow as Nick Saraev.** That's consistent: each shot has to hold for as long as
+a UI sequence plays. Don't speed this style up — fast cuts destroy the demonstration.
 
-## Le talking head
+## The talking head
 
-Deux setups, alternés d'un reel à l'autre, jamais dans le même :
+Two setups, alternated from one reel to the next, never in the same one:
 
-- **Sombre** — t-shirt noir, pièce sombre, une lampe violette côté gauche et une
-  ambre côté droit, gros micro sur pied dans le bas du cadre.
-- **Crème** — pull écru, salon lumineux, lampe violette au fond, plante, canapé.
+- **Dark** — black t-shirt, dark room, a violet lamp on the left and an amber one on the
+  right, big mic on a stand at the bottom of frame.
+- **Cream** — ecru sweater, bright living room, violet lamp in the back, plant, couch.
 
-Dans les deux cas : cadre poitrine, visage centré, yeux au tiers haut,
-profondeur de champ courte. La lumière est **toujours violette + ambre** — c'est
-ce qui relie visuellement les deux setups au violet de la carte de fin.
+In both cases: chest framing, face centered, eyes at the upper third, shallow depth of
+field. The light is **always violet + amber** — that's what visually ties the two setups
+to the violet of the end card.
 
-## Adapter le style à Maison
+## Adapting the style to Maison
 
-Le style ne tient que sur **un accent unique**. La transposition est donc
-mécanique :
+The style only holds on **a single accent**. So the transposition is mechanical:
 
-1. `--orange` → `#FFD935` (jaune le créateur), `--orange-deep` / `--orange-lit` →
-   `#E6BE1E` / `#FFEA7A` pour garder le filet dégradé.
-2. `--ink` reste un brun-noir, pas du noir pur : `#14120A` sur fond crème jaune.
-3. La carte de fin : garder la structure exacte (mot « Commente », pastille
-   blanche, glyphe IG), remplacer le violet par le navy `#02060F` du style
-   [le créateur](../10-maison/DESIGN.md) avec une lueur jaune en haut à droite.
-4. La géométrique reste. C'est elle qui porte le côté produit.
+1. `--orange` → `#FFD935` (the creator's jaune), `--orange-deep` / `--orange-lit` →
+   `#E6BE1E` / `#FFEA7A` to keep the gradient rule.
+2. `--ink` stays a brown-black, not pure black: `#14120A` on a jaune cream background.
+3. The end card: keep the exact structure (word "Comment", white pill, IG glyph), replace
+   the violet with the navy `#02060F` of the [creator's](../10-maison/DESIGN.md) style
+   with a jaune glow top-right.
+4. The geometric stays. It's what carries the product feel.
 
-Ne pas transposer : les deux statuts vert/bleu (ils appartiennent aux UI
-rejouées, ils sont vrais), et la sélection bleue du navigateur (c'est une
-couleur système).
+Don't transpose: the two green/blue statuses (they belong to the replayed UIs, they're
+real), and the browser's blue selection (it's a system color).
 
-## Ce qu'il ne faut PAS faire
+## What NOT to do
 
-- **Coller une capture d'écran brute** dans la zone haute. Le style entier
-  repose sur le fait que l'UI est redessinée, propre et lisible à 1080 de large.
-  Une capture Retina réduite est illisible et casse tout.
-- **Faire un dégradé à l'arête du sandwich.** Elle est franche. Toujours.
-- **Aplatir la scène crème.** Sans le dégradé et les blocs flous qui dérivent,
-  c'est une slide.
-- **Ajouter une deuxième couleur d'accent.** Il y en a une. Le vert et le bleu
-  ne sont pas des accents, ce sont des statuts d'interface.
-- **Mettre le sous-titre sur la bouche.** Il vit sous l'arête.
-- **Écrire une phrase en mono.** Le mono, c'est des valeurs et des compteurs.
-- **Terminer sans la carte violette.** C'est le seul élément 10/10 du corpus.
-- **Emprunter le geste de Nick** (cadre néon sur zone floutée). Les deux styles
-  annotent différemment, et c'est précisément ce qui les distingue.
+- **Paste a raw screenshot** into the top zone. The whole style rests on the UI being
+  redrawn, clean and legible at 1080 wide. A shrunk Retina screenshot is illegible and
+  breaks everything.
+- **Make a gradient at the sandwich edge.** It's hard. Always.
+- **Flatten the cream scene.** Without the gradient and the drifting blurred blocks, it's
+  a slide.
+- **Add a second accent color.** There's one. The green and the blue are not accents,
+  they're interface statuses.
+- **Put the subtitle on the mouth.** It lives under the edge.
+- **Write a sentence in mono.** Mono is for values and counters.
+- **End without the violet card.** It's the only 10/10 element of the corpus.
+- **Borrow Nick's gesture** (neon frame over a blurred zone). The two styles annotate
+  differently, and that's precisely what distinguishes them.

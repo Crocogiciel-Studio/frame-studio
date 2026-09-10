@@ -1,98 +1,94 @@
-# Nathan Hodgson — Playbook de montage
+# Nathan Hodgson — Editing Playbook
 
-> Le DESIGN.md dit à quoi ça ressemble. Ce fichier dit **comment on fabrique un
-> reel entier** dans ce style. La preuve à l'appui : le reel « apply to 100
-> jobs » (`Db3dRm9s1yg`, 59k vues, son plus gros du mois) décomposé en bas.
+> The DESIGN.md says what it looks like. This file says **how you build a whole reel** in
+> this style. With the proof: the "apply to 100 jobs" reel (`Db3dRm9s1yg`, 59k views, his
+> biggest of the month) broken down at the bottom.
 
-La différence fondamentale avec [Nick Saraev](../13-nick-saraev/PLAYBOOK.md),
-mesurée sur les 10 reels : **la cadence de Nathan est DANS le plan, pas dans la
-coupe**. Ses plans tiennent 3 à 6 secondes — deux fois plus longs que ceux de
-Nick — parce qu'à l'intérieur, une interface s'exécute en continu : la requête
-se tape, les statuts tombent, le compteur monte. Chez Nick on coupe pour créer
-le mouvement ; chez Nathan le mouvement EST le contenu du plan.
+The fundamental difference from [Nick Saraev](../13-nick-saraev/PLAYBOOK.md), measured
+across the 10 reels: **Nathan's pace is IN the shot, not in the cut**. His shots hold 3 to
+6 seconds — twice as long as Nick's — because inside, an interface executes continuously:
+the request types itself, the statuses drop, the counter climbs. Nick cuts to create the
+motion; for Nathan the motion IS the shot's content.
 
-Corollaire : ce style se choisit quand le sujet est un **workflow** (une suite
-d'étapes qu'on peut rejouer), et celui de Nick quand le sujet est une **news**
-(un outil qui vient de sortir, à prouver vite).
+Corollary: this style is chosen when the subject is a **workflow** (a sequence of steps
+you can replay), and Nick's when the subject is a **news item** (a tool that just came
+out, to prove fast).
 
 ---
 
-## Les trois lois
+## The three laws
 
-### 1. Chaque étape du workflow devient une séquence d'UI rejouée
+### 1. Every workflow step becomes a replayed UI sequence
 
-Le script de Nathan est toujours une suite d'actions (« upload your CV »,
-« say act as a recruiter », « turn on agent mode »...). Chaque action = un plan
-où l'interface **fait l'action en direct** :
+Nathan's script is always a sequence of actions ("upload your CV", "say act as a
+recruiter", "turn on agent mode"…). Each action = a shot where the interface **does the
+action live**:
 
-| L'action dite | Ce qu'on voit s'exécuter |
+| The action spoken | What you see execute |
 | --- | --- |
-| « say / ask / tell Claude... » | la requête SE TAPE dans la bulle (45 ms/car) — `t1-ui-run` |
-| « upload your CV » | la carte du fichier tombe dans la zone de dépôt |
-| « turn on agent mode » | le menu s'ouvre, le toggle bascule sous un curseur |
-| « it builds a spreadsheet » | les lignes du tableau tombent une par une |
-| « it applies for you » | badges qui basculent ✓ + compteur qui monte — `t1-ui-run` |
-| le résultat chiffré | le titre dont le nombre COMPTE — `t1-title-rule` |
+| "say / ask / tell Claude…" | the request TYPES ITSELF in the bubble (45 ms/char) — `t1-ui-run` |
+| "upload your CV" | the file card drops into the drop zone |
+| "turn on agent mode" | the menu opens, the toggle flips under a cursor |
+| "it builds a spreadsheet" | the table rows drop one by one |
+| "it applies for you" | badges flipping ✓ + counter climbing — `t1-ui-run` |
+| the numeric result | the title whose number COUNTS — `t1-title-rule` |
 
-Le rendu de la parole est donc un storyboard d'exécution : on n'illustre pas ce
-qu'il dit, on le **rejoue**.
+So the render of the speech is an execution storyboard: you don't illustrate what he says,
+you **replay** it.
 
-### 2. Les interfaces sont redessinées, pas capturées
+### 2. The interfaces are redrawn, not captured
 
-C'est l'inverse exact de Nick. Une capture Retina réduite à 1080 est illisible ;
-Nathan reconstruit l'UI en plus grand, plus propre, avec seulement les éléments
-dont il parle. La composer bar (« How can I help you today? · Chat · Opus 5 »)
-reste visible en bas comme preuve de contexte. Les seules captures réelles :
-les pages tierces qu'il commente (un vrai job posting, une vraie page LinkedIn),
-toujours zoomées avec la **sélection bleue** comme surligneur (`soc-doc-select`).
+It's the exact opposite of Nick. A Retina screenshot shrunk to 1080 is illegible; Nathan
+rebuilds the UI bigger, cleaner, with only the elements he's talking about. The composer
+bar ("How can I help you today? · Chat · Opus 5") stays visible at the bottom as proof of
+context. The only real screenshots: the third-party pages he comments on (a real job
+posting, a real LinkedIn page), always zoomed with the **blue selection** as a highlighter
+(`soc-doc-select`).
 
-### 3. Le sandwich respire mais ne meurt jamais
+### 3. The sandwich breathes but never dies
 
-L'arête graphique/visage vit entre 44 et 60 %. Quand une séquence d'UI se joue,
-elle occupe le haut et le visage parle en bas. Les plans plein cadre (titre,
-carte de fin) durent 2-3 s max. Et même dans un plan « long », il y a TOUJOURS
-un mouvement en cours : la frappe, une jauge, la dérive des blocs crème.
-Le test QC est le même que chez Nick : image par image, si rien ne s'exécute,
-rien n'entre et personne ne parle à l'écran, le plan est mort.
-
----
-
-## La recette, étape par étape
-
-1. **Script → beat-map** : découper le script en actions. Chaque action reçoit
-   un plan et une séquence d'exécution (table ci-dessus). Les chiffres du hook
-   et du payoff reçoivent un `t1-title-rule` avec compteur.
-2. **Fabriquer les UI** : pour chaque séquence, dupliquer `t1-ui-run` et
-   remplir ses slots (prompt, statuts, lignes, compteur). Pas de course aux
-   assets web ici — on redessine. Seules les pages tierces passent par
-   `insert-broll` (capture Playwright) puis `soc-doc-select`.
-3. **Assembler** : titre → séquences d'UI dans l'ordre du workflow → preuve
-   chiffrée → carte violette (`soc-cta-violet`), obligatoire, à −2/−3 s.
-   Sous-titres pastille (`soc-captions-pill`) en overlay continu sous l'arête.
-4. **QC cadence** interne au plan + `autoverify.py` (PROCESS.md).
-
-Cadence cible : **15-18 coupes/minute**, plans de 2 à 6 s. Ne pas accélérer :
-une séquence d'UI coupée avant la fin de son exécution est un plan raté.
+The graphic/face edge lives between 44 and 60 %. When a UI sequence plays, it occupies the
+top and the face talks at the bottom. Full-frame shots (title, end card) last 2-3 s max.
+And even in a "long" shot, there is ALWAYS a motion in progress: the typing, a gauge, the
+drift of the cream blocks. The QC test is the same as for Nick: frame by frame, if nothing
+executes, nothing enters and no one talks on screen, the shot is dead.
 
 ---
 
-## La preuve : « apply to 100 jobs » décomposé (Db3dRm9s1yg, 54 s, 59k vues)
+## The recipe, step by step
 
-| t | Voix | À l'écran | Geste |
+1. **Script → beat-map**: break the script into actions. Each action gets a shot and an
+   execution sequence (table above). The hook and payoff numbers get a `t1-title-rule`
+   with a counter.
+2. **Build the UIs**: for each sequence, duplicate `t1-ui-run` and fill its slots (prompt,
+   statuses, rows, counter). No web asset race here — you redraw. Only the third-party
+   pages go through `insert-broll` (Playwright capture) then `soc-doc-select`.
+3. **Assemble**: title → UI sequences in workflow order → numeric proof → violet card
+   (`soc-cta-violet`), mandatory, at −2/−3 s. Pill subtitles (`soc-captions-pill`) as a
+   continuous overlay under the edge.
+4. **In-shot pace QC** + `autoverify.py` (PROCESS.md).
+
+Target pace: **15-18 cuts/minute**, 2 to 6 s shots. Don't speed it up: a UI sequence cut
+before it finishes executing is a botched shot.
+
+---
+
+## The proof: "apply to 100 jobs" broken down (Db3dRm9s1yg, 54 s, 59k views)
+
+| t | Voice | On screen | Gesture |
 | --- | --- | --- | --- |
-| 0,0–1,8 | « What happens when you ask Claude... » | carte sombre « ASK CLAUDE » + fichier your-cv.pdf | prop + dépôt de fichier |
-| 1,8–4,7 | « ...apply to 100 jobs for you? » | photo du « one guy » en webcam | media plein cadre |
-| 4,7–9,9 | « landed 10 interviews in days » | titre « 10 INTERVIEWS » (le 10 compte) → **calendrier qui se remplit** de blocs Interview | title-rule + UI rejouée |
-| 9,9–14,6 | « upload your CV and say act as a senior recruiter » | chat Claude : le CV tombe, la requête se tape | ui-run (frappe) |
-| 14,6–21,0 | « list the 20 job titles + ATS keywords » | la requête complète se tape, réponse arrive | ui-run (frappe longue) |
-| 21,0–27,5 | « rewrite your CV into a master template » | nouveau prompt tapé + aperçu du template à droite | ui-run |
-| 27,5–29,4 | « turn on agent mode » | le menu connecteurs s'ouvre, toggle « Claude in Chrome » bascule | UI menu |
-| 29,4–37,6 | « go to LinkedIn and Indeed... build a spreadsheet » | prompt tapé → vraie capture du spreadsheet scores | ui-run → doc réel |
-| 37,6–45,6 | « apply to the top 100 matched jobs » | « Download all » puis le prompt final se tape | ui-run |
-| 45,6–49,0 | « Claude applies whilst you get on with your day » | titre « HANDS OFF » + l'UI applique : ✓ APPLIED, APPLIED 99/100 | t1-ui-run complet |
-| 49,0–53,8 | « let me know in the comments » | bulle « Did this land you any interviews? » puis carte violette | cta |
+| 0.0–1.8 | "What happens when you ask Claude…" | dark card "ASK CLAUDE" + file your-cv.pdf | prop + file drop |
+| 1.8–4.7 | "…apply to 100 jobs for you?" | photo of the "one guy" on webcam | full-frame media |
+| 4.7–9.9 | "landed 10 interviews in days" | title "10 INTERVIEWS" (the 10 counts) → **calendar filling** with Interview blocks | title-rule + replayed UI |
+| 9.9–14.6 | "upload your CV and say act as a senior recruiter" | Claude chat: the CV drops, the request types | ui-run (typing) |
+| 14.6–21.0 | "list the 20 job titles + ATS keywords" | the full request types, reply arrives | ui-run (long typing) |
+| 21.0–27.5 | "rewrite your CV into a master template" | new prompt typed + template preview on the right | ui-run |
+| 27.5–29.4 | "turn on agent mode" | the connectors menu opens, toggle "Claude in Chrome" flips | UI menu |
+| 29.4–37.6 | "go to LinkedIn and Indeed… build a spreadsheet" | prompt typed → real screenshot of the scores spreadsheet | ui-run → real doc |
+| 37.6–45.6 | "apply to the top 100 matched jobs" | "Download all" then the final prompt types | ui-run |
+| 45.6–49.0 | "Claude applies whilst you get on with your day" | title "HANDS OFF" + the UI applying: ✓ APPLIED, APPLIED 99/100 | full `t1-ui-run` |
+| 49.0–53.8 | "let me know in the comments" | bubble "Did this land you any interviews?" then violet card | cta |
 
-À retenir : 16 plans en 54 s, mais **chaque plan de plus de 3 s contient une
-exécution visible** (frappe, remplissage, bascule). Le hook donne le chiffre
-(10 interviews) avant la méthode, et le même chiffre revient en payoff
-(« HANDS OFF », 99/100) juste avant le CTA.
+Takeaway: 16 shots in 54 s, but **every shot over 3 s contains a visible execution**
+(typing, filling, flipping). The hook gives the number (10 interviews) before the method,
+and the same number returns as a payoff ("HANDS OFF", 99/100) just before the CTA.

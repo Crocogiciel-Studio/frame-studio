@@ -1,108 +1,104 @@
-# Maison — Playbook reels
+# Maison — Reels Playbook
 
-> Le DESIGN.md dit à quoi ressemble le style. Ce fichier dit **comment on
-> monte un reel entier**, en fusionnant les deux grammaires capturées le 18/08
-> sur les corpus [Nathan Hodgson](../12-nathan-hodgson/PLAYBOOK.md) et
-> [Nick Saraev](../13-nick-saraev/PLAYBOOK.md) — sous la charte maison
-> (jaune `#FFD935`, navy/crème, Garet + Instrument Serif), qui ne bouge pas.
+> The DESIGN.md says what the style looks like. This file says **how you edit a whole
+> reel**, merging the two grammars captured on Aug 18 from the
+> [Nathan Hodgson](../12-nathan-hodgson/PLAYBOOK.md) and
+> [Nick Saraev](../13-nick-saraev/PLAYBOOK.md) corpora — under the Maison style guide
+> (jaune `#FFD935`, navy/cream, Garet + Instrument Serif), which does not move.
 >
-> Ce playbook s'applique au **registre COURT 9:16** (DESIGN.md, « Les deux
-> registres »). Le YouTube long reste sur Dan Kieft (11).
+> This playbook applies to the **SHORT 9:16 register** (DESIGN.md, "The two registers").
+> The YouTube long-form stays on Dan Kieft (11).
 
-## La règle de choix — d'abord, quel type de sujet ?
+## The choice rule — first, what kind of subject?
 
-C'est la découverte structurelle de l'analyse des deux corpus : ce ne sont pas
-deux looks, ce sont **deux grammaires pour deux types de sujets**.
+This is the structural finding of the two-corpus analysis: they are not two looks, they
+are **two grammars for two kinds of subject**.
 
-| Le reel parle de... | Grammaire | Cadence | La mécanique |
+| The reel is about… | Grammar | Pace | The mechanic |
 | --- | --- | --- | --- |
-| **un WORKFLOW** — « voilà comment je fais X, étape par étape » | Nathan (12) | 15-18 coupes/min, plans 3-6 s | chaque étape devient une séquence d'UI **redessinée qui s'exécute** dans le plan pendant que tu parles |
-| **une NEWS** — « X vient de sortir, voilà la preuve » | Nick (13) | 25-30 coupes/min, plans 1-3 s | captures **réelles** en preuve, un plan = une info, cycle NOM → PREUVE → MÉCANISME → BÉNÉFICE |
+| **a WORKFLOW** — "here's how I do X, step by step" | Nathan (12) | 15-18 cuts/min, 3-6 s shots | each step becomes a **redrawn UI sequence that executes** in the shot while you talk |
+| **a NEWS item** — "X just came out, here's the proof" | Nick (13) | 25-30 cuts/min, 1-3 s shots | **real** screenshots as proof, one shot = one fact, NAME → PROOF → MECHANISM → BENEFIT cycle |
 
-Le choix se fait à la lecture du script, avant tout montage. Un script peut
-mélanger (un hook « news » puis un corps « workflow ») — dans ce cas chaque
-segment suit sa grammaire, mais on ne zappe pas de l'une à l'autre par plan.
+The choice is made when reading the script, before any editing. A script can mix (a "news"
+hook then a "workflow" body) — in that case each segment follows its own grammar, but you
+don't hop from one to the other shot by shot.
 
-## Les trois lois (communes aux deux grammaires)
+## The three laws (shared by both grammars)
 
-### Loi 1 — Zéro frame morte
-À chaque instant du rendu, une de ces trois choses est vraie :
-1. quelque chose vient d'**entrer** (< 0,3 s),
-2. quelque chose **bouge** (dérive, frappe, compteur, jauge — jamais résolu à la coupe),
-3. le **visage parle** à l'écran (2-3 s max d'affilée).
+### Law 1 — Zero dead frame
+At every instant of the render, one of these three things is true:
+1. something just **entered** (< 0.3 s),
+2. something **moves** (drift, typing, counter, gauge — never resolved on the cut),
+3. the **face is talking** on screen (2-3 s max in a row).
 
-Sinon le plan est mort : le couper, ou lui donner une dérive. Le test se fait
-image par image sur le draft — et c'est vérifiable automatiquement (à ajouter
-au `autoverify.py` du projet : détecter les fenêtres > 0,5 s sans variation
-inter-frames dans la zone graphique).
+Otherwise the shot is dead: cut it, or give it a drift. The test is done frame by frame on
+the draft — and it's automatable (to add to the project's `autoverify.py`: detect windows
+> 0.5 s with no inter-frame variation in the graphics zone).
 
-### Loi 2 — La course aux assets
-**Chaque nom propre du script génère une recherche d'assets AVANT le montage**
-(c'est le travail d'`insert-broll` : screenshots Playwright, logos Clearbit,
-pages GitHub, cache `asset-library/`). Règle de répartition :
+### Law 2 — The asset race
+**Every proper noun in the script generates an asset search BEFORE editing** (that's
+`insert-broll`'s job: Playwright screenshots, Clearbit logos, GitHub pages, `asset-library/`
+cache). Allocation rule:
 
-- grammaire **news** → captures **réelles** (l'effet de preuve vient de ce
-  qu'on reconnaît un vrai site, un vrai compteur d'étoiles) ;
-- grammaire **workflow** → UI **redessinées** (une capture Retina réduite à
-  1080 est illisible ; on reconstruit en plus grand, plus propre) ; seules les
-  pages tierces qu'on commente restent des captures réelles.
+- **news** grammar → **real** screenshots (the proof effect comes from recognizing a real
+  site, a real star counter);
+- **workflow** grammar → **redrawn** UIs (a Retina screenshot shrunk to 1080 is illegible;
+  you rebuild it bigger, cleaner); only the third-party pages you comment on stay real
+  screenshots.
 
-Un asset introuvable ne se remplace pas par du texte : page GitHub, à défaut
-logo en pop. Il y a toujours quelque chose à montrer.
+An asset you can't find isn't replaced with text: GitHub page, failing that a logo in a
+pop. There is always something to show.
 
-### Loi 3 — Tout est montré avec une animation
-Un asset posé statique n'existe pas. La carte-atelier est
-**`soc-media-slam`** : 5 entrées (whip / zoomin / zoomout / pan / pop) + une
-dérive continue jusqu'à la coupe. Alterner les variantes — deux `whip` de
-suite passent, trois se voient.
+### Law 3 — Everything is shown with an animation
+An asset placed statically doesn't exist. The workshop card is **`soc-media-slam`**: 5
+entrances (whip / zoomin / zoomout / pan / pop) + a continuous drift up to the cut.
+Alternate the variants — two `whip`s in a row pass, three show.
 
-## La table parole → plan (avec TES cartes)
+## The speech → shot table (with YOUR cards)
 
-| Ce que dit la voix | Plan | Carte 10-maison |
+| What the voice says | Shot | 10-maison card |
 | --- | --- | --- |
-| Le hook | titre kinétique ou visage plein cadre | `soc-title-build` / visage |
-| Il NOMME un outil | logo ou UI en pop sur la scène | `soc-media-slam` (pop) |
-| Un CHIFFRE, un prix, un compteur | la vraie page, cadre jaune sur le chiffre | `soc-spotlight-jaune` |
-| Une ÉTAPE de workflow (« dis à Claude de... ») | l'UI redessinée s'exécute : frappe, statuts, badges, compteur | `soc-ui-run` |
-| Un MÉCANISME (« il va chercher X ») | la vraie UI en zoom continu | `soc-media-slam` (zoomin) |
-| Une COMPARAISON avant/après | l'empilement comparatif | `soc-stack-compare` |
-| Un échange chat en direct | la conversation qui se déroule | `soc-chat-live` |
-| Transition entre deux idées | la mascotte Claude | `soc-mascot-claude` |
-| Preuve sociale (vues, abonnés) | les badges de vues | `soc-view-badges` |
-| Le CTA final | **toujours la même carte** | `soc-cta-comment` |
-| En continu | captions karaoké mot à mot, mots-clés en jaune | `soc-captions-karaoke` |
+| The hook | kinetic title or full-frame face | `soc-title-build` / face |
+| He NAMES a tool | logo or UI in a pop on the scene | `soc-media-slam` (pop) |
+| A NUMBER, a price, a counter | the real page, jaune frame on the number | `soc-spotlight-jaune` |
+| A workflow STEP ("tell Claude to…") | the redrawn UI executes: typing, statuses, badges, counter | `soc-ui-run` |
+| A MECHANISM ("it goes and fetches X") | the real UI in continuous zoom | `soc-media-slam` (zoomin) |
+| A before/after COMPARISON | the comparative stack | `soc-stack-compare` |
+| A live chat exchange | the conversation unrolling | `soc-chat-live` |
+| Transition between two ideas | the Claude mascot | `soc-mascot-claude` |
+| Social proof (views, followers) | the view badges | `soc-view-badges` |
+| The final CTA | **always the same card** | `soc-cta-comment` |
+| Continuously | word-by-word karaoke captions, keywords in jaune | `soc-captions-karaoke` |
 
-**La discipline du CTA** (mesurée chez Nathan : 10 reels sur 10, la même
-carte) : ne plus jamais dévier de `soc-cta-comment`. C'est la répétition à
-l'identique qui en fait un actif de marque, pas la carte elle-même.
+**The CTA discipline** (measured on Nathan's: 10 reels out of 10, the same card): never
+deviate from `soc-cta-comment` again. It's the identical repetition that makes it a brand
+asset, not the card itself.
 
-## La recette, étape par étape
+## The recipe, step by step
 
-1. **Script → beat-map** : choisir la grammaire (règle ci-dessus), puis passer
-   le script phrase par phrase avec la table parole→plan. C'est le travail du
-   skill `design-beats`, qui lit ce playbook.
-   - grammaire news : viser 25-30 plans/minute, structure en cycles
-     NOM → PREUVE → MÉCANISME → BÉNÉFICE (~10 s et 4-6 plans par idée) ;
-   - grammaire workflow : viser 15-18 plans/minute, une séquence d'exécution
-     par étape, le chiffre du hook qui revient en payoff avant le CTA.
-2. **Course aux assets** : `insert-broll` pour tout ce que la beat-map demande.
-3. **Fabriquer les UI** (workflow seulement) : dupliquer `soc-ui-run` et
-   remplir ses slots par étape.
-4. **Assembler** : coupes franches, alterner scènes (navy/crème) et variantes
-   d'entrée. Captions karaoké en overlay continu.
-5. **QC** : la loi 1 image par image sur le draft, puis `autoverify.py`
-   (PROCESS.md), puis la boucle de review habituelle.
+1. **Script → beat-map**: choose the grammar (rule above), then go through the script
+   sentence by sentence with the speech→shot table. That's the `design-beats` skill's job,
+   which reads this playbook.
+   - news grammar: aim for 25-30 shots/minute, structure in NAME → PROOF → MECHANISM →
+     BENEFIT cycles (~10 s and 4-6 shots per idea);
+   - workflow grammar: aim for 15-18 shots/minute, one execution sequence per step, the
+     hook's number returning as a payoff before the CTA.
+2. **Asset race**: `insert-broll` for everything the beat-map asks for.
+3. **Build the UIs** (workflow only): duplicate `soc-ui-run` and fill its slots per step.
+4. **Assemble**: hard cuts, alternate scenes (navy/cream) and entrance variants. Karaoke
+   captions as a continuous overlay.
+5. **QC**: Law 1 frame by frame on the draft, then `autoverify.py` (PROCESS.md), then the
+   usual review loop.
 
-## Ce qu'il ne faut PAS faire
+## What NOT to do
 
-- **Importer les palettes des deux styles.** L'orange de Nathan, les néons de
-  Nick, le violet du CTA : tout passe au jaune `#FFD935` et aux scènes
-  navy/crème. On importe la grammaire, jamais le look.
-- **Mélanger les deux annotations.** Le spotlight jaune (zone nette sur flou)
-  et la sélection de texte navigateur (grammaire Nathan) sont deux gestes
-  distincts — un seul par reel.
-- **Couper une exécution avant sa fin** (workflow) : une frappe ou un compteur
-  interrompu est un plan raté.
-- **Tenir un plan > 3 s sans exécution visible** (news) : si le plan doit
-  durer, c'est la mauvaise grammaire.
-- **Un fondu.** Tout est coupe franche, dans les deux grammaires.
+- **Import both styles' palettes.** Nathan's orange, Nick's neons, the CTA's purple:
+  everything goes to jaune `#FFD935` and navy/cream scenes. You import the grammar, never
+  the look.
+- **Mix the two annotations.** The jaune spotlight (sharp zone over blur) and the browser
+  text selection (Nathan grammar) are two distinct gestures — one per reel.
+- **Cut an execution before it finishes** (workflow): an interrupted typing or counter is
+  a botched shot.
+- **Hold a shot > 3 s with no visible execution** (news): if the shot has to last, it's
+  the wrong grammar.
+- **A fade.** Everything is a hard cut, in both grammars.
