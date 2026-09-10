@@ -88,7 +88,7 @@
       hasNotes: false,
       dirSizes: { renders: 0, assets: 880_000_000, total: 881_200_000 }
     },
-    // 3. Graphics-only, aucun rendu, talking-head stages n-a
+    // 3. Graphics-only, no render, talking-head stages n-a
     {
       slug: "summit-testimonials",
       name: "Summit Testimonials",
@@ -203,7 +203,7 @@
       hasNotes: false,
       dirSizes: { renders: 0, assets: 0, total: 4200 }
     },
-    // 8. Extra talking-head partial to fill grid, aucun rendu, mid-pipeline
+    // 8. Extra talking-head partial to fill grid, no render, mid-pipeline
     {
       slug: "summit-day2-reenergize",
       name: "Summit Day 2 Re-Energize",
@@ -359,9 +359,9 @@
     });
   }
 
-  // Une confirmation avant tout geste irréversible. Les rendus partent à la
-  // corbeille et pas au néant, mais on montre quand même la liste exacte : on
-  // ne fait pas disparaître des fichiers d'un projet sans les nommer.
+  // A confirmation before any irreversible gesture. Renders go to the Trash and
+  // not to oblivion, but we still show the exact list: we don't make a project's
+  // files disappear without naming them.
   function confirmDialog(title, bodyHTML, okLabel) {
     return new Promise(function (resolve) {
       var back = document.createElement("div");
@@ -371,7 +371,7 @@
           '<div class="confirm-head">' + esc(title) + "</div>" +
           '<div class="confirm-body">' + bodyHTML + "</div>" +
           '<div class="confirm-acts">' +
-            '<button type="button" class="btn btn-sm" data-no="1">Annuler</button>' +
+            '<button type="button" class="btn btn-sm" data-no="1">Cancel</button>' +
             '<button type="button" class="btn btn-primary" data-yes="1">' + esc(okLabel) + "</button>" +
           "</div>" +
         "</div>";
@@ -416,22 +416,22 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
   function relTime(ms) {
-    if (ms == null) return "inconnu";
+    if (ms == null) return "unknown";
     var diff = Date.now() - ms;
     if (FIXTURE) diff = NOW - ms; // stable in fixture mode
     if (diff < 0) diff = 0;
     var s = Math.floor(diff / 1000);
-    if (s < 45) return "à l'instant";
+    if (s < 45) return "just now";
     var m = Math.floor(s / 60);
-    if (m < 1) return "à l'instant";
-    if (m < 60) return "il y a " + m + " min";
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min ago";
     var h = Math.floor(m / 60);
-    if (h < 24) return "il y a " + h + " h";
+    if (h < 24) return h + " h ago";
     var d = Math.floor(h / 24);
-    if (d < 30) return "il y a " + d + (d === 1 ? " jour" : " jours");
+    if (d < 30) return d + (d === 1 ? " day ago" : " days ago");
     var mo = Math.floor(d / 30);
-    if (mo < 12) return "il y a " + mo + " mois";
-    return "il y a " + Math.floor(mo / 12) + " an" + (Math.floor(mo / 12) > 1 ? "s" : "");
+    if (mo < 12) return mo + " mo ago";
+    return Math.floor(mo / 12) + (Math.floor(mo / 12) > 1 ? " yrs ago" : " yr ago");
   }
   function fmtDate(ms) {
     if (ms == null) return "unknown";
@@ -442,12 +442,12 @@
     var min = d.getMinutes();
     return mm + " " + d.getDate() + ", " + hh + ":" + (min < 10 ? "0" : "") + min + ap;
   }
-  // « 17 août 2026 » plutôt que le préfixe 26-08-17 recollé au titre.
+  // "Aug 17, 2026" rather than the 26-08-17 prefix glued to the title.
   function fmtDay(iso) {
     if (!iso) return "";
     var d = new Date(iso + "T12:00:00");
     if (isNaN(d.getTime())) return "";
-    return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    return d.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
   }
 
   function pretty(slug) {
@@ -458,8 +458,8 @@
     return String(f).replace(/[-_]+/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
 
-  // Families are user-defined (the leading token sur a project slug), so colors are
-  // assigned by a stable hash into a fixed 6-swatch palette instead sur a lookup table.
+  // Families are user-defined (the leading token of a project slug), so colors are
+  // assigned by a stable hash into a fixed 6-swatch palette instead of a lookup table.
   function famClass(f) {
     if (!f || f === "misc") return "fam-misc";
     var h = 0;
@@ -470,16 +470,16 @@
   // reached stage index: highest stage index that is done/proxy/partial
   var STAGE_INDEX = {};
   STAGES.forEach(function (s, i) { STAGE_INDEX[s.id] = i; });
-  // Le rail des 9 étapes vit sur la page projet, avec ses preuves sur disque.
-  // Sur la grille, il ne disait rien qu'on lise vraiment d'un coup d'œil : on y
-  // cherche « où en est cette vidéo », pas « quel agent a écrit un fichier ».
-  // Cinq états en français, dans l'ordre où on les rencontre.
+  // The 9-stage rail lives on the project page, with its on-disk evidence. On
+  // the grid, it said nothing you really read at a glance: there you're looking
+  // for "where is this video at", not "which agent wrote a file".
+  // Five states, in the order you meet them.
   var STATUSES = [
-    ["a-demarrer", "à démarrer"],
-    ["en-montage", "en montage"],
-    ["pret", "prêt à relire"],
-    ["a-re-rendre", "à re-rendre"],
-    ["livre", "livré"]
+    ["a-demarrer", "to start"],
+    ["en-montage", "editing"],
+    ["pret", "ready for review"],
+    ["a-re-rendre", "needs re-render"],
+    ["livre", "delivered"]
   ];
 
   function statusOf(p) {
@@ -553,18 +553,18 @@
   function renderSummary(sum) {
     summaryStrip.hidden = false;
     summaryStrip.innerHTML = [
-      cell(sum.projectCount, "Projets", sum.utilityCount + " utilitaire masqué", ""),
-      cell(sum.withRenders, "Avec un rendu", "sur " + sum.projectCount + " projets", "accent"),
-      cell(sum.staleRenderCount, "Rendus périmés", sum.staleRenderCount ? "à re-rendre" : "tous à jour", sum.staleRenderCount ? "warn" : ""),
-      cell(fmtBytes(sum.renderBytes), "Disque rendus", "", "",
-        // La tuile annonçait un volume à ranger sans offrir le geste : le
-        // ménage n'existait que projet par projet. Un clic, tout l'espace.
-        // Le bouton reste posé même quand il n'y a rien à faire — masqué, son
-        // absence se lit comme une panne plutôt que comme un disque à jour.
+      cell(sum.projectCount, "Projects", sum.utilityCount + " utility hidden", ""),
+      cell(sum.withRenders, "With a render", "of " + sum.projectCount + " projects", "accent"),
+      cell(sum.staleRenderCount, "Stale renders", sum.staleRenderCount ? "needs re-render" : "all up to date", sum.staleRenderCount ? "warn" : ""),
+      cell(fmtBytes(sum.renderBytes), "Render disk", "", "",
+        // The tile announced a volume to clean up without offering the gesture:
+        // cleanup only existed project by project. One click, the whole disk.
+        // The button stays put even when there's nothing to do — hidden, its
+        // absence reads like a fault rather than an up-to-date disk.
         sum.prunableCount
-          ? '<button class="cell-act" id="prune-all-btn">Ranger ' +
+          ? '<button class="cell-act" id="prune-all-btn">Free ' +
             esc(fmtBytes(sum.prunableBytes)) + "</button>"
-          : '<button class="cell-act" id="prune-all-btn" disabled>Rien à ranger</button>')
+          : '<button class="cell-act" id="prune-all-btn" disabled>Nothing to prune</button>')
     ].join("");
     wirePruneAll();
   }
@@ -577,45 +577,45 @@
   }
 
   /**
-   * Le ménage sur tout l'espace de travail, depuis la tuile.
-   * Même contrat que le bouton d'un projet : on montre d'abord ce qui part,
-   * projet par projet, et rien ne bouge sans confirmation. Corbeille système,
-   * masters et livraisons protégés.
+   * Cleanup across the whole workspace, from the tile.
+   * Same contract as a project's button: we first show what goes, project by
+   * project, and nothing moves without confirmation. System Trash, masters and
+   * deliveries protected.
    */
   function wirePruneAll() {
     var btn = document.getElementById("prune-all-btn");
     if (!btn) return;
     if (btn.disabled) {
-      btn.title = "Les 3 derniers rendus de chaque livrable sont gardés. Rien ne dépasse pour l'instant.";
+      btn.title = "The 3 most recent renders of each deliverable are kept. Nothing over the limit right now.";
       return;
     }
-    btn.title = "Ne garder que les 3 derniers rendus de chaque livrable, sur tous les projets. " +
-      "Masters et livraisons protégés, corbeille système.";
+    btn.title = "Keep only the 3 most recent renders of each deliverable, across all projects. " +
+      "Masters and deliveries protected, system Trash.";
     btn.onclick = function () {
       btn.disabled = true;
       api("/api/prune-all?keep=3").then(function (plan) {
-        if (!plan.removeCount) { toast("Rien à ranger"); btn.disabled = false; return; }
+        if (!plan.removeCount) { toast("Nothing to prune"); btn.disabled = false; return; }
         var list = plan.projects.map(function (p) {
           return '<div class="ev" style="padding:6px 0"><span class="file">' + esc(p.slug) + "</span>" +
-            '<span class="mt">' + p.removed + (p.removed > 1 ? " rendus" : " rendu") + "</span>" +
+            '<span class="mt">' + p.removed + (p.removed > 1 ? " renders" : " render") + "</span>" +
             '<span class="mt tnum">' + fmtBytes(p.bytes) + "</span></div>";
         }).join("");
-        var body = "<p>" + plan.removeCount + " rendus partent à la corbeille du système sur " +
-          plan.projects.length + (plan.projects.length > 1 ? " projets" : " projet") +
-          " (&#8776; " + fmtBytes(plan.freeBytes) + " libérés). Les " + plan.keep +
-          " plus récents <b>de chaque livrable</b> restent" +
-          (plan.protected ? ", ainsi que " + plan.protected + " master ou livraison" : "") + ".</p>" +
+        var body = "<p>" + plan.removeCount + " renders go to the system Trash across " +
+          plan.projects.length + (plan.projects.length > 1 ? " projects" : " project") +
+          " (&#8776; " + fmtBytes(plan.freeBytes) + " freed). The " + plan.keep +
+          " most recent <b>of each deliverable</b> stay" +
+          (plan.protected ? ", plus " + plan.protected + " master or delivery" : "") + ".</p>" +
           '<div class="confirm-list">' + list + "</div>";
-        return confirmDialog("Ranger tous les rendus", body, "Mettre à la corbeille").then(function (ok) {
+        return confirmDialog("Prune all renders", body, "Move to Trash").then(function (ok) {
           if (!ok) { btn.disabled = false; return; }
           return postJSON("/api/prune-all", { keep: 3 }).then(function (res) {
-            toast((res.moved || []).length + " rendus à la corbeille · " + fmtBytes(res.freedBytes || 0) + " libérés");
+            toast((res.moved || []).length + " renders to Trash · " + fmtBytes(res.freedBytes || 0) + " freed");
             msState = null;
             renderMission();
           });
         });
       }).catch(function (e) {
-        toast("Rangement impossible : " + (e && e.message ? e.message : "erreur"));
+        toast("Prune failed: " + (e && e.message ? e.message : "error"));
         btn.disabled = false;
       });
     };
@@ -645,16 +645,16 @@
     var archOpts = ["talking-head", "graphics-only", "unknown"].map(function (a) {
       return '<option value="' + a + '"' + (filters.archetype === a ? " selected" : "") + ">" + a + "</option>";
     }).join("");
-    // Un reel vertical et un tuto 16:9 ne se montent pas pareil et ne se
-    // publient pas au même endroit : pouvoir isoler un format est aussi utile
-    // que d'isoler un client. Le format vient du dernier rendu.
-    var fmtOpts = [["vertical", "Vertical (9:16)"], ["horizontal", "Horizontal (16:9)"], ["square", "Carré (1:1)"]].map(function (o) {
+    // A vertical reel and a 16:9 tutorial aren't edited the same way and aren't
+    // published to the same place: being able to isolate a format is as useful
+    // as isolating a client. The format comes from the latest render.
+    var fmtOpts = [["vertical", "Vertical (9:16)"], ["horizontal", "Horizontal (16:9)"], ["square", "Square (1:1)"]].map(function (o) {
       return '<option value="' + o[0] + '"' + (filters.format === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("");
     var stateOpts = STATUSES.map(function (o) {
       return '<option value="' + o[0] + '"' + (filters.state === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("");
-    var sortOpts = [["touched", "Modifié récemment"], ["name", "Nom"]].map(function (o) {
+    var sortOpts = [["touched", "Recently modified"], ["name", "Name"]].map(function (o) {
       return '<option value="' + o[0] + '"' + (filters.sort === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
     }).join("");
 
@@ -665,22 +665,22 @@
 
     h(
       '<div class="view-head">' +
-        '<div><div class="view-title">Projets<span class="count tnum">' + filtered.length + " / " + msState.projects.length + "</span></div>" +
-        '<div class="view-sub">Le système de fichiers fait foi. Relevé ' + esc(relTime(msState.summary.scannedAt)) + " en " + esc(msState.summary.scanMs) + " ms.</div></div>" +
+        '<div><div class="view-title">Projects<span class="count tnum">' + filtered.length + " / " + msState.projects.length + "</span></div>" +
+        '<div class="view-sub">The filesystem is the source of truth. Scanned ' + esc(relTime(msState.summary.scannedAt)) + " in " + esc(msState.summary.scanMs) + " ms.</div></div>" +
       "</div>" +
 
       '<div class="filters">' +
         '<label class="search"><span class="icon">&#8981;</span>' +
-          '<input id="f-q" type="search" placeholder="Chercher un nom ou un slug" value="' + esc(filters.q) + '" aria-label="Search projects" /></label>' +
+          '<input id="f-q" type="search" placeholder="Search a name or a slug" value="' + esc(filters.q) + '" aria-label="Search projects" /></label>' +
         (famKeys.length > 1
-          ? '<select class="select" id="f-family" aria-label="Family"><option value="">Toutes les familles</option>' + famOpts + "</select>"
+          ? '<select class="select" id="f-family" aria-label="Family"><option value="">All families</option>' + famOpts + "</select>"
           : "") +
-        '<select class="select" id="f-arch" aria-label="Archetype"><option value="">Tous les types</option>' + archOpts + "</select>" +
-        '<select class="select" id="f-format" aria-label="Format"><option value="">Tous les formats</option>' + fmtOpts + "</select>" +
-        '<select class="select" id="f-state" aria-label="État"><option value="">Tous les états</option>' + stateOpts + "</select>" +
+        '<select class="select" id="f-arch" aria-label="Archetype"><option value="">All types</option>' + archOpts + "</select>" +
+        '<select class="select" id="f-format" aria-label="Format"><option value="">All formats</option>' + fmtOpts + "</select>" +
+        '<select class="select" id="f-state" aria-label="State"><option value="">All states</option>' + stateOpts + "</select>" +
         '<select class="select" id="f-sort" aria-label="Sort">' + sortOpts + "</select>" +
-        '<label class="toggle ' + (filters.staleOnly ? "on" : "") + '"><input type="checkbox" id="f-stale"' + (filters.staleOnly ? " checked" : "") + " /><span class=\"box\"></span>Périmés seuls</label>" +
-        '<label class="toggle ' + (filters.hideUtility ? "on" : "") + '"><input type="checkbox" id="f-util"' + (filters.hideUtility ? " checked" : "") + " /><span class=\"box\"></span>Masquer l'utilitaire</label>" +
+        '<label class="toggle ' + (filters.staleOnly ? "on" : "") + '"><input type="checkbox" id="f-stale"' + (filters.staleOnly ? " checked" : "") + " /><span class=\"box\"></span>Stale only</label>" +
+        '<label class="toggle ' + (filters.hideUtility ? "on" : "") + '"><input type="checkbox" id="f-util"' + (filters.hideUtility ? " checked" : "") + " /><span class=\"box\"></span>Hide utility</label>" +
       "</div>" +
 
       '<div class="grid">' + cardsHTML + "</div>"
@@ -694,8 +694,8 @@
       if (filters.hideUtility && p.utility) return false;
       if (filters.family && p.family !== filters.family) return false;
       if (filters.archetype && p.archetype !== filters.archetype) return false;
-      // Format inconnu (pas encore sondé, ou aucun rendu) : le projet ne sort
-      // que dans « tous les formats », jamais dans une sélection précise.
+      // Unknown format (not probed yet, or no render): the project only shows
+      // under "all formats", never in a precise selection.
       if (filters.format && (!p.preview || p.preview.orientation !== filters.format)) return false;
       if (filters.staleOnly && !p.staleRender) return false;
       if (filters.state && statusOf(p) !== filters.state) return false;
@@ -712,13 +712,12 @@
     return out;
   }
 
-  // La vignette du dernier rendu. Sans elle, cinq cartes de reels verticaux se
-  // ressemblent toutes : on lit le slug pour savoir de quelle vidéo il s'agit.
-  // L'image est extraite côté serveur (une frame, mise en cache), donc la
-  // grille n'a aucun MP4 à décoder.
+  // The latest render's thumbnail. Without it, five vertical-reel cards all
+  // look alike: you read the slug to know which video it is. The image is
+  // extracted server-side (one frame, cached), so the grid has no MP4 to decode.
   function thumbHTML(p) {
     if (!p.preview) {
-      return '<div class="card-thumb none"><span>aucun rendu</span></div>';
+      return '<div class="card-thumb none"><span>no render</span></div>';
     }
     var base = "/api/thumb/" + encodeURIComponent(p.slug);
     var poster = base + "?v=" + p.preview.mtime;
@@ -728,7 +727,7 @@
       ? '<span class="th-tag ratio">' + esc(p.preview.ratio) + "</span>" : "";
     return '<div class="card-thumb" data-loop="' + esc(loop) + '">' +
       '<img class="th-bg" src="' + esc(poster) + '" alt="" aria-hidden="true" loading="lazy" />' +
-      '<img class="th-img" src="' + esc(poster) + '" alt="Dernier rendu de ' + esc(p.name) + '" loading="lazy" />' +
+      '<img class="th-img" src="' + esc(poster) + '" alt="Latest render of ' + esc(p.name) + '" loading="lazy" />' +
       '<span class="th-tag">' + esc(tag) + "</span>" + ratio +
       "</div>";
   }
@@ -737,8 +736,8 @@
     var st = statusOf(p);
     var newest = p.renders.length ? p.renders[0] : null;
     var renderMeta = newest
-      ? '<span class="meta-item"><span class="dot ok"></span>rendu ' + esc(relTime(newest.mtime)) + "</span>"
-      : '<span class="meta-item"><span class="dot none"></span>aucun rendu</span>';
+      ? '<span class="meta-item"><span class="dot ok"></span>rendered ' + esc(relTime(newest.mtime)) + "</span>"
+      : '<span class="meta-item"><span class="dot none"></span>no render</span>';
     return '<button type="button" class="card ' + (p.staleRender ? "stale" : "") + '" data-slug="' + esc(p.slug) + '">' +
       '<div class="card-top">' +
         "<div>" +
@@ -757,9 +756,9 @@
           '<span class="state st-' + esc(st) + '">' + esc(statusLabel(st)) + "</span>" +
           renderMeta +
           ((p.deliverables || []).length > 1
-            ? '<span class="meta-item dlv-chip">' + p.deliverables.length + " livrables</span>" : "") +
+            ? '<span class="meta-item dlv-chip">' + p.deliverables.length + " deliverables</span>" : "") +
           (p.feedback && p.feedback.open
-            ? '<span class="meta-item fb-chip">' + p.feedback.open + " retour" +
+            ? '<span class="meta-item fb-chip">' + p.feedback.open + " note" +
               (p.feedback.open > 1 ? "s" : "") + "</span>" : "") +
           "</div>" +
         '<div class="meta-right">' + esc(relTime(p.lastTouched)) + "</div>" +
@@ -767,9 +766,9 @@
       "</button>";
   }
 
-  // Au survol, la vignette passe à une petite boucle animée (webp, ~2,4 s).
-  // Elle n'est demandée qu'au premier survol : ouvrir la grille ne déclenche
-  // pas cinq encodages pour rien.
+  // On hover, the thumbnail switches to a small animated loop (webp, ~2.4 s).
+  // It's only requested on the first hover: opening the grid doesn't trigger
+  // five encodings for nothing.
   function wireThumbs(scope) {
     var host = scope || document;
     Array.prototype.forEach.call(host.querySelectorAll(".card-thumb"), function (t) {
@@ -836,28 +835,28 @@
   }
 
   // =====================================================================
-  // Actions du pipeline
+  // Pipeline actions
   // =====================================================================
-  // Le hub lance lint / rendu / master / vérification et montre la sortie en
-  // direct. Un rendu draft de reel prend ~60 s : ce qui coûtait cher n'était
-  // pas l'attente mais l'aller-retour vers le terminal, et le fait de devoir
-  // penser à lancer la vérification derrière. Les actions enchaînées le font.
+  // The hub runs lint / render / master / verification and shows the output
+  // live. A draft reel render takes ~60 s: what was expensive wasn't the wait
+  // but the round trip to the terminal, and having to remember to run the
+  // verification afterward. The chained actions do it.
   var ACTIONS = null;
   var jobTimer = null;
   var jobSince = 0;
 
-  // Chaque bouton dit ce qu'il fait. Sans ça, on ne sait pas si un rendu suffit
-  // à finir un projet — il ne suffit pas : le fichier qu'on publie est le
-  // master, et c'est ce que le groupe « Pour publier » rend évident.
+  // Every button says what it does. Without that, you don't know if a render is
+  // enough to finish a project — it isn't: the file you publish is the master,
+  // and that's what the "To publish" group makes obvious.
   var ACTION_GROUPS = [
-    ["montage", "Pendant le montage", "à chaque itération, tant qu'on corrige"],
-    ["publication", "Pour publier", "quand le montage est validé — c'est le master qu'on envoie"]
+    ["editing", "During editing", "on every iteration, while you're fixing things"],
+    ["publication", "To publish", "when the edit is signed off — the master is what you send"]
   ];
 
   function actionsPanelHTML(target) {
     if (!ACTIONS) return "";
     var groups = ACTION_GROUPS.map(function (g) {
-      var acts = ACTIONS.filter(function (a) { return (a.group || "montage") === g[0]; });
+      var acts = ACTIONS.filter(function (a) { return (a.group || "editing") === g[0]; });
       if (!acts.length) return "";
       return '<div class="act-group">' +
         '<div class="act-group-head"><span class="act-group-name">' + esc(g[1]) + "</span>" +
@@ -874,13 +873,13 @@
     return '<div class="panel" id="actions-panel">' +
       '<div class="panel-head"><h2>Actions</h2>' +
       '<span class="hint">' + (target
-        ? "sur le livrable <b>" + esc(target) + "</b>"
-        : "la sortie des commandes s'affiche ici") + "</span></div>" +
+        ? "on the deliverable <b>" + esc(target) + "</b>"
+        : "command output shows here") + "</span></div>" +
       '<div class="act-groups">' + groups + "</div>" +
       '<div class="job" id="job" hidden>' +
         '<div class="job-head"><span class="job-label" id="job-label"></span>' +
           '<span class="job-step" id="job-step"></span>' +
-          '<button type="button" class="btn btn-sm" id="job-stop">Arrêter</button></div>' +
+          '<button type="button" class="btn btn-sm" id="job-stop">Stop</button></div>' +
         '<pre class="job-log" id="job-log"></pre>' +
       "</div></div>";
   }
@@ -898,9 +897,9 @@
 
   function runAction(slug, action, p) {
     setActionsBusy(true);
-    // Le livrable choisi décide de ce qu'on rend et de ce qu'on vérifie : sur
-    // un projet à quatre publicités, « rendu draft » sans précision écraserait
-    // toujours le même fichier.
+    // The chosen deliverable decides what we render and what we verify: on a
+    // four-ad project, "draft render" with no precision would always overwrite
+    // the same file.
     var d = p ? deliverableOf(p, currentDeliverable) : null;
     var comps = (p && p.compositions) || [];
     var body = { slug: slug, action: action };
@@ -914,7 +913,7 @@
       pollJob(slug, r.job.id);
     }).catch(function (e) {
       setActionsBusy(false);
-      toast(e.message || "action refusée");
+      toast(e.message || "action refused");
     });
   }
 
@@ -931,9 +930,9 @@
     document.getElementById("job-label").textContent = job.label;
     document.getElementById("job-step").textContent =
       job.status === "running"
-        ? "étape " + (job.step + 1) + "/" + job.stepCount + " · " + job.stepLabel
-        : job.status === "done" ? "terminé"
-        : job.status === "canceled" ? "arrêté" : "échec (code " + job.exitCode + ")";
+        ? "step " + (job.step + 1) + "/" + job.stepCount + " · " + job.stepLabel
+        : job.status === "done" ? "done"
+        : job.status === "canceled" ? "stopped" : "failed (code " + job.exitCode + ")";
     var stop = document.getElementById("job-stop");
     if (stop) { stop.setAttribute("data-job", job.id); stop.hidden = job.status !== "running"; }
     if (reset) log.textContent = "";
@@ -953,9 +952,9 @@
         return;
       }
       setActionsBusy(false);
-      toast(job.label + " — " + (job.status === "done" ? "terminé" :
-        job.status === "canceled" ? "arrêté" : "échec"));
-      // le disque a changé : on redessine la page projet avec le nouveau rendu
+      toast(job.label + " — " + (job.status === "done" ? "done" :
+        job.status === "canceled" ? "stopped" : "failed"));
+      // the disk changed: redraw the project page with the new render
       msState = null;
       if (location.hash === "#/project/" + encodeURIComponent(slug)) renderDetail(slug);
     }).catch(function () {
@@ -964,7 +963,7 @@
   }
 
   // =====================================================================
-  // Retours de review
+  // Review feedback
   // =====================================================================
   function feedbackPanelHTML(p) {
     var files = p.feedbackFiles || [];
@@ -976,21 +975,21 @@
       }).join("");
       return '<div class="fb-file' + (f.done ? " done" : "") + '">' +
         '<div class="fb-head"><span class="fb-render">' + esc(f.render) + "</span>" +
-          '<span class="fb-count">' + f.notes.length + " retour" + (f.notes.length > 1 ? "s" : "") +
-          (f.done ? " · traité" : "") + "</span>" +
+          '<span class="fb-count">' + f.notes.length + " note" + (f.notes.length > 1 ? "s" : "") +
+          (f.done ? " · handled" : "") + "</span>" +
           '<button type="button" class="btn btn-sm fb-done" data-render="' + esc(f.render) +
           '" data-done="' + (f.done ? "0" : "1") + '">' +
-          (f.done ? "Rouvrir" : "Marquer traité") + "</button></div>" +
+          (f.done ? "Reopen" : "Mark handled") + "</button></div>" +
         '<div class="fb-notes">' + notes + "</div></div>";
     }).join("");
     var open = files.reduce(function (n, f) { return n + (f.done ? 0 : f.notes.length); }, 0);
-    return '<div class="panel"><div class="panel-head"><h2>Retours de review</h2>' +
-      '<span class="hint">' + (open ? open + " à traiter" : "tout est traité") + "</span></div>" +
+    return '<div class="panel"><div class="panel-head"><h2>Review feedback</h2>' +
+      '<span class="hint">' + (open ? open + " to handle" : "all handled") + "</span></div>" +
       '<div class="fb-body">' + rows + "</div></div>";
   }
 
-  // Le texte des retours est écrit au tournage : il passe par textContent,
-  // jamais par innerHTML.
+  // The feedback text is written on set: it goes through textContent, never
+  // innerHTML.
   function fillFeedbackText(p) {
     var files = p.feedbackFiles || [];
     var els = document.querySelectorAll(".fb-txt");
@@ -1007,7 +1006,7 @@
         postJSON("/api/feedback/done", {
           slug: p.slug, render: b.getAttribute("data-render"), done: b.getAttribute("data-done") === "1"
         }).then(function () { msState = null; renderDetail(p.slug); })
-          .catch(function (e) { toast(e.message || "échec"); b.disabled = false; });
+          .catch(function (e) { toast(e.message || "failed"); b.disabled = false; });
       };
     });
   }
@@ -1025,14 +1024,14 @@
     summaryStrip.hidden = true;
     clearTimeout(jobTimer);
     if (detailSlug !== slug) { currentDeliverable = null; detailSlug = slug; }
-    h('<div class="loading">Chargement du projet&#8230;</div>');
+    h('<div class="loading">Loading project&#8230;</div>');
     var actions = ACTIONS
       ? Promise.resolve({ actions: ACTIONS })
       : api("/api/actions").catch(function () { return { actions: [] }; });
     Promise.all([api("/api/project/" + encodeURIComponent(slug)), actions]).then(function (r) {
       ACTIONS = r[1].actions;
       drawDetail(r[0]);
-      // une action déjà en cours sur ce projet reprend son affichage
+      // an action already running on this project picks its display back up
       api("/api/jobs/" + encodeURIComponent(slug)).then(function (jl) {
         var running = (jl.jobs || []).filter(function (j) { return j.status === "running"; })[0];
         if (!running) return;
@@ -1042,19 +1041,19 @@
         pollJob(slug, running.id);
       }).catch(function () {});
     }).catch(function (e) {
-      h('<a class="back-link" href="#/">&#8592; Projets</a>' +
-        '<div class="error-box">Projet introuvable : <code>' + esc(slug) + "</code><br>" + esc(e.message || "") + "</div>");
+      h('<a class="back-link" href="#/">&#8592; Projects</a>' +
+        '<div class="error-box">Project not found: <code>' + esc(slug) + "</code><br>" + esc(e.message || "") + "</div>");
     });
   }
 
-  // Le dernier rendu, en tête de la page projet. C'est ce qu'on vient voir :
-  // à quoi ressemble la vidéo aujourd'hui, et par où repartir pour la
-  // corriger. Le bouton mène droit à la review image par image — d'où la
-  // disparition de l'entrée « Review » du menu : on y entre par le projet.
-  // Le livrable affiché : par défaut le plus récemment touché. Un projet porte
-  // souvent plusieurs vidéos différentes (quatre publicités tirées du même
-  // rush, plusieurs verticaux tirés d'une vidéo longue), donc « le rendu du
-  // projet » ne veut rien dire — il faut savoir duquel on parle.
+  // The latest render, at the top of the project page. It's what you come to
+  // see: what the video looks like today, and where to pick up to fix it. The
+  // button leads straight to the frame-by-frame review — hence the "Review"
+  // menu entry disappearing: you enter it through the project.
+  // The deliverable shown: by default the most recently touched. A project
+  // often carries several different videos (four ads from the same rush,
+  // several verticals from one long video), so "the project's render" means
+  // nothing — you have to know which one.
   var currentDeliverable = null;
   var detailSlug = null;
 
@@ -1068,8 +1067,8 @@
   function heroHTML(p) {
     if (!p.preview) {
       return '<div class="panel hero none">' +
-        '<div class="hero-none-in"><h3>Aucun rendu</h3>' +
-        "<div>Rends une composition, puis reviens ici pour la regarder et la commenter.</div></div></div>";
+        '<div class="hero-none-in"><h3>No render</h3>' +
+        "<div>Render a composition, then come back here to watch it and comment.</div></div></div>";
     }
     var d = deliverableOf(p, currentDeliverable);
     var pr = d ? d.latest : p.preview;
@@ -1083,11 +1082,11 @@
 
     var flags = "";
     if (pr.newerExists) {
-      flags += '<div class="hero-flag"><span class="dot"></span>Master affiché. Un rendu plus récent existe : <code>' +
+      flags += '<div class="hero-flag"><span class="dot"></span>Master shown. A more recent render exists: <code>' +
         esc(pr.newerFile) + "</code></div>";
     }
     if (stale) {
-      flags += '<div class="hero-flag warn"><span class="dot"></span>Rendu périmé : une source a bougé depuis.</div>';
+      flags += '<div class="hero-flag warn"><span class="dot"></span>Stale render: a source has moved since.</div>';
     }
 
     return '<div class="panel hero">' +
@@ -1095,7 +1094,7 @@
         '<video id="hero-v" controls playsinline preload="metadata" poster="' + esc(poster) + '" src="' + esc(src) + '"></video>' +
       "</div>" +
       '<div class="hero-side">' +
-        '<div class="hero-label">' + (many ? esc(d.id) : "Dernier rendu") +
+        '<div class="hero-label">' + (many ? esc(d.id) : "Latest render") +
           (pr.master ? ' <span class="rk delivery">master</span>' : "") +
           (many && d.versions > 1 ? ' <span class="hero-vers">' + d.versions + " versions</span>" : "") +
           "</div>" +
@@ -1107,16 +1106,16 @@
           "<span>" + esc(relTime(pr.mtime)) + "</span></div>" +
         flags +
         '<div class="hero-actions">' +
-          '<a class="btn btn-primary" href="#/review/' + encodeURIComponent(p.slug) + '">Apporter des modifications</a>' +
-          '<a class="btn btn-sm" href="#/edit/' + encodeURIComponent(p.slug) + '">Ouvrir le Studio</a>' +
-          '<a class="btn btn-sm" href="' + esc(src) + '" target="_blank" rel="noopener">Ouvrir dans un onglet</a>' +
+          '<a class="btn btn-primary" href="#/review/' + encodeURIComponent(p.slug) + '">Make changes</a>' +
+          '<a class="btn btn-sm" href="#/edit/' + encodeURIComponent(p.slug) + '">Open the Studio</a>' +
+          '<a class="btn btn-sm" href="' + esc(src) + '" target="_blank" rel="noopener">Open in a tab</a>' +
         "</div>" +
       "</div>" +
       "</div>";
   }
 
-  // La liste des livrables du projet. Elle n'apparaît que s'il y en a plusieurs :
-  // sur un projet à une seule vidéo, elle ne dirait rien.
+  // The project's deliverables list. It only appears if there's more than one:
+  // on a single-video project it would say nothing.
   function deliverablesHTML(p) {
     var list = p.deliverables || [];
     if (list.length < 2) return "";
@@ -1132,8 +1131,8 @@
         (d.latest.master ? " · master" : "") + " · " + esc(relTime(d.latest.mtime)) + "</span></span>" +
         "</button>";
     }).join("");
-    return '<div class="panel"><div class="panel-head"><h2>Livrables</h2>' +
-      '<span class="hint">' + list.length + " vidéos différentes dans ce projet</span></div>" +
+    return '<div class="panel"><div class="panel-head"><h2>Deliverables</h2>' +
+      '<span class="hint">' + list.length + " different videos in this project</span></div>" +
       '<div class="dlv-row">' + cards + "</div></div>";
   }
 
@@ -1163,7 +1162,7 @@
     }).join("");
 
     var rendersPanel = p.renders.length
-      ? '<table class="tbl"><thead><tr><th>Fichier</th><th>Type</th><th>Taille</th><th>Durée</th><th>Modifié</th><th>État</th></tr></thead><tbody>' +
+      ? '<table class="tbl"><thead><tr><th>File</th><th>Type</th><th>Size</th><th>Duration</th><th>Modified</th><th>State</th></tr></thead><tbody>' +
         p.renders.map(function (r) {
           var dur = fmtDuration(r.durationMs);
           return '<tr class="playable" data-play="video-projects/' + esc(p.slug) + "/" + esc(r.file) + '" data-title="' + esc(r.file) + '">' +
@@ -1173,11 +1172,11 @@
             '<td class="tnum">' + (dur ? esc(dur) : '<span style="color:var(--text-faint)">n/a</span>') + "</td>" +
             '<td class="tnum">' + esc(fmtDate(r.mtime)) + "</td>" +
             "<td>" + (r.stale
-              ? '<span class="stale-tag"><span class="d"></span>Périmé</span>'
-              : '<span class="fresh-tag">À jour</span>') + "</td>" +
+              ? '<span class="stale-tag"><span class="d"></span>Stale</span>'
+              : '<span class="fresh-tag">Up to date</span>') + "</td>" +
             "</tr>";
         }).join("") + "</tbody></table>"
-      : '<div class="empty" style="margin:16px;padding:36px"><h3>Aucun rendu</h3><div>Le dossier renders/ de ce projet est vide.</div></div>';
+      : '<div class="empty" style="margin:16px;padding:36px"><h3>No render</h3><div>This project\'s renders/ folder is empty.</div></div>';
 
     var notesPanel = p.notes
       ? '<div class="panel"><div class="panel-head"><h2>NOTES.md</h2></div>' +
@@ -1192,7 +1191,7 @@
       : "";
 
     h(
-      '<a class="back-link" href="#/">&#8592; Projets</a>' +
+      '<a class="back-link" href="#/">&#8592; Projects</a>' +
       '<div class="detail-head">' +
         '<div class="detail-title-row">' +
           "<div><div class=\"detail-title\">" + esc(p.name) + "</div>" +
@@ -1215,25 +1214,25 @@
       actionsPanelHTML((p.deliverables || []).length > 1 ? deliverableOf(p, currentDeliverable).id : null) +
       feedbackPanelHTML(p) +
 
-      '<div class="panel"><div class="panel-head"><h2>Pipeline</h2><span class="hint">9 étapes, détectées sur le disque</span></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Pipeline</h2><span class="hint">9 stages, detected on disk</span></div>' +
         railHTML(p) .replace('<div class="rail">', '<div class="rail" style="margin:16px 18px 4px">') +
         '<div class="panel-body">' + stageRows + "</div></div>" +
 
       '<div class="panel"><div class="panel-head"><h2>Renders</h2>' +
-        '<span class="hint">' + p.renders.length + " fichier" + (p.renders.length === 1 ? "" : "s") +
+        '<span class="hint">' + p.renders.length + " file" + (p.renders.length === 1 ? "" : "s") +
         (p.prunable && p.prunable.count
-          ? " &#183; " + p.prunable.count + " à ranger (" + fmtBytes(p.prunable.bytes) + ")" : "") + "</span>" +
+          ? " &#183; " + p.prunable.count + " to prune (" + fmtBytes(p.prunable.bytes) + ")" : "") + "</span>" +
         (p.prunable && p.prunable.count
-          ? '<button type="button" class="btn btn-sm" id="prune-btn">Ne garder que les 3 derniers par livrable</button>' : "") +
+          ? '<button type="button" class="btn btn-sm" id="prune-btn">Keep only the 3 most recent per deliverable</button>' : "") +
         "</div>" +
         rendersPanel + "</div>" +
 
       notesPanel +
 
       '<div class="panel"><div class="size-grid">' +
-        '<div class="size-cell"><div class="lbl">Rendus</div><div class="val tnum">' + fmtBytes(p.dirSizes.renders) + "</div></div>" +
+        '<div class="size-cell"><div class="lbl">Renders</div><div class="val tnum">' + fmtBytes(p.dirSizes.renders) + "</div></div>" +
         '<div class="size-cell"><div class="lbl">Assets</div><div class="val tnum">' + fmtBytes(p.dirSizes.assets) + "</div></div>" +
-        '<div class="size-cell"><div class="lbl">Total sur disque</div><div class="val tnum">' + fmtBytes(p.dirSizes.total) + "</div></div>" +
+        '<div class="size-cell"><div class="lbl">Total on disk</div><div class="val tnum">' + fmtBytes(p.dirSizes.total) + "</div></div>" +
       "</div></div>" +
 
       extra
@@ -1261,34 +1260,34 @@
     if (pruneBtn) pruneBtn.onclick = function () {
       pruneBtn.disabled = true;
       api("/api/prune/" + encodeURIComponent(p.slug) + "?keep=3").then(function (plan) {
-        if (!plan.remove.length) { toast("Rien à ranger"); pruneBtn.disabled = false; return; }
+        if (!plan.remove.length) { toast("Nothing to prune"); pruneBtn.disabled = false; return; }
         var list = plan.remove.map(function (r) {
           return '<div class="ev" style="padding:6px 0"><span class="file">' + esc(r.file) + "</span>" +
             (plan.deliverables > 1 ? '<span class="mt">' + esc(r.deliverable) + "</span>" : "") +
             '<span class="mt tnum">' + fmtBytes(r.bytes) + "</span></div>";
         }).join("");
-        var body = "<p>Ces " + plan.remove.length + " rendus partent à la corbeille du système " +
-          "(&#8776; " + fmtBytes(plan.freeBytes) + " libérés). Les " + plan.keep +
-          " plus récents <b>de chaque livrable</b> restent" +
-          (plan.deliverables > 1 ? " (" + plan.deliverables + " livrables dans ce projet)" : "") +
-          (plan.protected ? ", ainsi que " + plan.protected + " master ou livraison" : "") + ".</p>" +
+        var body = "<p>These " + plan.remove.length + " renders go to the system Trash " +
+          "(&#8776; " + fmtBytes(plan.freeBytes) + " freed). The " + plan.keep +
+          " most recent <b>of each deliverable</b> stay" +
+          (plan.deliverables > 1 ? " (" + plan.deliverables + " deliverables in this project)" : "") +
+          (plan.protected ? ", plus " + plan.protected + " master or delivery" : "") + ".</p>" +
           '<div class="confirm-list">' + list + "</div>";
-        return confirmDialog("Ranger les rendus", body, "Mettre à la corbeille").then(function (ok) {
+        return confirmDialog("Prune renders", body, "Move to Trash").then(function (ok) {
           if (!ok) { pruneBtn.disabled = false; return; }
           return postJSON("/api/prune", { slug: p.slug, keep: 3 }).then(function (res) {
-            toast((res.moved || []).length + " rendus à la corbeille · " + fmtBytes(res.freedBytes || 0) + " libérés");
-            msState = null; // les tailles ont changé
+            toast((res.moved || []).length + " renders to Trash · " + fmtBytes(res.freedBytes || 0) + " freed");
+            msState = null; // the sizes changed
             renderDetail(p.slug);
           });
         });
-      }).catch(function (e) { toast("Rangement impossible : " + (e.message || "")); pruneBtn.disabled = false; });
+      }).catch(function (e) { toast("Prune failed: " + (e.message || "")); pruneBtn.disabled = false; });
     };
 
     var copyBtn = document.getElementById("copy-path");
     if (copyBtn) copyBtn.onclick = function () {
       var t = p.absPath || "";
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(t).then(function () { toast("Chemin copié"); },
+        navigator.clipboard.writeText(t).then(function () { toast("Path copied"); },
           function () { fallbackCopy(t); });
       } else fallbackCopy(t);
     };
@@ -1304,7 +1303,7 @@
     var ta = document.createElement("textarea");
     ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("Chemin copié"); }
+    try { document.execCommand("copy"); toast("Path copied"); }
     catch (e) { toast("Copy not supported"); }
     document.body.removeChild(ta);
   }
@@ -1337,12 +1336,12 @@
   }
 
   // =====================================================================
-  // Format detail — rend la spec markdown de formats/
+  // Format detail — renders the markdown spec from formats/
   // =====================================================================
   function renderFormat(id) {
     setActiveNav("libraries");
     summaryStrip.hidden = true;
-    if (!/^[A-Za-z0-9_-]+$/.test(id)) { h('<div class="loading">Format inconnu.</div>'); return; }
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) { h('<div class="loading">Unknown format.</div>'); return; }
     var file = "/workspace/formats/" + encodeURIComponent(id) + ".md";
     h('<div class="loading">Loading format&#8230;</div>');
     Promise.all([
@@ -1358,29 +1357,29 @@
       var ref = fmt && fmt.refs && fmt.refs.length ? fmt.refs[0] : null;
       var exUrl = "/workspace/formats/exemples/" + encodeURIComponent(id) + ".mp4";
       var exPanel = /^\d/.test(id)
-        ? '<div class="panel"><div class="panel-head"><h2>Exemple rendu &#183; Référence</h2>' +
-          '<span class="hint"><a class="link" href="' + exUrl + '" target="_blank">ouvrir le mp4</a></span></div>' +
+        ? '<div class="panel"><div class="panel-head"><h2>Rendered example &#183; Reference</h2>' +
+          '<span class="hint"><a class="link" href="' + exUrl + '" target="_blank">open the mp4</a></span></div>' +
           '<div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">' +
           '<div><video controls preload="metadata" src="' + exUrl + '" ' +
           'poster="/workspace/formats/exemples/' + encodeURIComponent(id) + '.jpg" ' +
           'style="width:280px;max-width:100%;border-radius:12px;display:block" ' +
           'onerror="this.closest(&quot;.panel&quot;).style.display=&quot;none&quot;"></video>' +
-          '<span class="hint">l\u2019exemple rendu</span></div>' +
+          '<span class="hint">the rendered example</span></div>' +
           (ref
             ? '<div><a href="/workspace/' + esc(ref) + '" target="_blank">' +
               '<img src="/workspace/' + esc(ref) + '" alt="" style="width:280px;border-radius:12px;display:block"></a>' +
-              '<span class="hint">le reel publié de référence</span></div>'
+              '<span class="hint">the reference published reel</span></div>'
             : "") +
           "</div></div>"
         : "";
-      h('<a class="back-link" href="#/libraries">&#8592; Bibliothèques</a>' +
+      h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
         exPanel +
         '<div class="panel"><div class="panel-head"><h2>formats/' + esc(id) + '.md</h2>' +
-        '<span class="hint"><a class="link" href="' + file + '" target="_blank">fichier brut</a></span></div>' +
+        '<span class="hint"><a class="link" href="' + file + '" target="_blank">raw file</a></span></div>' +
         '<div class="notes-body">' + mdLite(txt) + "</div></div>");
     }).catch(function () {
-      h('<a class="back-link" href="#/libraries">&#8592; Bibliothèques</a>' +
-        '<div class="loading">Impossible de lire ' + esc(file) + "</div>");
+      h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
+        '<div class="loading">Could not read ' + esc(file) + "</div>");
     });
   }
 
@@ -1397,9 +1396,9 @@
           "Style registry.json is older than a style.json. Run the registry generator to refresh.</div>"
         : "";
 
-      // Le style maison n'est pas une référence parmi d'autres : c'est celui
-      // avec lequel on monte. Les autres sont là pour s'en inspirer. Les
-      // mélanger dans une liste à plat efface cette différence.
+      // The house style is not one reference among others: it's the one you
+      // edit with. The others are there for inspiration. Mixing them in a flat
+      // list erases that difference.
       var HOUSE = "maison";
 
       function styleRow(s, house) {
@@ -1407,10 +1406,10 @@
           encodeURIComponent(s.id) + '">' +
           '<div class="style-num tnum">' + esc(pad2(s.number)) + "</div>" +
           '<div><div class="style-name">' + esc(s.name) +
-            (house ? ' <span class="house-tag">ta charte</span>' : "") + "</div>" +
+            (house ? ' <span class="house-tag">your style guide</span>' : "") + "</div>" +
             '<div class="style-id">' + esc(s.id) + "</div></div>" +
-          '<div><span class="style-status ' + esc(s.status) + '">' + esc(s.status || "inconnu") + "</span></div>" +
-          '<div class="tnum">' + esc(s.cardCount) + " cartes</div>" +
+          '<div><span class="style-status ' + esc(s.status) + '">' + esc(s.status || "unknown") + "</span></div>" +
+          '<div class="tnum">' + esc(s.cardCount) + " cards</div>" +
           '<div class="swatches">' + swatches(s.palette) + "</div>" +
           '<div class="fonts">' + fontsHTML(s.fonts) + "</div>" +
           "</a>";
@@ -1420,8 +1419,8 @@
       var refList   = lib.styles.filter(function (s) { return s.id !== HOUSE; });
       var houseRows = houseList.map(function (s) { return styleRow(s, true); }).join("");
       var rows      = refList.map(function (s) { return styleRow(s, false); }).join("");
-      var HEAD_ROW  = '<div class="style-row head"><span>#</span><span>Nom</span>' +
-        '<span>État</span><span>Cartes</span><span>Palette</span><span>Polices</span></div>';
+      var HEAD_ROW  = '<div class="style-row head"><span>#</span><span>Name</span>' +
+        '<span>State</span><span>Cards</span><span>Palette</span><span>Fonts</span></div>';
 
       var byType = lib.assets && lib.assets.byType ? lib.assets.byType : {};
       var assetCards = Object.keys(byType).sort(function (a, b) { return byType[b] - byType[a]; }).map(function (t) {
@@ -1437,40 +1436,40 @@
           '<div class="style-num tnum">' + esc(f.number) + "</div>" +
           '<div><div class="style-name">' + esc(f.name) + "</div>" +
             '<div class="style-id">' + esc(f.hook || f.id) + "</div></div>" +
-          '<div><span class="style-status ready">' + (f.example ? "exemple" : "spec") + "</span></div>" +
+          '<div><span class="style-status ready">' + (f.example ? "example" : "spec") + "</span></div>" +
           '<div class="tnum">' + (f.scaffold ? "scaffold" : "&#8212;") + "</div>" +
           "<div>" + thumb + "</div><div></div>" +
           "</a>";
       }).join("");
       var FMT_HEAD = '<div class="style-row head"><span>#</span><span>Format</span>' +
-        '<span>État</span><span>Squelette</span><span></span><span></span></div>';
+        '<span>State</span><span>Scaffold</span><span></span><span></span></div>';
       var fmtPanel = fmts.length
-        ? '<div class="panel house-panel"><div class="panel-head"><h2>Formats de reel</h2>' +
-            '<span class="hint">la structure d\u2019un reel &#183; <a class="link" href="#/format/README">guide</a>' +
-            ' &#183; <a class="link" href="#/format/MESURES">mesures</a></span></div>' +
+        ? '<div class="panel house-panel"><div class="panel-head"><h2>Reel formats</h2>' +
+            '<span class="hint">a reel’s structure &#183; <a class="link" href="#/format/README">guide</a>' +
+            ' &#183; <a class="link" href="#/format/MESURES">measurements</a></span></div>' +
             FMT_HEAD + fmtRows + "</div>"
         : "";
 
       h(
-        '<div class="view-head"><div><div class="view-title">Bibliothèques</div>' +
-        '<div class="view-sub">Les formats de reel, la bibliothèque de styles et le registre des assets.</div></div>' +
+        '<div class="view-head"><div><div class="view-title">Libraries</div>' +
+        '<div class="view-sub">The reel formats, the style library and the asset registry.</div></div>' +
         '<div class="head-actions">' +
-          '<a class="rev-btn" href="/workspace/style-library/_previews-3d-marker.html" target="_blank">Previews écran 3D + marqueur</a>' +
-          '<a class="rev-btn" href="/workspace/style-library/_all-styles.html" target="_blank">Tous les styles</a>' +
+          '<a class="rev-btn" href="/workspace/style-library/_previews-3d-marker.html" target="_blank">3D screen + marker previews</a>' +
+          '<a class="rev-btn" href="/workspace/style-library/_all-styles.html" target="_blank">All styles</a>' +
         '</div></div>' +
         banner +
         fmtPanel +
         (houseRows
-          ? '<div class="panel house-panel"><div class="panel-head"><h2>Ta charte</h2>' +
-              '<span class="hint">celle avec laquelle on monte</span></div>' +
+          ? '<div class="panel house-panel"><div class="panel-head"><h2>Your style guide</h2>' +
+              '<span class="hint">the one you edit with</span></div>' +
               HEAD_ROW + houseRows + "</div>"
           : "") +
-        '<div class="panel"><div class="panel-head"><h2>Références</h2>' +
-          '<span class="hint tnum">' + esc(refList.length) + " styles &#183; " + esc(lib.cardCount) + " cartes</span></div>" +
+        '<div class="panel"><div class="panel-head"><h2>References</h2>' +
+          '<span class="hint tnum">' + esc(refList.length) + " styles &#183; " + esc(lib.cardCount) + " cards</span></div>" +
           HEAD_ROW + rows +
         "</div>" +
         '<div class="view-head" style="margin-top:26px"><div><div class="view-title" style="font-size:16px">Assets</div>' +
-        '<div class="view-sub tnum">' + esc(lib.assets ? lib.assets.assetCount : 0) + " fichiers en cache" + "</div></div></div>" +
+        '<div class="view-sub tnum">' + esc(lib.assets ? lib.assets.assetCount : 0) + " cached files" + "</div></div></div>" +
         '<div class="asset-cards">' + (assetCards || '<div class="empty">No assets registered.</div>') + "</div>"
       );
     }).catch(showError);
@@ -1494,37 +1493,34 @@
   // =====================================================================
   // Activity
   // =====================================================================
-  var TIER_FR = {
-    tier1: "Plein cadre", tier2: "Sur la vidéo", custom: "Sur mesure",
-    transitions: "Transitions", variants: "Variantes", social: "Social"
+  var TIER_LABEL = {
+    tier1: "Full frame", tier2: "Over the video", custom: "Custom",
+    transitions: "Transitions", variants: "Variants", social: "Social"
   };
-  // On cherche une carte par ce qu'elle FAIT ("il me faut une stat", "un
-  // lower-third"), pas par son tier. Le regroupement suit l'intention.
-  var PURPOSE_FR = {
-    section: "Marqueurs de section", thesis: "Thèses", stat: "Chiffres",
-    quote: "Citations", overview: "Vues d'ensemble", label: "Étiquettes",
-    list: "Listes", equation: "Équations", definition: "Définitions",
-    "lower-third": "Lower-thirds", screen: "Écrans", highlight: "Surlignage",
-    compare: "Comparatifs", cta: "Appels à l'action", captions: "Sous-titres",
-    media: "Médias", pip: "Médaillons", proof: "Preuves", mascot: "Mascotte",
+  // You look for a card by what it DOES ("I need a stat", "a lower-third"), not
+  // by its tier. The grouping follows the intent.
+  var PURPOSE_LABEL = {
+    section: "Section markers", thesis: "Theses", stat: "Numbers",
+    quote: "Quotes", overview: "Overviews", label: "Labels",
+    list: "Lists", equation: "Equations", definition: "Definitions",
+    "lower-third": "Lower-thirds", screen: "Screens", highlight: "Highlighting",
+    compare: "Comparisons", cta: "Calls to action", captions: "Subtitles",
+    media: "Media", pip: "PIPs", proof: "Proof", mascot: "Mascot",
     ui: "Interfaces", transition: "Transitions"
   };
   var PURPOSE_ORDER = ["screen", "highlight", "section", "thesis", "stat", "overview",
     "quote", "lower-third", "label", "list", "compare", "cta", "captions",
     "media", "pip", "ui", "proof", "definition", "equation", "mascot"];
 
-  // Monte une preview quand sa vignette approche de l'écran, puis joue sa
-  // timeline en boucle. Les cartes s'enregistrent en pause (contrat de rendu) :
-  // les mettre en lecture est légitime ici, c'est une galerie, pas un rendu.
-  // Monte la preview d'une vignette : une iframe qui joue la carte en boucle.
-  // Les cartes s'enregistrent en pause (contrat de rendu) ; les jouer est
-  // légitime ici, c'est une galerie, pas un rendu.
+  // Mounts a preview's iframe: it plays the card on a loop. Cards register
+  // paused (render contract); playing them is legitimate here, it's a gallery,
+  // not a render.
   function mountThumb(el) {
     if (el.dataset.mounted) return;
     el.dataset.mounted = "1";
     var f = document.createElement("iframe");
     f.setAttribute("scrolling", "no");
-    f.setAttribute("title", "aperçu");
+    f.setAttribute("title", "preview");
     f.addEventListener("load", function () {
       el.classList.add("live");
       driveFrom0(f, true);
@@ -1533,10 +1529,10 @@
     el.appendChild(f);
   }
 
-  // Monte les previews d'un conteneur. Appelée à l'ouverture d'un groupe :
-  // un groupe fait au plus une quinzaine de cartes, on les monte toutes plutôt
-  // que de dépendre du défilement — une vignette dans un <details> fermé n'a
-  // pas de géométrie, et l'observateur ne la voit donc jamais entrer.
+  // Mounts a container's previews. Called when a group opens: a group has at
+  // most a dozen or so cards, we mount them all rather than depending on
+  // scrolling — a thumbnail in a closed <details> has no geometry, so the
+  // observer never sees it enter.
   function mountPreviews(scope) {
     var root = scope || document;
     Array.prototype.forEach.call(
@@ -1545,20 +1541,20 @@
     );
   }
 
-  // --- Un style ---------------------------------------------------------------
-  // Chaque carte est une composition autonome : on la monte telle quelle dans
-  // une iframe à l'échelle, et on joue sa timeline en boucle. C'est la vraie
-  // carte qui tourne, pas une capture — donc ce qu'on voit est ce qu'on aura.
+  // --- One style ---------------------------------------------------------------
+  // Each card is a self-contained composition: we mount it as-is in a scaled
+  // iframe, and play its timeline on a loop. It's the real card running, not a
+  // capture — so what you see is what you'll get.
   function renderStyle(id) {
     setActiveNav("libraries");
     summaryStrip.hidden = true;
     h('<div class="loading">Loading style&#8230;</div>');
     api("/api/style/" + encodeURIComponent(id)).then(function (st) {
-      // groupé par intention, et chaque groupe se replie : un style peut avoir
-      // 130 cartes, tout déplier d'un coup rend la recherche impossible
+      // grouped by intent, and each group collapses: a style can have 130
+      // cards, unfolding everything at once makes searching impossible
       var groups = {};
       st.cards.forEach(function (c) {
-        var k = c.purpose || "autre";
+        var k = c.purpose || "other";
         (groups[k] = groups[k] || []).push(c);
       });
       var keys = Object.keys(groups).sort(function (a, b) {
@@ -1569,12 +1565,12 @@
 
       function cardHTML(c) {
         var src = "/workspace/" + c.path.split("/").map(encodeURIComponent).join("/");
-        // Une variante est une déclinaison générée d'une carte de base. Elles
-        // sont la moitié de la bibliothèque et se ressemblent par construction :
-        // on peut les écarter du regard sans rien supprimer.
+        // A variant is a generated spin on a base card. They're half the
+        // library and look alike by construction: you can set them aside
+        // visually without deleting anything.
         var isVar = c.path.indexOf("/variants/") !== -1;
-        // Une carte verticale (reels 9:16) a sa vignette verticale — sinon la
-        // vignette 320x180 la recadre au lieu de la réduire.
+        // A vertical card (9:16 reels) gets a vertical thumbnail — otherwise
+        // the 320x180 thumbnail crops it instead of scaling it down.
         var vert = c.w && c.h && c.h > c.w;
         var dims = ' data-cw="' + (c.w || 1920) + '" data-ch="' + (c.h || 1080) + '"';
         return '<div class="cardp' + (isVar ? " variant" : "") + (vert ? " vert" : "") + '">' +
@@ -1585,51 +1581,51 @@
             (c.treatment ? '<div class="cardp-tr">' + esc(c.treatment) + "</div>" : "") +
             (c.slots.length ? '<div class="cardp-slots">' + esc(c.slots.join(" · ")) + "</div>" : "") +
             '<button type="button" class="rev-btn" data-card="' + src +
-              '" data-cardtitle="' + esc(c.id) + '"' + dims + ">Voir en grand</button>" +
+              '" data-cardtitle="' + esc(c.id) + '"' + dims + ">View large</button>" +
           "</div></div>";
       }
 
-      // Les deux premiers groupes ouverts : on voit tout de suite à quoi
-      // ressemble le style, sans se noyer.
+      // The first two groups open: you immediately see what the style looks
+      // like, without drowning.
       var sections = keys.map(function (k, i) {
         var nVar = groups[k].filter(function (c) { return c.path.indexOf("/variants/") !== -1; }).length;
         var nBase = groups[k].length - nVar;
-        var tierNote = nBase + " de base" + (nVar ? " · " + nVar + " variantes" : "");
+        var tierNote = nBase + " base" + (nVar ? " · " + nVar + " variants" : "");
         return '<details class="grp"' + (i < 2 ? " open" : "") + ">" +
-          '<summary class="grp-head"><span class="grp-name">' + esc(PURPOSE_FR[k] || k) + "</span>" +
+          '<summary class="grp-head"><span class="grp-name">' + esc(PURPOSE_LABEL[k] || k) + "</span>" +
             '<span class="grp-count tnum">' + groups[k].length + "</span>" +
             '<span class="grp-note">' + esc(tierNote) + "</span></summary>" +
           '<div class="cardp-grid">' + groups[k].map(cardHTML).join("") + "</div>" +
         "</details>";
       }).join("");
 
-      h('<a class="back-link" href="#/libraries">&#8592; Bibliothèques</a>' +
+      h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
         '<div class="view-head"><div><div class="view-title">' + esc(st.name) + "</div>" +
         '<div class="view-sub">' + esc(st.summary || "") + "</div></div>" +
         '<div class="head-actions">' +
-          '<button type="button" class="rev-btn" id="grp-vars" aria-pressed="false">Masquer les variantes</button>' +
-          '<button type="button" class="rev-btn" id="grp-all">Tout ouvrir</button>' +
-          '<span class="hint tnum">' + esc(st.cardCount) + " cartes</span>" +
-          (st.missing ? '<span class="hint" style="color:var(--err)">' + esc(st.missing) + " manquante(s)</span>" : "") +
+          '<button type="button" class="rev-btn" id="grp-vars" aria-pressed="false">Hide variants</button>' +
+          '<button type="button" class="rev-btn" id="grp-all">Open all</button>' +
+          '<span class="hint tnum">' + esc(st.cardCount) + " cards</span>" +
+          (st.missing ? '<span class="hint" style="color:var(--err)">' + esc(st.missing) + " missing</span>" : "") +
         "</div></div>" +
         '<div class="swatches big">' + swatches(st.palette) + "</div>" +
         sections);
 
-      // à l'arrivée : seuls les groupes ouverts. Les autres attendent qu'on
-      // les déplie — c'est tout l'intérêt de les avoir repliés.
+      // on arrival: only the open groups. The others wait to be unfolded —
+      // that's the whole point of having them collapsed.
       Array.prototype.forEach.call(document.querySelectorAll("details.grp[open]"), mountPreviews);
 
       Array.prototype.forEach.call(document.querySelectorAll("details.grp"), function (d) {
         d.addEventListener("toggle", function () { if (d.open) mountPreviews(d); });
       });
-      // Masquer les variantes : c'est un filtre d'affichage, il ne touche à
-      // rien sur le disque. Les compteurs de groupe suivent.
+      // Hide variants: it's a display filter, it touches nothing on disk. The
+      // group counters follow.
       var varBtn = document.getElementById("grp-vars");
       if (varBtn) {
         varBtn.addEventListener("click", function () {
           var hidden = document.body.classList.toggle("hide-variants");
           varBtn.setAttribute("aria-pressed", hidden ? "true" : "false");
-          varBtn.textContent = hidden ? "Montrer les variantes" : "Masquer les variantes";
+          varBtn.textContent = hidden ? "Show variants" : "Hide variants";
           Array.prototype.forEach.call(document.querySelectorAll("details.grp"), function (d) {
             var shown = d.querySelectorAll(hidden ? ".cardp:not(.variant)" : ".cardp").length;
             d.querySelector(".grp-count").textContent = shown;
@@ -1642,22 +1638,22 @@
       if (allBtn) {
         allBtn.addEventListener("click", function () {
           var ds = document.querySelectorAll("details.grp");
-          var openAll = allBtn.textContent === "Tout ouvrir";
+          var openAll = allBtn.textContent === "Open all";
           Array.prototype.forEach.call(ds, function (d) { d.open = openAll; });
-          allBtn.textContent = openAll ? "Tout fermer" : "Tout ouvrir";
-          if (openAll) mountPreviews();   // tout est déplié : on monte tout
+          allBtn.textContent = openAll ? "Close all" : "Open all";
+          if (openAll) mountPreviews();   // everything is unfolded: mount it all
         });
       }
     }).catch(function (e) {
-      h('<a class="back-link" href="#/libraries">&#8592; Bibliothèques</a>' +
-        '<div class="error-box">Style introuvable : <code>' + esc(id) + "</code><br>" + esc(e.message || "") + "</div>");
+      h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
+        '<div class="error-box">Style not found: <code>' + esc(id) + "</code><br>" + esc(e.message || "") + "</div>");
     });
   }
 
-  // --- Carte en grand ----------------------------------------------------------
-  // Ouvrir une carte la rejoue DEPUIS LE DÉBUT : on vient regarder l'animation,
-  // pas tomber au milieu. La vignette, elle, tourne en boucle en fond — les
-  // deux sont indépendantes, chacune sa propre iframe.
+  // --- Card large ------------------------------------------------------------
+  // Opening a card replays it FROM THE START: you come to watch the animation,
+  // not to drop into the middle. The thumbnail, meanwhile, loops in the
+  // background — the two are independent, each with its own iframe.
   var cardEl = null;
   function closeCard() {
     if (!cardEl) return;
@@ -1667,7 +1663,7 @@
   }
   function onCardKey(e) { if (e.key === "Escape") closeCard(); }
 
-  // joue la timeline d'une iframe à partir de zéro, en boucle
+  // plays an iframe's timeline from zero, on a loop
   function driveFrom0(frame, loop) {
     var w = frame.contentWindow, tries = 0;
     (function go() {
@@ -1686,7 +1682,7 @@
 
   function openCard(src, title, cw, ch) {
     closeCard();
-    // La carte (16:9 ou 9:16) mise à l'échelle pour tenir dans la fenêtre.
+    // The card (16:9 or 9:16) scaled to fit the window.
     cw = cw || 1920; ch = ch || 1080;
     var scale = Math.min(
       Math.min(1400, window.innerWidth - 96) / cw,
@@ -1698,15 +1694,15 @@
     cardEl = document.createElement("div");
     cardEl.className = "player-back";
     cardEl.innerHTML =
-      '<div class="player-box card-box" role="dialog" aria-label="Aperçu de la carte">' +
+      '<div class="player-box card-box" role="dialog" aria-label="Card preview">' +
         '<div class="player-head"><div class="player-title">' + esc(title || "") + "</div>" +
           '<div class="player-acts">' +
-            '<button type="button" class="rev-btn" data-replay="1">Rejouer</button>' +
-            '<a class="rev-btn" href="' + src + '" target="_blank">Onglet</a>' +
-            '<button type="button" class="rev-btn" data-close="1">Fermer</button>' +
+            '<button type="button" class="rev-btn" data-replay="1">Replay</button>' +
+            '<a class="rev-btn" href="' + src + '" target="_blank">Tab</a>' +
+            '<button type="button" class="rev-btn" data-close="1">Close</button>' +
           "</div></div>" +
         '<div class="card-stage" style="width:' + w + "px;height:" + hh + 'px">' +
-          '<iframe scrolling="no" title="carte" style="width:' + cw + "px;height:" + ch +
+          '<iframe scrolling="no" title="card" style="width:' + cw + "px;height:" + ch +
             "px;transform:scale(" + scale + ')"></iframe>' +
         "</div>" +
       "</div>";
@@ -1726,10 +1722,10 @@
     f.src = src;
   }
 
-  // --- Lecteur ---------------------------------------------------------------
-  // Une lightbox pour regarder un rendu sans quitter le hub. Le fichier est
-  // servi par /workspace/ (avec Range), donc la barre de progression répond et
-  // on peut naviguer dans la vidéo.
+  // --- Player ---------------------------------------------------------------
+  // A lightbox to watch a render without leaving the hub. The file is served
+  // by /workspace/ (with Range), so the progress bar responds and you can
+  // scrub the video.
   var playerEl = null;
   function closePlayer() {
     if (!playerEl) return;
@@ -1747,15 +1743,15 @@
     playerEl = document.createElement("div");
     playerEl.className = "player-back";
     playerEl.innerHTML =
-      '<div class="player-box" role="dialog" aria-label="Lecteur">' +
+      '<div class="player-box" role="dialog" aria-label="Player">' +
         '<div class="player-head"><div class="player-title">' + esc(title || wsPath) + "</div>" +
           '<div class="player-acts">' +
-            '<a class="rev-btn" href="' + src + '" target="_blank">Onglet</a>' +
-            '<button type="button" class="rev-btn" data-close="1">Fermer</button>' +
+            '<a class="rev-btn" href="' + src + '" target="_blank">Tab</a>' +
+            '<button type="button" class="rev-btn" data-close="1">Close</button>' +
           "</div></div>" +
         '<video controls autoplay playsinline preload="metadata" src="' + src + '"></video>' +
       "</div>";
-    // fermer au clic hors de la boîte, ou sur Fermer
+    // close on click outside the box, or on Close
     playerEl.addEventListener("click", function (e) {
       if (e.target === playerEl || e.target.getAttribute("data-close")) closePlayer();
     });
@@ -1764,9 +1760,9 @@
   }
 
   // --- Review -------------------------------------------------------------
-  // La liste des projets qui ont une interface de review et un rendu à
-  // commenter. On propose par défaut le master le plus récent : c'est celui
-  // qu'on regarde pour valider, puisqu'il porte le niveau audio de publication.
+  // The list of projects that have a review interface and a render to comment
+  // on. By default we offer the most recent master: it's the one you watch to
+  // sign off, since it carries the publication audio level.
   function renderReview() {
     setActiveNav("mission");
     summaryStrip.hidden = true;
@@ -1775,9 +1771,9 @@
       var list = data.projects || [];
       if (!list.length) {
         h('<div class="view-head"><div><div class="view-title">Review</div>' +
-          '<div class="view-sub">Rien à relire pour l\'instant.</div></div></div>' +
-          '<div class="panel"><div class="empty">Aucun projet n\'a encore de rendu. ' +
-          'Rends une composition, puis reviens ici.</div></div>');
+          '<div class="view-sub">Nothing to review right now.</div></div></div>' +
+          '<div class="panel"><div class="empty">No project has a render yet. ' +
+          'Render a composition, then come back here.</div></div>');
         return;
       }
       var cards = list.map(function (p) {
@@ -1786,86 +1782,86 @@
         var size = latest ? (latest.bytes / 1048576).toFixed(1) + " MB" : "";
         var badge = latest
           ? '<span class="style-status draft">frame-by-frame</span>'
-          : '<span class="style-status unknown">aucun rendu</span>';
+          : '<span class="style-status unknown">no render</span>';
         return '<div class="rev-card" data-slug="' + esc(p.slug) + '">' +
           '<div class="rev-top"><div class="rev-name">' + esc(pretty(p.slug)) + "</div>" + badge + "</div>" +
           '<div class="rev-slug">' + esc(p.slug) + "</div>" +
           (latest
             ? '<div class="rev-meta tnum">' + esc(latest.name) + " &#183; " + esc(size) + " &#183; " + esc(when) + "</div>"
-            : '<div class="rev-meta">aucun rendu</div>') +
+            : '<div class="rev-meta">no render</div>') +
           '<div class="rev-actions">' +
             (latest
-              ? '<a class="rev-btn primary" href="#/review/' + encodeURIComponent(p.slug) + '">Ouvrir la review</a>'
+              ? '<a class="rev-btn primary" href="#/review/' + encodeURIComponent(p.slug) + '">Open the review</a>'
               : "") +
             (latest
               ? '<button type="button" class="rev-btn" data-play="' + esc(latest.path) +
-                '" data-title="' + esc(p.slug + " · " + latest.name) + '">Lire le rendu</button>'
+                '" data-title="' + esc(p.slug + " · " + latest.name) + '">Play the render</button>'
               : "") +
-            '<a class="rev-btn" href="#/project/' + encodeURIComponent(p.slug) + '">Le projet</a>' +
+            '<a class="rev-btn" href="#/project/' + encodeURIComponent(p.slug) + '">The project</a>' +
           "</div>" +
-          (p.renderCount > 1 ? '<div class="rev-count tnum">' + esc(p.renderCount) + " rendus</div>" : "") +
+          (p.renderCount > 1 ? '<div class="rev-count tnum">' + esc(p.renderCount) + " renders</div>" : "") +
           "</div>";
       }).join("");
 
       h('<div class="view-head"><div><div class="view-title">Review</div>' +
-        '<div class="view-sub">Relire un rendu et déposer des retours horodatés. ' +
-        'Le rendu proposé est le master le plus récent.</div></div></div>' +
+        '<div class="view-sub">Review a render and drop timestamped feedback. ' +
+        'The render offered is the most recent master.</div></div></div>' +
         '<div class="rev-grid">' + cards + "</div>");
     }).catch(function (e) {
-      h('<div class="error">Reviews indisponibles : ' + esc(e.message) + "</div>");
+      h('<div class="error">Reviews unavailable: ' + esc(e.message) + "</div>");
     });
   }
 
-  // La review d'un projet, montée en plein cadre. review.html est servi depuis
-  // le workspace (/workspace/...), pas depuis public/ : il vit dans le projet,
-  // à côté de son MP4.
+  // A project's review, mounted full-frame. review.html is served from the
+  // workspace (/workspace/...), not from public/: it lives in the project,
+  // next to its MP4.
   function renderReviewOne(slug) {
     setActiveNav("mission");
     summaryStrip.hidden = true;
-    // La review est générique et vit dans le hub : un seul fichier pour tous
-    // les projets, plus de copie à maintenir dans chacun.
-    // Cache-buster : review.html a pu être mis en cache par le navigateur avant
-    // qu'on serve l'interface en no-cache. Sans ça, une correction de la review
-    // peut rester invisible pendant des jours dans une iframe.
+    // The review is generic and lives in the hub: one file for all projects,
+    // no copy to maintain in each.
+    // Cache-buster: review.html may have been cached by the browser before we
+    // served the UI with no-cache. Without this, a fix to the review can stay
+    // invisible for days inside an iframe.
     var src = "/review.html?project=" + encodeURIComponent(slug) + "&t=" + BUILD;
-    // Pas de titre ni de sous-titre au-dessus : le projet est déjà écrit dans la
-    // review elle-même, et chaque ligne posée ici est prise sur la hauteur de la
-    // vidéo. Il ne reste que les deux liens, posés PAR-DESSUS le cadre.
+    // No title or subtitle above: the project is already written in the review
+    // itself, and every line placed here is taken from the video's height. Only
+    // the two links remain, placed OVER the frame.
     h('<div class="rev-full">' +
-      '<div class="rev-float"><a class="rev-btn" href="#/project/' + encodeURIComponent(slug) + '">&#8592; Le projet</a>' +
-      '<a class="rev-btn" href="' + src + '" target="_blank">Plein écran</a></div>' +
+      '<div class="rev-float"><a class="rev-btn" href="#/project/' + encodeURIComponent(slug) + '">&#8592; The project</a>' +
+      '<a class="rev-btn" href="' + src + '" target="_blank">Fullscreen</a></div>' +
       '<iframe src="' + src + '" title="Review"></iframe></div>');
     view.classList.add("review-page");
   }
 
-  // Le Studio HyperFrames, embarqué. On ne refait pas d'éditeur : le Studio a
-  // déjà la timeline à pistes avec images-clés, le rasoir, l'aimantation, le
-  // mixeur audio avec formes d'onde, l'inspecteur et le lint — et il écrit dans
-  // la source par une API transactionnelle qui sauvegarde avant chaque
-  // écriture. Le hub apporte ce que le Studio ignore : les projets, les
-  // livrables, la review et le pipeline.
+  // The HyperFrames Studio, embedded. We don't rebuild an editor: the Studio
+  // already has the track timeline with keyframes, the razor, snapping, the
+  // audio mixer with waveforms, the inspector and the lint — and it writes to
+  // source through a transactional API that snapshots before every write. The
+  // hub brings what the Studio ignores: the projects, the deliverables, the
+  // review and the pipeline.
   function renderEditor(slug) {
     setActiveNav("mission");
     summaryStrip.hidden = true;
     h('<div class="std-root">' +
         '<div class="std-boot"><div class="std-spin"></div>' +
-          "<div>Ouverture du Studio pour <b>" + esc(pretty(slug)) + "</b>…</div>" +
-          '<div class="std-sub">Premier lancement : une à trois secondes.</div></div>' +
+          "<div>Opening the Studio for <b>" + esc(pretty(slug)) + "</b>…</div>" +
+          '<div class="std-sub">First launch: one to three seconds.</div></div>' +
       "</div>");
     view.classList.add("review-page");
 
     postJSON("/api/studio/" + encodeURIComponent(slug), {}).then(function (r) {
-      // Une bande à nous, au-dessus, plutôt qu'une barre flottante : le Studio
-      // a ses propres commandes dans le coin haut droit (Capture, Inspecteur,
-      // Export), et les recouvrir serait le rendre inutilisable.
+      // A bar of our own, above, rather than a floating one: the Studio has its
+      // own controls in the top-right corner (Capture, Inspector, Export), and
+      // covering them would make it unusable.
       h('<div class="std-root">' +
           '<div class="std-bar">' +
-            '<a class="rev-btn" href="#/project/' + encodeURIComponent(slug) + '">&#8592; Le projet</a>' +
+            '<a class="rev-btn" href="#/project/' + encodeURIComponent(slug) + '">&#8592; The project</a>' +
             '<span class="std-name">' + esc(pretty(slug)) + "</span>" +
-            '<span class="std-port tnum">' + esc(String(r.port)) + (r.reused ? " · déjà ouvert" : "") + "</span>" +
+            '<span class="std-port tnum">' + esc(String(r.port)) + (r.reused ? " · already open" : "") + "</span>" +
             '<a class="rev-btn" href="#/review/' + encodeURIComponent(slug) + '">Review</a>' +
-            '<a class="rev-btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">Plein écran</a>' +
-            '<button type="button" class="rev-btn" id="std-stop">Fermer le Studio</button>' +
+            '<a class="rev-btn" href="' + esc(r.url) + '" target="_blank" rel="noopener">Fullscreen</a>' +
+            '<button type="button" class="rev-btn" id="std-stop">Close the Studio</button>' +
           "</div>" +
           '<iframe class="std-frame" src="' + esc(r.url) + '" title="HyperFrames Studio" ' +
             'allow="autoplay; fullscreen; clipboard-write"></iframe>' +
@@ -1878,9 +1874,9 @@
           .then(function () { location.hash = "#/project/" + encodeURIComponent(slug); });
       };
     }).catch(function (e) {
-      h('<a class="back-link" href="#/project/' + encodeURIComponent(slug) + '">&#8592; Le projet</a>' +
-        '<div class="error-box">Le Studio n\'a pas démarré : ' + esc(e.message) + "<br><br>" +
-        "Depuis un terminal, dans le dossier du projet : <code>pnpm exec hyperframes preview</code>.</div>");
+      h('<a class="back-link" href="#/project/' + encodeURIComponent(slug) + '">&#8592; The project</a>' +
+        '<div class="error-box">The Studio did not start: ' + esc(e.message) + "<br><br>" +
+        "From a terminal, in the project folder: <code>pnpm exec hyperframes preview</code>.</div>");
     });
   }
 
@@ -1942,8 +1938,8 @@
     studioMounted = false;
   }
 
-  // Un seul délégué pour tout ce qui est lisible, quelle que soit la vue :
-  // les lignes de rendu de la fiche projet et les boutons de la vue Review.
+  // A single delegate for everything playable, whatever the view: the project
+  // page's render rows and the Review view's buttons.
   document.addEventListener("click", function (e) {
     var card = e.target.closest ? e.target.closest("[data-card]") : null;
     if (card) {
@@ -1996,7 +1992,7 @@
     setActiveNav("studio");
     summaryStrip.hidden = true;
     h('<div class="view-head"><div><div class="view-title">The Studio</div>' +
-      '<div class="view-sub">Tes agents de montage au travail. En direct depuis ' +
+      '<div class="view-sub">Your editing agents at work. Live from ' +
       (FIXTURE ? "fixture data" : "/api/agents") + ", polled every 8 seconds.</div></div></div>" +
       '<div id="studio-mount"></div>');
     var host = document.getElementById("studio-mount");
@@ -2054,7 +2050,7 @@
   };
 
   window.addEventListener("hashchange", route);
-  document.getElementById("scan-status").textContent = FIXTURE ? "fixture snapshot" : "atelier de montage";
+  document.getElementById("scan-status").textContent = FIXTURE ? "fixture snapshot" : "editing workspace";
   if (FIXTURE) document.getElementById("fixture-flag").hidden = false;
   route();
 
