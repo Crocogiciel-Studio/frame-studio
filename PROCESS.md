@@ -35,7 +35,7 @@
    laissant ~0.25s de respiration. Preuve : re-silencedetect → il ne doit
    rester que les respirations voulues. Le recalage de la composition passe
    par `shiftCut(t)` dans `ed()` + décalage des temps littéraux.
-7. **Détourage** : `npx hyperframes remove-background` → webm alpha.
+7. **Détourage** : `pnpm exec hyperframes remove-background` → webm alpha.
    Toute coupe ultérieure se fait sur le bake ET le webm avec le même EDL
    (décodage `-c:v libvpx-vp9` pour préserver l'alpha).
 
@@ -72,11 +72,11 @@
 
 ## Phase 4 — Vérification (avant TOUT envoi à Maison)
 
-11. `npx hyperframes lint` puis rendu draft.
+11. `pnpm exec hyperframes lint` puis rendu draft.
 12. **Regarder les frames** : extraire les moments clés (chaque beat, chaque
     point de coupe, le cadrage carte) et les regarder vraiment. « Le CSS a
     l'air bon » n'est pas une vérification.
-13. `npm run verify -- --project <slug>` sur le rendu : re-transcription
+13. `pnpm run verify --project <slug>` sur le rendu : re-transcription
     (mots-sentinelles, répétitions, queue morte), zone haute jamais vide,
     niveau audio. **Le script vit dans `scripts/`, pas dans le projet** — il
     n'y a plus de copie à adapter. Sa configuration tient dans le `meta.json`
@@ -96,21 +96,21 @@
     1080x1920, un standard à 1,8 Mbps ; ça se voit sur les dégradés sombres,
     et les plateformes ré-encodent par-dessus). Réglable par projet dans
     `meta.json`, bloc `render`.
-14. **Master de publication** : `npm run master -- --project <slug>` → **-14 LUFS,
+14. **Master de publication** : `pnpm run master --project <slug>` → **-14 LUFS,
     true peak -1 dBTP** (un mix brut sort vers -23 : trop bas pour IG/TikTok).
 15. `verify` sur le **master** : PASS obligatoire (23/23 sur le reel de
     référence). C'est ce fichier qu'on envoie, pas le draft. Sur un draft, le
     niveau audio n'est qu'un avertissement — un draft n'est pas censé être
     masterisé.
 
-> Depuis le hub (`npm run os`), la phase 4 tient en un bouton : **Finaliser**
+> Depuis le hub (`pnpm run os`), la phase 4 tient en un bouton : **Finaliser**
 > sur la page projet enchaîne rendu qualité publication, master et vérification
 > du master. Pendant le montage, c'est **Rendu draft + vérif** qui sert à
 > chaque itération.
 
 ## Phase 5 — La boucle de review
 
-16. `review.html` pointé sur le dernier rendu (serveur `npx serve` sur :8080,
+16. `review.html` pointé sur le dernier rendu (serveur `pnpm dlx serve` sur :8080,
     jamais Python http.server). le créateur note ses retours horodatés → « Copier
     pour Claude » → corrections chirurgicales par timecode → re-render →
     re-master → re-verify → renvoi.
@@ -137,8 +137,8 @@ parce que la seule barrière automatique — `autoverify` — ne regarde que le 
 Cette section existe pour qu'ils ne repartent pas.
 
 ```bash
-npm run verify        -- --project <slug> --master   # le son, la parole, la fin
-npm run verif-montage -- --project <slug> --master   # ce qui se voit
+pnpm run verify        --project <slug> --master   # le son, la parole, la fin
+pnpm run verif-montage --project <slug> --master   # ce qui se voit
 ```
 
 `verif-montage` vérifie, dans cet ordre :

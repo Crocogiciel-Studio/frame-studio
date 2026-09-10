@@ -123,7 +123,7 @@ node scripts/build-edl-review.mjs <stem>.mistakes-edl.json \
   --original video-projects/<slug>/assets/edited-silenced.mp4 \
   --edited   video-projects/<slug>/assets/edited-clean.mp4 \
   --output   video-projects/<slug>/assets/mistakes-review.html
-npx serve . -p 8080 -n
+pnpm dlx serve . -p 8080 -n
 ```
 
 ## Notes

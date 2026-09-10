@@ -97,7 +97,7 @@ format 01 : il faut laisser le temps de comparer.
 - [ ] Une transformation nouvelle au moins toutes les 5 s
 - [ ] Aucun sous-titre pendant la démo
 - [ ] Dernier mot à ≤ 0,3 s de la fin
-- [ ] `npx hyperframes lint` → propre
+- [ ] `pnpm exec hyperframes lint` → propre
 - [ ] Master à −14 LUFS / −1 dBTP, `autoverify` PASS
 
 ## Scaffold

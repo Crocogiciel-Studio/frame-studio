@@ -9,7 +9,7 @@ if curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/api/state"; then
   echo "Le hub tourne déjà sur le port $PORT."
 else
   echo "Démarrage du hub…"
-  npm run os &
+  pnpm run os &
   for i in $(seq 1 40); do
     curl -s -o /dev/null --max-time 1 "http://localhost:$PORT/api/state" && break
     sleep 0.5

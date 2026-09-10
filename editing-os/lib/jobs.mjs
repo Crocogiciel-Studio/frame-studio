@@ -52,7 +52,7 @@ export function actionCatalog(root, ctx) {
   const rc = (ctx && ctx.render) || {};
   const PUBLISH_BITRATE = rc.videoBitrate || '12M';
 
-  const lint = { cmd: 'npx', args: ['hyperframes', 'lint'], cwd: 'project', label: 'lint' };
+  const lint = { cmd: 'pnpm', args: ['exec', 'hyperframes', 'lint'], cwd: 'project', label: 'lint' };
   const render = (quality, publish, outOverride) => {
     const out = outOverride || (base ? `renders/${base}-${quality}.mp4` : `renders/${quality}.mp4`);
     const args = ['hyperframes', 'render', '--quality', publish ? (rc.quality || 'high') : quality,
@@ -63,7 +63,7 @@ export function actionCatalog(root, ctx) {
     // veut la vitesse, pas la finesse
     if (publish && PUBLISH_BITRATE) args.push('--video-bitrate', String(PUBLISH_BITRATE));
     return {
-      cmd: 'npx', args, cwd: 'project',
+      cmd: 'pnpm', args: ['exec', ...args], cwd: 'project',
       label: (publish ? 'rendu publication' : `rendu ${quality}`) + (base ? ` — ${base}` : ''),
       produces: out,
     };

@@ -28,7 +28,7 @@
 
 - **Perspective grid floor** — always. `<div>` with `transform: perspective(900px) rotateX(60deg)` + two `repeating-linear-gradient` axes at `rgba(255,255,255,.05) 0 1px, transparent 1px 80px`. GSAP animates `background-position-y` for parallax.
 - **Vignette** — always on top. `radial-gradient(ellipse at center, transparent 30%, #000 95%)`, `pointer-events: none`.
-- **Grain overlay** — always. `npx hyperframes add grain-overlay`.
+- **Grain overlay** — always. `pnpm exec hyperframes add grain-overlay`.
 - **Sparkle particles** (grid scenes) — 20–40 absolute `+` shapes at random intersections, GSAP `stagger.from('random')` opacity, `repeat: -1, yoyo: true`.
 - **Iridescent gradient stage** (wheel scenes) — soft conic-gradient or pre-rendered `<video muted loop>` for true chromatic shimmer.
 - **Conical light beam** (finales) — `conic-gradient(from 180deg at 50% 0%, transparent, rgba(0,255,200,.15) 50%, transparent)`, blurred.
@@ -336,7 +336,7 @@ Key must match `data-composition-id` exactly.
 ## 5 · Anti-patterns (beyond Law inversions)
 
 - ❌ **`Math.random()` / `Date.now()` / unseeded PRNGs in a render loop.** Use harmonic hashes: `80 + 220 * Math.abs(Math.sin(i*0.7 + 0.3) * Math.cos(i*1.3 + 0.7))`.
-- ❌ **Leaning on `npx hyperframes add <block>` for benchmark pieces.** The HF launch video installs ZERO registry blocks. Registry = velocity; hand-built = reference quality.
+- ❌ **Leaning on `pnpm exec hyperframes add <block>` for benchmark pieces.** The HF launch video installs ZERO registry blocks. Registry = velocity; hand-built = reference quality.
 - ❌ **Shipping without viewing frames.** Lint passing ≠ design working. **VIEW THE FRAMES.**
 - ❌ **Decorative grain or vignette.** Not decoration — unifying *texture*. Every scene, every time.
 

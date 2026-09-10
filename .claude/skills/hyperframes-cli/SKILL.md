@@ -5,26 +5,26 @@ description: HyperFrames CLI tool — hyperframes init, lint, preview, render, t
 
 # HyperFrames CLI
 
-Everything runs through `npx hyperframes`. Requires Node.js >= 22 and FFmpeg.
+Everything runs through `pnpm exec hyperframes`. Requires Node.js >= 22 and FFmpeg.
 
 ## Workflow
 
-1. **Scaffold** — `npx hyperframes init my-video`
+1. **Scaffold** — `pnpm exec hyperframes init my-video`
 2. **Write** — author HTML composition (see the `hyperframes` skill)
-3. **Lint** — `npx hyperframes lint`
-4. **Preview** — `npx hyperframes preview`
-5. **Render** — `npx hyperframes render`
+3. **Lint** — `pnpm exec hyperframes lint`
+4. **Preview** — `pnpm exec hyperframes preview`
+5. **Render** — `pnpm exec hyperframes render`
 
 Lint before preview — catches missing `data-composition-id`, overlapping tracks, unregistered timelines.
 
 ## Scaffolding
 
 ```bash
-npx hyperframes init my-video                        # interactive wizard
-npx hyperframes init my-video --example warm-grain   # pick an example
-npx hyperframes init my-video --video clip.mp4        # with video file
-npx hyperframes init my-video --audio track.mp3       # with audio file
-npx hyperframes init my-video --non-interactive       # skip prompts (CI/agents)
+pnpm exec hyperframes init my-video                        # interactive wizard
+pnpm exec hyperframes init my-video --example warm-grain   # pick an example
+pnpm exec hyperframes init my-video --video clip.mp4        # with video file
+pnpm exec hyperframes init my-video --audio track.mp3       # with audio file
+pnpm exec hyperframes init my-video --non-interactive       # skip prompts (CI/agents)
 ```
 
 Templates: `blank`, `warm-grain`, `play-mode`, `swiss-grid`, `vignelli`, `decision-tree`, `kinetic-type`, `product-promo`, `nyt-graph`.
@@ -34,10 +34,10 @@ Templates: `blank`, `warm-grain`, `play-mode`, `swiss-grid`, `vignelli`, `decisi
 ## Linting
 
 ```bash
-npx hyperframes lint                  # current directory
-npx hyperframes lint ./my-project     # specific project
-npx hyperframes lint --verbose        # info-level findings
-npx hyperframes lint --json           # machine-readable
+pnpm exec hyperframes lint                  # current directory
+pnpm exec hyperframes lint ./my-project     # specific project
+pnpm exec hyperframes lint --verbose        # info-level findings
+pnpm exec hyperframes lint --json           # machine-readable
 ```
 
 Lints `index.html` and all files in `compositions/`. Reports errors (must fix), warnings (should fix), and info (with `--verbose`).
@@ -45,8 +45,8 @@ Lints `index.html` and all files in `compositions/`. Reports errors (must fix), 
 ## Previewing
 
 ```bash
-npx hyperframes preview                   # serve current directory
-npx hyperframes preview --port 4567       # custom port (default 3002)
+pnpm exec hyperframes preview                   # serve current directory
+pnpm exec hyperframes preview --port 4567       # custom port (default 3002)
 ```
 
 Hot-reloads on file changes. Opens the studio in your browser automatically.
@@ -54,12 +54,12 @@ Hot-reloads on file changes. Opens the studio in your browser automatically.
 ## Rendering
 
 ```bash
-npx hyperframes render                                # standard MP4
-npx hyperframes render --output final.mp4             # named output
-npx hyperframes render --quality draft                # fast iteration
-npx hyperframes render --fps 60 --quality high        # final delivery
-npx hyperframes render --format webm                  # transparent WebM
-npx hyperframes render --docker                       # byte-identical
+pnpm exec hyperframes render                                # standard MP4
+pnpm exec hyperframes render --output final.mp4             # named output
+pnpm exec hyperframes render --quality draft                # fast iteration
+pnpm exec hyperframes render --fps 60 --quality high        # final delivery
+pnpm exec hyperframes render --format webm                  # transparent WebM
+pnpm exec hyperframes render --docker                       # byte-identical
 ```
 
 | Flag           | Options               | Default                    | Notes                       |
@@ -79,28 +79,28 @@ npx hyperframes render --docker                       # byte-identical
 ## Transcription
 
 ```bash
-npx hyperframes transcribe audio.mp3
-npx hyperframes transcribe video.mp4 --model medium.en --language en
-npx hyperframes transcribe subtitles.srt   # import existing
-npx hyperframes transcribe subtitles.vtt
-npx hyperframes transcribe openai-response.json
+pnpm exec hyperframes transcribe audio.mp3
+pnpm exec hyperframes transcribe video.mp4 --model medium.en --language en
+pnpm exec hyperframes transcribe subtitles.srt   # import existing
+pnpm exec hyperframes transcribe subtitles.vtt
+pnpm exec hyperframes transcribe openai-response.json
 ```
 
 ## Text-to-Speech
 
 ```bash
-npx hyperframes tts "Text here" --voice af_nova --output narration.wav
-npx hyperframes tts script.txt --voice bf_emma
-npx hyperframes tts --list  # show all voices
+pnpm exec hyperframes tts "Text here" --voice af_nova --output narration.wav
+pnpm exec hyperframes tts script.txt --voice bf_emma
+pnpm exec hyperframes tts --list  # show all voices
 ```
 
 ## Troubleshooting
 
 ```bash
-npx hyperframes doctor       # check environment (Chrome, FFmpeg, Node, memory)
-npx hyperframes browser      # manage bundled Chrome
-npx hyperframes info         # version and environment details
-npx hyperframes upgrade      # check for updates
+pnpm exec hyperframes doctor       # check environment (Chrome, FFmpeg, Node, memory)
+pnpm exec hyperframes browser      # manage bundled Chrome
+pnpm exec hyperframes info         # version and environment details
+pnpm exec hyperframes upgrade      # check for updates
 ```
 
 Run `doctor` first if rendering fails. Common issues: missing FFmpeg, missing Chrome, low memory.
@@ -108,7 +108,7 @@ Run `doctor` first if rendering fails. Common issues: missing FFmpeg, missing Ch
 ## Other
 
 ```bash
-npx hyperframes compositions   # list compositions in project
-npx hyperframes docs           # open documentation
-npx hyperframes benchmark .    # benchmark render performance
+pnpm exec hyperframes compositions   # list compositions in project
+pnpm exec hyperframes docs           # open documentation
+pnpm exec hyperframes benchmark .    # benchmark render performance
 ```

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hyperframes preview preflight.
 // Fails FAST on the specific authoring bugs that cause Studio to show "0:00 / 0:00"
-// or to leave the scrubber dead. Complements `npx hyperframes lint` — this script
+// or to leave the scrubber dead. Complements `pnpm exec hyperframes lint` — this script
 // only checks the preview-blocking conditions lint warns-but-doesn't-fail on.
 //
 // Usage:  node scripts/preflight.mjs <project-folder>

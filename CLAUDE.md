@@ -53,7 +53,7 @@ is the precondition for motion graphics and b-roll. Failures route back to agent
 ## Editing OS dashboard
 
 ```bash
-npm run os          # http://localhost:4200
+pnpm run os          # http://localhost:4200
 ```
 
 A live view of the workspace with the filesystem as the only source of truth. No database,
@@ -122,15 +122,15 @@ See `editing-os/README.md` for stage-detection details and known limits.
 
 ## Setup
 
-**Prerequisites:** Node 20+, FFmpeg, Chrome, and whisper-cpp. Run `npx hyperframes doctor`
+**Prerequisites:** Node 20+, FFmpeg, Chrome, and whisper-cpp. Run `pnpm exec hyperframes doctor`
 to check them at once.
 
 ```bash
-npm install
+pnpm install
 brew install whisper-cpp  # local transcription (no API key)
 cp .env.example .env      # optional keys only
-npx hyperframes doctor
-npm run os                # confirm the dashboard comes up on :4200
+pnpm exec hyperframes doctor
+pnpm run os                # confirm the dashboard comes up on :4200
 ```
 
 **No API key is required.** Transcription runs locally via whisper.cpp; the model downloads
@@ -144,7 +144,7 @@ only enables the hosted transcriber fallback, and Pexels / Pixabay / Unsplash on
 .
 ├── CLAUDE.md, MOTION_PHILOSOPHY.md   ← workspace docs
 ├── .claude/skills/                   ← the agents (pipeline + hyperframes + gsap)
-├── editing-os/                       ← the dashboard (npm run os)
+├── editing-os/                       ← the dashboard (pnpm run os)
 ├── scripts/                          ← transcribe, validate, preflight
 ├── style-library/                    ← 8 motion-graphic card styles
 ├── style-templates/                  ← reusable look templates for new projects
@@ -163,7 +163,7 @@ composition), `compositions/` (sub-comps), `assets/`, `renders/` (gitignored),
 
 1. `mkdir video-projects/<slug>` (kebab-case)
 2. `cd video-projects/<slug>`
-3. `npx hyperframes init`, or copy `hyperframes.json` / `meta.json` from
+3. `pnpm exec hyperframes init`, or copy `hyperframes.json` / `meta.json` from
    `style-templates/<look>/` and edit `meta.json`
 4. Build the composition, then lint and render from inside this folder
 
@@ -198,7 +198,7 @@ docs. Skipping them produces broken compositions.
 | `hyperframes` | Authoring compositions, captions, TTS, audio-reactive animation, transitions |
 | `hyperframes-cli` | CLI: `init`, `add`, `lint`, `preview`, `render`, `transcribe`, `tts`, `doctor` |
 | `gsap` | GSAP animation: timelines, easing, stagger, plugins, performance |
-| `hyperframes-registry` | Installing catalog blocks via `npx hyperframes add <name>` |
+| `hyperframes-registry` | Installing catalog blocks via `pnpm exec hyperframes add <name>` |
 | `hyperframes-video-beats` | Planning tiered beats (paper takeover vs glass card) |
 | `hyperframes-to-ae` | Exporting layered footage with alpha for After Effects |
 
@@ -206,16 +206,16 @@ docs. Skipping them produces broken compositions.
 
 ```bash
 # Authoring loop (run from inside a project folder)
-npx hyperframes preview                          # Studio + hot reload (port 3002)
-npx hyperframes lint                             # static HTML check — always before rendering
-npx hyperframes compositions                     # list comp IDs + resolved durations
-npx hyperframes render --quality draft    --output renders/draft.mp4
-npx hyperframes render --quality standard --output renders/final.mp4
+pnpm exec hyperframes preview                          # Studio + hot reload (port 3002)
+pnpm exec hyperframes lint                             # static HTML check — always before rendering
+pnpm exec hyperframes compositions                     # list comp IDs + resolved durations
+pnpm exec hyperframes render --quality draft    --output renders/draft.mp4
+pnpm exec hyperframes render --quality standard --output renders/final.mp4
 
 # From the workspace root
 node scripts/transcribe-whisper.mjs <video-or-audio>      # word timestamps → <stem>.json
-npm run os                                                # the dashboard
-npx hyperframes doctor                                    # env check
+pnpm run os                                                # the dashboard
+pnpm exec hyperframes doctor                                    # env check
 ```
 
 **Render flags:** `--quality draft|standard|high` (CRF 28/18/15) · `--fps 24|30|60` ·
@@ -254,7 +254,7 @@ On an M-series Mac, `--workers auto --browser-gpu --gpu` is dramatically faster.
    `data-anchor="<verbatim phrase>"`; the validator enforces
    `-0.2s ≤ (wordStart − beatStart) ≤ 1.8s`. Animations enter just before the anchor word,
    never late.
-5. `npx hyperframes lint` — fix errors, triage warnings.
+5. `pnpm exec hyperframes lint` — fix errors, triage warnings.
 6. **Gate 1 — live Studio preview** before any render, even a draft. Scrub the sub-comps
    and sign off.
 7. After sign-off: `render --quality draft`.
@@ -262,7 +262,7 @@ On an M-series Mac, `--workers auto --browser-gpu --gpu` is dramatically faster.
    look at every PNG (face not cropped, transitions land on the intended word, captions
    readable, no overflow). Lint passing is not the same as the design working.
 9. Run the `MOTION_PHILOSOPHY.md` pre-flight checklist.
-10. **Gate 2 — rendered MP4 preview** on `localhost:8080` (serve with `npx serve . -p 8080 -n`,
+10. **Gate 2 — rendered MP4 preview** on `localhost:8080` (serve with `pnpm dlx serve . -p 8080 -n`,
     **not** Python's `http.server` — it has no Range support, so scrubbing breaks).
 11. Final: `render --quality standard`.
 
@@ -286,9 +286,9 @@ rendre compte toi-même en regardant ou écoutant la vidéo ». Aucun rendu ne
 lui est envoyé sans avoir passé :
 
 ```bash
-npm run verify -- --project <slug>            # dernier rendu du projet
-npm run verify -- --project <slug> --master   # dernier master
-npm run verify -- video-projects/<slug>/renders/<rendu>.mp4
+pnpm run verify --project <slug>            # dernier rendu du projet
+pnpm run verify --project <slug> --master   # dernier master
+pnpm run verify video-projects/<slug>/renders/<rendu>.mp4
 ```
 
 Le script vit dans `scripts/autoverify.py`, **une seule fois pour tout le
@@ -305,7 +305,7 @@ Sans configuration : les mots-sentinelles se déduisent du transcript **du
 montage** (`assets/transcript.json`, `edit.json`, `clean.json`) — jamais d'un
 rush, qui contient les phrases coupées volontairement — et la passe « zone
 haute » ne tourne que sur un format vertical. Le master s'obtient avec
-`npm run master -- --project <slug>` (`scripts/master.py`).
+`pnpm run master --project <slug>` (`scripts/master.py`).
 
 Il re-transcrit le rendu et vérifie : mots-sentinelles présents (fins de
 segments non coupées), aucune phrase répétée (prises multiples), parole qui
@@ -326,7 +326,7 @@ défauts de la v10.
 ## Transcription
 
 Default to **local whisper.cpp** for any transcript. It is offline, free, and needs no
-API key. Do **not** use `npx hyperframes transcribe`, or openai-whisper /
+API key. Do **not** use `pnpm exec hyperframes transcribe`, or openai-whisper /
 faster-whisper (avoid the 3 GB PyTorch install).
 
 ```bash
@@ -394,7 +394,7 @@ ffmpeg -i raw.mov -c:v libx264 -preset medium -crf 20 -c:a aac -b:a 192k \
 - Agent index: https://hyperframes.heygen.com/llms.txt
 - Catalog block props: `https://hyperframes.heygen.com/catalog/blocks/<slug>`
 - HTML schema (authoritative): https://hyperframes.heygen.com/reference/html-schema
-- Inline: `npx hyperframes docs <topic>`
+- Inline: `pnpm exec hyperframes docs <topic>`
 
 ## Trois pièges de derush, payés le 02/09
 

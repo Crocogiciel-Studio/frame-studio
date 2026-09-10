@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "editing-os",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "run",
         "os"

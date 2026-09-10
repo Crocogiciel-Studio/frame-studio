@@ -1,0 +1,14 @@
+# pnpm settings live here (pnpm >= 10.16 no longer reads them from .npmrc or
+# the package.json "pnpm" field).
+#
+# pnpm blocks dependency build scripts by default. These four have legitimate
+# install scripts the pipeline needs, so they are explicitly allowed:
+#   esbuild           - fetches its platform binary (used by hyperframes)
+#   onnxruntime-node  - places the native .node runtime (local whisper / silero VAD)
+#   protobufjs        - postinstall CLI wiring (pulled via onnxruntime-node / genai)
+#   @google/genai     - transitive via hyperframes
+allowBuilds:
+  "@google/genai": true
+  esbuild: true
+  onnxruntime-node: true
+  protobufjs: true

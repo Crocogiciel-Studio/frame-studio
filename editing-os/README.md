@@ -3,7 +3,7 @@
 A live visual operating system for the Video Automation workspace. The filesystem is
 the source of truth: a single Node process scans `video-projects/`, `style-library/`,
 `asset-library/`, and git state on demand, holds one in-memory snapshot, and serves a
-dark mission-control UI. No database, no build step, no new npm dependencies (node
+dark mission-control UI. No database, no build step, no new package dependencies (node
 builtins only).
 
 ## Run
@@ -126,7 +126,7 @@ tourne pas déjà, puis ouvre le hub dans le navigateur. **Laisser la fenêtre d
 Terminal ouverte** — c'est elle qui fait tourner le hub. La fermer arrête le
 serveur, et le favori ne répond plus.
 
-Équivalent en ligne de commande : `npm run os`.
+Équivalent en ligne de commande : `pnpm run os`.
 
 ### L'état d'un projet, et non ses étapes
 

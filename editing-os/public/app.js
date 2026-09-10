@@ -1880,7 +1880,7 @@
     }).catch(function (e) {
       h('<a class="back-link" href="#/project/' + encodeURIComponent(slug) + '">&#8592; Le projet</a>' +
         '<div class="error-box">Le Studio n\'a pas démarré : ' + esc(e.message) + "<br><br>" +
-        "Depuis un terminal, dans le dossier du projet : <code>npx hyperframes preview</code>.</div>");
+        "Depuis un terminal, dans le dossier du projet : <code>pnpm exec hyperframes preview</code>.</div>");
     });
   }
 

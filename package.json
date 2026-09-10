@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.3.4",
   "description": "Modular agent pipeline that turns a raw talking-head recording into a polished, human-feeling edit: cut silences, cut mistakes, add tiered motion-graphic cards, b-roll. Built on HyperFrames.",
   "scripts": {
     "transcribe": "node scripts/transcribe-whisper.mjs",
@@ -15,7 +16,8 @@
     "os": "node editing-os/server.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "pnpm": ">=10"
   },
   "devDependencies": {
     "hyperframes": "^0.7.26",

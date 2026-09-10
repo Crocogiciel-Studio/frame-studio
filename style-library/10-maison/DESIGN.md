@@ -359,6 +359,6 @@ les swaps karaoké. Registre long : transitions de section uniquement.
 
 ### Texte derrière le sujet
 
-Détourage u2net (`npx hyperframes remove-background`) + titre entre le fond
+Détourage u2net (`pnpm exec hyperframes remove-background`) + titre entre le fond
 et le cutout. Recette validée dans `video-projects/demo-texte-derriere/`.
 Sur fond noir, ajouter le halo jaune subtil derrière le sujet.

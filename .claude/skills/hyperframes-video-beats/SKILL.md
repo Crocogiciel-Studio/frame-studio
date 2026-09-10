@@ -179,7 +179,7 @@ Follow project `AGENTS.md` and HyperFrames lint rules:
 - Pin each sub-composition timeline with `tl.set({}, {}, SLOT);`.
 - Keep deterministic logic only.
 - Do not animate video element dimensions or media properties in ways that can freeze renders.
-- Run `npx hyperframes lint` after editing HTML.
+- Run `pnpm exec hyperframes lint` after editing HTML.
 
 When adding a beat:
 

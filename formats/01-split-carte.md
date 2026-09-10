@@ -90,7 +90,7 @@ pas un — c'est de l'entretien, obligatoire *en plus*.
 - [ ] Chaque punch-in compensé en `y` — la ligne de tête ne bouge pas
 - [ ] Dernier mot à ≤ 0,3 s de la fin
 - [ ] `node scripts/validate-beat-sync.mjs` → 0
-- [ ] `npx hyperframes lint` → propre
+- [ ] `pnpm exec hyperframes lint` → propre
 - [ ] `python3 tools/autoverify.py renders/<master>.mp4` → PASS complet
 - [ ] Master à −14 LUFS / −1 dBTP
 

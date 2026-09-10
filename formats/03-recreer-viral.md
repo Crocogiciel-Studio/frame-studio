@@ -109,7 +109,7 @@ gagne à l'être : la recette a besoin de place.
 - [ ] Chaque clic à faire porte une annotation rouge
 - [ ] Aucun intervalle > 1,5 s sans changement pendant l'acte 2
 - [ ] Payoff muet de 8 à 12 s en fin
-- [ ] `npx hyperframes lint` → propre
+- [ ] `pnpm exec hyperframes lint` → propre
 - [ ] Master à −14 LUFS / −1 dBTP, `autoverify` PASS
       (⚠️ `autoverify` doit connaître les zones muettes de ce format, sinon il les
       signale comme queue morte — voir `TAIL_SILENCE_OK` dans le scaffold)

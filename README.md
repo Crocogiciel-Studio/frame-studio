@@ -31,11 +31,11 @@ Two things it does that other tools don't:
 
 ```bash
 git clone <your-fork-url> editing-os && cd editing-os
-npm install
+pnpm install
 brew install whisper-cpp  # local transcription, no API key needed
 cp .env.example .env      # optional keys only (b-roll providers)
-npx hyperframes doctor    # checks Node, FFmpeg, Chrome
-npm run os                # dashboard on http://localhost:4200
+pnpm exec hyperframes doctor    # checks Node, FFmpeg, Chrome
+pnpm run os                # dashboard on http://localhost:4200
 ```
 
 Then open Claude Code in this folder and say:
@@ -66,7 +66,7 @@ reason, and nothing renders until you approve.
 ## The dashboard
 
 ```bash
-npm run os     # http://localhost:4200
+pnpm run os     # http://localhost:4200
 ```
 
 ![Mission Control](editing-os/docs/mission-control.png)

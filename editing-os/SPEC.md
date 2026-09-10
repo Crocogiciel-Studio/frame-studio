@@ -3,12 +3,12 @@
 Live visual operating system for the Video Automation workspace. The filesystem is the
 source of truth: the server scans `video-projects/`, `style-library/`, `asset-library/`,
 and git state on demand, holds one in-memory snapshot, and serves a dark mission-control
-UI. No database, no build step, no new npm dependencies.
+UI. No database, no build step, no new package dependencies.
 
 ## Stack
 
 - Node 20+, single process: `node editing-os/server.mjs`. Only `node:` builtins
-  (`http`, `fs`, `path`, `child_process`, `url`). ZERO new npm packages.
+  (`http`, `fs`, `path`, `child_process`, `url`). ZERO new packages.
 - Port `4200` (const `DEFAULT_PORT`), overridable via `PORT` env. Never auto-increment;
   fail loudly if taken (3002-3015 / 8080 / 8090 belong to preview servers).
 - Frontend: vanilla HTML/CSS/JS in `editing-os/public/`, served by the same server.
@@ -139,7 +139,7 @@ including renders.
 ## Out of scope v1
 
 No file mutation, no render triggering, no websockets/SSE, no thumbnails, no
-package.json edits (PM wires an `npm run os` script), no auth (localhost tool).
+package.json edits (PM wires an `pnpm run os` script), no auth (localhost tool).
 
 ## Addendum
 

@@ -34,13 +34,13 @@ Pas de clé API obligatoire. La transcription tourne en local ; le modèle whisp
 
 ```bash
 cd editing-os-starter
-npm install
+pnpm install
 ```
 
 Puis la vérification d'environnement :
 
 ```bash
-npx hyperframes doctor
+pnpm exec hyperframes doctor
 ```
 
 Il te dit ligne par ligne ce qui manque (Node, FFmpeg, Chrome). Corrige, relance.
@@ -57,7 +57,7 @@ cp .env.example .env
 Dernière étape, ouvre le tableau de bord :
 
 ```bash
-npm run os
+pnpm run os
 ```
 
 → http://localhost:4200
@@ -125,15 +125,15 @@ contexte et sa raison, et ne rendent rien tant que tu n'as pas validé.
 
 ```bash
 cd video-projects/<ton-projet>
-npx hyperframes lint                    # toujours avant un rendu
-npx hyperframes render --quality draft --output renders/draft.mp4
+pnpm exec hyperframes lint                    # toujours avant un rendu
+pnpm exec hyperframes render --quality draft --output renders/draft.mp4
 ```
 
 Puis, depuis la racine :
 
 ```bash
-npm run verify        -- --project <ton-projet>   # le son et la parole
-npm run verif-montage -- --project <ton-projet>   # ce qui se voit
+pnpm run verify        --project <ton-projet>   # le son et la parole
+pnpm run verif-montage --project <ton-projet>   # ce qui se voit
 ```
 
 Le premier re-transcrit le rendu et prouve que rien n'a été perdu : mots de fin de
@@ -151,8 +151,8 @@ Tant que les deux ne passent pas, le montage n'est pas fini.
 Quand c'est bon :
 
 ```bash
-npx hyperframes render --quality standard --output renders/final.mp4
-npm run master -- --project <ton-projet>       # master à −14 LUFS
+pnpm exec hyperframes render --quality standard --output renders/final.mp4
+pnpm run master --project <ton-projet>       # master à −14 LUFS
 ```
 
 ### f. Relire et corriger
@@ -173,7 +173,7 @@ PROCESS.md           la recette complète d'un reel, de A à Z
 MOTION_PHILOSOPHY.md l'esthétique motion design (à lire avant toute session créative)
 
 .claude/skills/      les agents + les références HyperFrames / GSAP
-editing-os/          le tableau de bord (npm run os)
+editing-os/          le tableau de bord (pnpm run os)
 formats/             3 formats de reel documentés : géométrie, structure, CTA
 style-templates/     squelettes de projet prêts à cloner
 style-library/       12 styles de cartes motion, ~1700 cartes HTML
@@ -259,15 +259,15 @@ détectent automatiquement.
 
 | Symptôme | Cause probable |
 |---|---|
-| `npx hyperframes doctor` échoue | FFmpeg ou Chrome manquant → `brew install ffmpeg` |
+| `pnpm exec hyperframes doctor` échoue | FFmpeg ou Chrome manquant → `brew install ffmpeg` |
 | La transcription met des plombes | normal au 1er lancement : le modèle se télécharge (~1,6 Go) |
 | Les coupes tombent à côté | ne désactive jamais `--vad` ni `--align` sur le transcript ; ces deux options corrigent des erreurs de plusieurs secondes |
 | `lint` passe mais le rendu est cassé | « lint passe » ≠ « le design marche ». Extrait une image par scène et regarde-la vraiment. C'est écrit dans `CLAUDE.md`, c'est la règle la plus rentable du workspace |
 | Le dashboard est vide | `video-projects/` est vide au départ — c'est normal |
-| Un rendu part avec un défaut évident | tu as sauté `npm run verify` ou `npm run verif-montage` |
+| Un rendu part avec un défaut évident | tu as sauté `pnpm run verify` ou `pnpm run verif-montage` |
 | Tes animations n'apparaissent pas dans le rendu | un `<!DOCTYPE html>` s'est glissé en tête d'une composition. Il casse `data-composition-src` sans le dire — `verif-montage` l'attrape |
 | Des plans d'un dixième de seconde clignotent | des « éclats » : trop courts pour se lire, isolés dans le rush. Le nettoyage doit être la passe **finale** du montage parole, pas un pré-filtre |
-| La vidéo s'ouvre sur une image noire | le flux vidéo ne démarre pas à zéro. `npm run master` le corrige tout seul depuis le 02/09 |
+| La vidéo s'ouvre sur une image noire | le flux vidéo ne démarre pas à zéro. `pnpm run master` le corrige tout seul depuis le 02/09 |
 
 ---
 
