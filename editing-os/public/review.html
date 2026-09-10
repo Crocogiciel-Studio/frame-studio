@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Review · Editing OS</title>
@@ -9,19 +9,19 @@
   body { margin: 0; background: #0a0c12; color: #e8ecf4;
     font-family: "Garet", "Inter Tight", Inter, system-ui, sans-serif;
     display: flex; height: 100vh; overflow: hidden; }
-  /* La colonne du lecteur tient TOUJOURS dans la hauteur disponible : la vidéo
-     est le seul élément élastique, tout le reste garde sa taille. Avant, elle
-     était calée sur calc(100vh - 160px) sans compter le sélecteur, la barre de
-     progression ni les commandes — sur un vertical, les boutons finissaient
-     sous le pli, et body{overflow:hidden} empêchait même de scroller jusqu'à
-     eux. Il fallait dézoomer le navigateur pour piloter la review. */
+  /* The player column ALWAYS fits in the available height: the video is the
+     only elastic element, everything else keeps its size. It used to be pinned
+     to calc(100vh - 160px) without counting the selector, the progress bar or
+     the controls — on a vertical, the buttons ended up below the fold, and
+     body{overflow:hidden} even stopped you scrolling to them. You had to zoom
+     the browser out to drive the review. */
   .left { flex: none; width: 480px; display: flex; flex-direction: column;
     align-items: stretch; padding: 14px; gap: 8px; background: #06070b;
     height: 100%; min-height: 0; overflow: hidden; }
-  /* height:0 + flex-basis:0 : sans ça la vidéo recalcule sa hauteur depuis sa
-     largeur (ratio 9:16 = 733 px pour 412 px de large) à chaque passe de
-     layout, et regagne ce que le flex vient de lui retirer. Là, sa hauteur
-     vient uniquement de la place restante, et object-fit fait le reste. */
+  /* height:0 + flex-basis:0: without this the video recomputes its height from
+     its width (9:16 ratio = 733 px for 412 px wide) on every layout pass, and
+     regains what the flex just took from it. Here, its height comes only from
+     the remaining space, and object-fit does the rest. */
   .left video { flex: 1 1 0; height: 0; min-height: 0; width: 100%;
     object-fit: contain; border-radius: 14px; background: #000; }
   .left .picker, .left .scrub, .left .controls, .left .hint { flex: none; }
@@ -30,9 +30,9 @@
     border-radius: 8px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
   .controls button:hover { border-color: var(--jaune); }
   .controls .play { background: var(--jaune); color: #111; }
-  /* La vitesse de lecture : demandée au tournage le 02/09 — relire un rendu de
-     26 minutes à 1× pour poser des retours coûte 26 minutes. Le groupe est
-     séparé du reste par un filet : ce sont des réglages, pas des déplacements. */
+  /* Playback speed: requested on set on Sep 2 — reviewing a 26-minute render at
+     1× to drop feedback costs 26 minutes. The group is set apart from the rest
+     by a rule: these are settings, not seeks. */
   .controls .vit { display: flex; gap: 4px; align-items: center;
     margin-left: 6px; padding-left: 12px; border-left: 1px solid #2a3040; }
   .controls .vit button { padding: 7px 9px; font-size: 12px; font-weight: 700;
@@ -69,9 +69,9 @@
   .export button { background: #1a1e28; color: #fff; border: 1px solid #2a3040;
     border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
   .export button:hover { border-color: var(--jaune); }
-  /* L'action principale de cet écran : les retours partent au montage et une
-     nouvelle version revient. Le reste (copier, télécharger) n'est là que pour
-     les cas où on veut piloter à la main. */
+  /* This screen's primary action: the feedback goes to editing and a new
+     version comes back. The rest (copy, download) is only there for when you
+     want to drive it by hand. */
   .export .send { background: var(--jaune); color: #111; border-color: transparent; font-weight: 800; }
   .export .send:disabled { opacity: .5; cursor: default; }
   .sendstate { font-size: 12px; color: #8aa0b4; margin-top: 8px; line-height: 1.5; }
@@ -79,7 +79,7 @@
   .toast { position: fixed; bottom: 18px; right: 18px; background: var(--jaune); color: #111;
     font-weight: 800; padding: 10px 18px; border-radius: 10px; opacity: 0; transition: opacity .25s; }
 
-  /* la barre de sélection : le même écran sert tous les projets */
+  /* the selection bar: the same screen serves every project */
   .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; }
   .picker select, .picker input {
     background: #12161f; color: #e8eef5; border: 1px solid #2a3040;
@@ -87,9 +87,9 @@
   .picker select { flex: 1 1 170px; min-width: 0; max-width: 320px; }
   .picker input { width: 52px; text-align: center; padding: 8px 6px; }
   .picker label { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8aa0b4; }
-  /* Monté dans le hub, deux liens flottent au-dessus du coin haut droit du
-     cadre : on leur réserve la place, sinon ils recouvrent le titre. En plein
-     écran, cette réserve n'a pas lieu d'être. */
+  /* Mounted in the hub, two links float over the top-right corner of the frame:
+     we reserve the space, otherwise they cover the title. In fullscreen, that
+     reservation has no reason to be. */
   body.embedded .right h1 { padding-right: 190px; }
   .fbstate { align-self: center; font-size: 11.5px; color: var(--dim, #7d93a8); margin-left: 4px; }
 </style>
@@ -103,58 +103,58 @@
     </div>
     <div class="controls">
       <button id="m1s">−1s</button>
-      <button id="m1f">−1 img</button>
+      <button id="m1f">−1 fr</button>
       <button class="play" id="play">▶</button>
-      <button id="p1f">+1 img</button>
+      <button id="p1f">+1 fr</button>
       <button id="p1s">+1s</button>
       <div class="tc" id="tc">00:00 · f000</div>
-      <div class="vit" id="vit" title="Vitesse de lecture — touches [ et ]"></div>
+      <div class="vit" id="vit" title="Playback speed — [ and ] keys"></div>
     </div>
-    <div class="hint"><span id="vstate">chargement…</span></div>
+    <div class="hint"><span id="vstate">loading…</span></div>
   </div>
   <div class="right">
-    <h1>Retours frame par frame · <b id="projname">…</b></h1>
-    <!-- Le sélecteur vit ici, et pas au-dessus du lecteur : chaque ligne posée
-         dans la colonne de gauche est prise sur la hauteur de la vidéo, alors
-         que cette colonne-ci a de la place à revendre. -->
+    <h1>Frame-by-frame feedback · <b id="projname">…</b></h1>
+    <!-- The selector lives here, not above the player: every line placed in the
+         left column is taken from the video's height, whereas this column has
+         room to spare. -->
     <div class="picker">
-      <label for="proj">Projet</label>
+      <label for="proj">Project</label>
       <select id="proj"></select>
-      <label for="rend">Rendu</label>
+      <label for="rend">Render</label>
       <select id="rend"></select>
       <label for="fps">FPS</label>
       <input id="fps" type="number" min="1" max="120" step="1" value="30">
     </div>
-    <div class="hint">Mets la vidéo sur la frame exacte, écris ton retour, Entrée ou « Ajouter ».
-      Clique un retour pour re-sauter à sa frame. Tout est enregistré dans le projet (review/).
-      Quand t'as fini : « Copier pour Claude » et colle-le-moi dans la conversation.<br>
-      <b>Espace</b> = lecture · <b>← →</b> = image par image · <b>↑</b> = ajouter un retour</div>
+    <div class="hint">Put the video on the exact frame, write your note, Enter or "Add".
+      Click a note to jump back to its frame. Everything is saved in the project (review/).
+      When you're done: "Copy for Claude" and paste it to me in the conversation.<br>
+      <b>Space</b> = play · <b>← →</b> = frame by frame · <b>↑</b> = add a note</div>
     <div class="addbox">
-      <textarea id="txt" placeholder="Ton retour sur cette frame… (Entrée pour ajouter)"></textarea>
-      <button id="add">Ajouter</button>
+      <textarea id="txt" placeholder="Your note on this frame… (Enter to add)"></textarea>
+      <button id="add">Add</button>
     </div>
     <div class="list" id="list"></div>
     <div class="export">
-      <button id="copy">📋 Copier pour Claude</button>
-      <button id="dl">⬇ Télécharger .json</button>
-      <button id="send" class="send">Envoyer au monteur →</button>
-      <button id="clear">Tout effacer</button>
+      <button id="copy">📋 Copy for Claude</button>
+      <button id="dl">⬇ Download .json</button>
+      <button id="send" class="send">Send to the editor →</button>
+      <button id="clear">Clear all</button>
       <span id="fbstate" class="fbstate"></span>
     </div>
     <div class="sendstate" id="sendstate"></div>
   </div>
-  <div class="toast" id="toast">Copié !</div>
+  <div class="toast" id="toast">Copied!</div>
 
 <script>
-  /* Review générique : un seul écran pour tous les projets.
-     Paramètres d'URL : ?project=<slug>&render=<fichier>&fps=<n>
-     La vidéo est servie par /workspace/ (avec Range), donc on peut scrubber.
+  /* Generic review: one screen for every project.
+     URL params: ?project=<slug>&render=<file>&fps=<n>
+     The video is served by /workspace/ (with Range), so you can scrub.
 
-     Les retours sont stockés en localStorage, une clé par projet ET par rendu :
-     des notes sur la v17 n'ont pas de sens sur la v18, les timecodes ont bougé. */
+     The notes are stored in localStorage, one key per project AND per render:
+     notes on v17 make no sense on v18, the timecodes have moved. */
   if (window.self !== window.top) document.body.classList.add("embedded");
   const qs = new URLSearchParams(location.search);
-  let FPS = Number(qs.get("fps")) || 30;   /* 30 par défaut : c'est le fps des rendus */
+  let FPS = Number(qs.get("fps")) || 30;   /* 30 by default: it's the fps of the renders */
   let project = qs.get("project") || "";
   let renderFile = qs.get("render") || "";
   let KEY = "review::" + project + "::" + renderFile;
@@ -172,10 +172,10 @@
   function loadNotes() {
     KEY = "review::" + project + "::" + renderFile;
     items = JSON.parse(localStorage.getItem(KEY) || "[]");
-    /* Le projet fait foi : les retours vivent dans
-       video-projects/<slug>/review/<rendu>.json, pas dans ce navigateur. Le
-       localStorage n'est plus qu'un filet — si le serveur a une version, elle
-       gagne, et les retours survivent au changement de machine. */
+    /* The project is authoritative: the feedback lives in
+       video-projects/<slug>/review/<render>.json, not in this browser.
+       localStorage is only a safety net now — if the server has a version, it
+       wins, and the feedback survives a machine change. */
     fetch("/api/feedback/" + encodeURIComponent(project))
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -190,9 +190,9 @@
       .catch(() => {});
   }
 
-  /* Écriture dans le projet, groupée : on tape une note, elle part une fois la
-     frappe finie. Le statut le dit, pour qu'on n'ait jamais à se demander si
-     c'est enregistré. */
+  /* Writing to the project, batched: you type a note, it goes once the typing
+     is done. The status says so, so you never have to wonder whether it's
+     saved. */
   let pushTimer = null;
   function pushToProject() {
     clearTimeout(pushTimer);
@@ -202,8 +202,8 @@
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ slug: project, render: renderFile, notes: items }),
-      }).then((r) => setStatus(r.ok ? "enregistré dans le projet" : "non enregistré"))
-        .catch(() => setStatus("non enregistré (serveur injoignable)"));
+      }).then((r) => setStatus(r.ok ? "saved to the project" : "not saved"))
+        .catch(() => setStatus("not saved (server unreachable)"));
     }, 500);
   }
   function setStatus(t) {
@@ -211,17 +211,17 @@
     if (el) el.textContent = t;
   }
 
-  /* Recharge la vidéo et les notes qui vont avec, et garde l'URL à jour pour
-     que la page reste partageable et bookmarkable telle quelle. */
+  /* Reloads the video and the notes that go with it, and keeps the URL up to
+     date so the page stays shareable and bookmarkable as-is. */
   function loadRender(slug, file, push) {
     project = slug; renderFile = file;
     loadNotes();
     const proj = DATA.projects.find((p) => p.slug === slug);
     const r = proj && proj.renders.find((x) => x.name === file);
-    /* Poster : beaucoup de reels ouvrent sur un fondu au noir, et un lecteur
-       arrêté sur une frame noire se lit comme une panne. La vignette du hub est
-       prise à 22 % de la durée, donc elle montre toujours quelque chose. Elle
-       disparaît dès qu'on lance ou qu'on navigue — la review reste à la frame 0. */
+    /* Poster: many reels open on a fade to black, and a player parked on a
+       black frame reads like a fault. The hub's thumbnail is taken at 22 % of
+       the duration, so it always shows something. It disappears as soon as you
+       play or navigate — the review stays at frame 0. */
     v.poster = r
       ? "/api/thumb/" + encodeURIComponent(slug) + "?file=" +
         encodeURIComponent("renders/" + file) + "&v=" + (r.mtime || 0)
@@ -243,8 +243,8 @@
   function fillRenders(slug) {
     const proj = DATA.projects.find((p) => p.slug === slug);
     const rs = proj ? proj.renders : [];
-    /* Onze rendus à plat, on ne s'y retrouve pas. Groupés par livrable, on voit
-       d'un coup les versions de LA vidéo qu'on relit. */
+    /* Eleven renders flat, you can't find your way. Grouped by deliverable, you
+       see at a glance the versions of THE video you're reviewing. */
     const groups = [];
     for (const r of rs) {
       let g = groups.find((x) => x.id === r.deliverable);
@@ -268,7 +268,7 @@
     const ps = DATA.projects.filter((p) => p.renders.length);
     selProj.innerHTML = ps.map((p) =>
       '<option value="' + p.slug + '">' + p.slug +
-      (p.deliverableCount > 1 ? "  ·  " + p.deliverableCount + " livrables" : "") +
+      (p.deliverableCount > 1 ? "  ·  " + p.deliverableCount + " deliverables" : "") +
       "</option>").join("");
     if (!ps.length) return;
     if (!ps.some((p) => p.slug === project)) project = ps[0].slug;
@@ -351,49 +351,49 @@
     if (e.key === "ArrowUp") { e.preventDefault(); txt.focus(); }
     if (e.key === "[" || e.key === "]") {
       e.preventDefault();
-      const i = VITESSES.indexOf(vitesse);
-      poserVitesse(VITESSES[Math.max(0, Math.min(VITESSES.length - 1,
-                                                 i + (e.key === "]" ? 1 : -1)))]);
+      const i = SPEEDS.indexOf(speed);
+      setSpeed(SPEEDS[Math.max(0, Math.min(SPEEDS.length - 1,
+                                           i + (e.key === "]" ? 1 : -1)))]);
     }
   });
 
   /* ------------------------------------------------------------------ *
-   * Vitesse de lecture.
-   * Le pas d'image et les timecodes ne bougent pas : ils lisent currentTime,
-   * qui est indépendant du taux. Le choix est retenu dans le navigateur —
-   * c'est un confort de relecture, pas une donnée du projet, il n'a rien à
-   * faire dans review/<rendu>.json.
+   * Playback speed.
+   * The frame step and the timecodes don't move: they read currentTime,
+   * which is independent of the rate. The choice is remembered in the browser
+   * — it's a reviewing convenience, not project data, it has no business in
+   * review/<render>.json.
    * ------------------------------------------------------------------ */
-  const VITESSES = [0.5, 1, 1.25, 1.5, 2];
-  const CLE_VIT = "editingos.review.vitesse";
-  let vitesse = 1;
+  const SPEEDS = [0.5, 1, 1.25, 1.5, 2];
+  const SPEED_KEY = "editingos.review.speed";
+  let speed = 1;
   try {
-    const m = parseFloat(localStorage.getItem(CLE_VIT));
-    if (VITESSES.includes(m)) vitesse = m;
-  } catch (e) { /* navigation privée, données de site bloquées : on reste à 1× */ }
+    const m = parseFloat(localStorage.getItem(SPEED_KEY));
+    if (SPEEDS.includes(m)) speed = m;
+  } catch (e) { /* private browsing, site data blocked: we stay at 1× */ }
 
-  const boiteVit = document.getElementById("vit");
-  function poserVitesse(x) {
-    vitesse = x;
+  const speedBox = document.getElementById("vit");
+  function setSpeed(x) {
+    speed = x;
     v.playbackRate = x;
-    try { localStorage.setItem(CLE_VIT, String(x)); } catch (e) {}
-    [...boiteVit.children].forEach((b) => {
+    try { localStorage.setItem(SPEED_KEY, String(x)); } catch (e) {}
+    [...speedBox.children].forEach((b) => {
       b.classList.toggle("on", parseFloat(b.dataset.v) === x);
     });
-    majEtat();
+    updateState();
   }
-  VITESSES.forEach((x) => {
+  SPEEDS.forEach((x) => {
     const b = document.createElement("button");
     b.dataset.v = String(x);
-    b.textContent = (x === 1 ? "1" : String(x).replace(".", ",")) + "×";
-    b.addEventListener("click", () => poserVitesse(x));
-    boiteVit.appendChild(b);
+    b.textContent = String(x) + "×";
+    b.addEventListener("click", () => setSpeed(x));
+    speedBox.appendChild(b);
   });
-  // le taux est remis à chaque chargement : changer de rendu recrée la source
-  v.addEventListener("loadedmetadata", () => { v.playbackRate = vitesse; });
+  // the rate is reset on every load: switching renders recreates the source
+  v.addEventListener("loadedmetadata", () => { v.playbackRate = speed; });
   v.addEventListener("ratechange", () => {
-    // une extension ou un raccourci système peut le changer dans notre dos
-    if (v.playbackRate !== vitesse && VITESSES.includes(v.playbackRate)) poserVitesse(v.playbackRate);
+    // an extension or a system shortcut can change it behind our back
+    if (v.playbackRate !== speed && SPEEDS.includes(v.playbackRate)) setSpeed(v.playbackRate);
   });
 
   v.addEventListener("timeupdate", () => {
@@ -401,32 +401,32 @@
     if (v.duration) scrub.value = v.currentTime / v.duration * 1000;
   });
   scrub.addEventListener("input", () => { if (v.duration) v.currentTime = scrub.value / 1000 * v.duration; });
-  /* L'état du lecteur, écrit noir sur blanc : une frame noire ne doit jamais
-     pouvoir passer pour un échec de chargement. */
-  function majEtat() {
+  /* The player's state, spelled out: a black frame must never be able to pass
+     for a load failure. */
+  function updateState() {
     const el = document.getElementById("vstate");
     if (!el || !v.duration) return;
     const s = Math.floor(v.duration);
-    const reste = v.duration / vitesse;
-    el.textContent = "prêt · " + String(Math.floor(s / 60)).padStart(2, "0") + ":" +
+    const left = v.duration / speed;
+    el.textContent = "ready · " + String(Math.floor(s / 60)).padStart(2, "0") + ":" +
       String(s % 60).padStart(2, "0") + " · " + Math.round(v.duration * FPS) + " frames · " +
       v.videoWidth + "×" + v.videoHeight +
-      // ce que la vitesse fait GAGNER, en clair : c'est la seule raison de la
-      // proposer, autant l'afficher
-      (vitesse === 1 ? "" : " · à " + String(vitesse).replace(".", ",") + "× : " +
-        String(Math.floor(reste / 60)).padStart(2, "0") + ":" +
-        String(Math.floor(reste % 60)).padStart(2, "0"));
+      // what the speed SAVES, in plain terms: it's the only reason to offer it,
+      // so show it
+      (speed === 1 ? "" : " · at " + String(speed) + "× : " +
+        String(Math.floor(left / 60)).padStart(2, "0") + ":" +
+        String(Math.floor(left % 60)).padStart(2, "0"));
   }
-  v.addEventListener("loadedmetadata", () => { majEtat(); render(); });
+  v.addEventListener("loadedmetadata", () => { updateState(); render(); });
   v.addEventListener("error", () => {
     const el = document.getElementById("vstate");
-    if (el) el.textContent = "vidéo illisible — voir la console";
+    if (el) el.textContent = "unreadable video — see the console";
   });
 
-  /* L'en-tête du message copié identifie le fichier commenté, pas seulement le
-     projet. Sur un projet qui porte onze livrables — les publicités du webinaire
-     en sont là — « voici mes retours » ne dit pas sur quelle vidéo, ni sur
-     quelle version. Sans ça, le montage se fait sur le mauvais fichier. */
+  /* The copied message's header identifies the commented file, not just the
+     project. On a project carrying eleven deliverables — the webinar ads are
+     there — "here's my feedback" doesn't say which video, nor which version.
+     Without it, the editing is done on the wrong file. */
   function currentRender() {
     const proj = DATA.projects.find((p) => p.slug === project);
     return (proj && proj.renders.find((r) => r.name === renderFile)) || null;
@@ -438,15 +438,15 @@
     const many = proj && proj.deliverableCount > 1;
     const dur = v.duration && isFinite(v.duration) ? v.duration : 0;
     const head = [
-      "RETOURS REVIEW",
-      "Projet    : " + project,
-      many && r ? "Livrable  : " + r.deliverable +
-        "  (ce projet en porte " + proj.deliverableCount + ")" : null,
-      "Fichier   : renders/" + renderFile,
-      r ? "Chemin    : " + r.path : null,
-      "Format    : " + (v.videoWidth ? v.videoWidth + "×" + v.videoHeight + " · " : "") +
+      "REVIEW FEEDBACK",
+      "Project     : " + project,
+      many && r ? "Deliverable : " + r.deliverable +
+        "  (this project carries " + proj.deliverableCount + ")" : null,
+      "File        : renders/" + renderFile,
+      r ? "Path        : " + r.path : null,
+      "Format      : " + (v.videoWidth ? v.videoWidth + "×" + v.videoHeight + " · " : "") +
         FPS + " fps" + (dur ? " · " + fmt(dur) + " (" + Math.round(dur * FPS) + " frames)" : ""),
-      "Retours   : " + items.length,
+      "Notes       : " + items.length,
     ].filter(Boolean).join("\n");
     return head + "\n\n" +
       items.map((it) => fmt(it.t) + " · f" + String(Math.round(it.t * FPS)).padStart(3, "0") +
@@ -472,12 +472,12 @@
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
-    a.download = "retours-" + project + "-" + renderFile.replace(/\.(mp4|webm|mov)$/i, "") + ".json";
+    a.download = "feedback-" + project + "-" + renderFile.replace(/\.(mp4|webm|mov)$/i, "") + ".json";
     a.click();
   });
-  /* Envoyer au monteur : le hub sauvegarde la composition, confie les retours à
-     un agent qui l'édite, puis relance lint + rendu + vérification. On suit
-     l'avancement ici même — le log complet reste sur la page du projet. */
+  /* Send to the editor: the hub snapshots the composition, hands the feedback
+     to an agent that edits it, then re-runs lint + render + verification. You
+     follow the progress right here — the full log stays on the project page. */
   const sendBtn = document.getElementById("send");
   const sendState = document.getElementById("sendstate");
   let pollTimer = null;
@@ -492,7 +492,7 @@
       .then((j) => {
         const last = (j.lines || []).filter((l) => l.trim()).slice(-1)[0] || "";
         if (j.status === "running") {
-          showSend("<b>" + j.stepLabel + "</b> — étape " + (j.step + 1) + "/" + j.stepCount +
+          showSend("<b>" + j.stepLabel + "</b> — step " + (j.step + 1) + "/" + j.stepCount +
             "<br><span style='font-family:ui-monospace,monospace;font-size:11px'>" +
             last.replace(/[<>&]/g, "") + "</span>");
           pollTimer = setTimeout(() => pollEditor(id), 1500);
@@ -500,30 +500,30 @@
         }
         sendBtn.disabled = false;
         if (j.status === "done") {
-          showSend("<b>Nouvelle version prête.</b> Recharge la liste des rendus pour la relire.");
+          showSend("<b>New version ready.</b> Reload the render list to review it.");
           fetch("/api/reviews").then((r) => r.json()).then((data) => {
             DATA = data;
             const f = fillRenders(project);
             loadRender(project, f);
           });
         } else {
-          /* Le brief est écrit sur le disque avant même que l'agent démarre :
-             si le montage automatique échoue, il reste toujours le chemin d'un
-             fichier prêt à coller dans une conversation. */
-          showSend("Le monteur s'est arrêté (" + j.status + "). Le détail est sur la page du projet." +
-            (lastBrief ? "<br>Le brief est prêt : <b>" + lastBrief + "</b>" : ""));
+          /* The brief is written to disk before the agent even starts: if the
+             automatic editing fails, there's still the path of a file ready to
+             paste into a conversation. */
+          showSend("The editor stopped (" + j.status + "). The detail is on the project page." +
+            (lastBrief ? "<br>The brief is ready: <b>" + lastBrief + "</b>" : ""));
         }
       })
-      .catch(() => { sendBtn.disabled = false; showSend("Suivi interrompu — voir la page du projet."); });
+      .catch(() => { sendBtn.disabled = false; showSend("Tracking interrupted — see the project page."); });
   }
 
   if (sendBtn) sendBtn.addEventListener("click", () => {
-    if (!items.length) { showSend("Aucun retour à envoyer."); return; }
-    if (!confirm("Envoyer " + items.length + " retour(s) au monteur ?\n\n" +
-      "Il va modifier la composition, puis le hub rendra la version suivante. " +
-      "La composition est sauvegardée dans .backup/ avant toute modification.")) return;
+    if (!items.length) { showSend("No feedback to send."); return; }
+    if (!confirm("Send " + items.length + " note(s) to the editor?\n\n" +
+      "It will modify the composition, then the hub will render the next version. " +
+      "The composition is snapshotted into .backup/ before any change.")) return;
     sendBtn.disabled = true;
-    showSend("Envoi…");
+    showSend("Sending…");
     fetch("/api/run", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -531,15 +531,15 @@
     })
       .then((r) => r.json().then((b) => ({ ok: r.ok, b })))
       .then(({ ok, b }) => {
-        if (!ok) { sendBtn.disabled = false; showSend(b.error || "Envoi refusé."); return; }
+        if (!ok) { sendBtn.disabled = false; showSend(b.error || "Send refused."); return; }
         lastBrief = b.brief || null;
         pollEditor(b.job.id);
       })
-      .catch((e) => { sendBtn.disabled = false; showSend("Envoi impossible : " + e.message); });
+      .catch((e) => { sendBtn.disabled = false; showSend("Send failed: " + e.message); });
   });
 
   document.getElementById("clear").addEventListener("click", () => {
-    if (confirm("Effacer tous les retours ?")) { items = []; save(); render(); }
+    if (confirm("Clear all feedback?")) { items = []; save(); render(); }
   });
 
   render();

@@ -1,14 +1,14 @@
 #!/bin/bash
-# Lanceur double-cliquable du hub Editing OS (macOS).
-# Démarre le serveur s'il ne tourne pas déjà, puis ouvre le hub dans Chrome.
-# Laisser cette fenêtre de Terminal ouverte : c'est elle qui fait tourner le hub.
+# Double-clickable launcher for the Editing OS hub (macOS).
+# Starts the server if it isn't already running, then opens the hub in Chrome.
+# Leave this Terminal window open: it's what runs the hub.
 cd "$(dirname "$0")/.." || exit 1
 
 PORT=4200
 if curl -s -o /dev/null --max-time 2 "http://localhost:$PORT/api/state"; then
-  echo "Le hub tourne déjà sur le port $PORT."
+  echo "The hub is already running on port $PORT."
 else
-  echo "Démarrage du hub…"
+  echo "Starting the hub…"
   pnpm run os &
   for i in $(seq 1 40); do
     curl -s -o /dev/null --max-time 1 "http://localhost:$PORT/api/state" && break
@@ -18,6 +18,6 @@ fi
 
 open "http://localhost:$PORT/"
 echo
-echo "Hub ouvert sur http://localhost:$PORT/"
-echo "Ferme cette fenêtre pour arrêter le hub."
+echo "Hub open at http://localhost:$PORT/"
+echo "Close this window to stop the hub."
 wait

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Editing OS — système visuel
-   Charte le créateur : jaune #FFD935, navy #02060F, Garet, Instrument Serif italic.
-   Neutres teintés vers le navy (hue 265) — jamais de gris pur.
+   Editing OS — visual system
+   The creator's style guide: jaune #FFD935, navy #02060F, Garet, Instrument Serif italic.
+   Neutrals tinted toward navy (hue 265) — never pure grey.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @font-face { font-family: "Garet"; font-weight: 400; font-display: swap; src: url("fonts/Garet-Regular.woff2") format("woff2"); }
@@ -12,8 +12,8 @@
 
 :root {
   /* — surfaces ————————————————————————————————————————————————
-     Sombre parce que le contenu est du média : on regarde des rendus vidéo et
-     des cartes animées, et un fond clair autour d'un lecteur fausse la
+     Dark because the content is media: you watch video renders and animated
+     cards, and a light background around a player throws off the
      perception des couleurs du montage. */
   --bg:            oklch(0.145 0.012 265);
   --bg-raise:      oklch(0.181 0.014 265);
@@ -29,8 +29,8 @@
   --text-faint: oklch(0.545 0.016 265);
 
   /* — accent ————————————————————————————————————————————————
-     Le jaune de la marque, et lui seul. Actions primaires, sélection courante,
-     indicateurs d'état. Jamais en décoration : il reste sous 10% de la surface. */
+     The brand yellow, and it alone. Primary actions, current selection,
+     status indicators. Never as decoration: it stays under 10% of the surface. */
   --accent:       oklch(0.885 0.166 92);
   --accent-hover: oklch(0.925 0.152 92);
   --accent-dim:   oklch(0.62 0.115 92);
@@ -38,7 +38,7 @@
   --accent-glow:  oklch(0.885 0.166 92 / 0.28);
   --on-accent:    oklch(0.19 0.014 265);
 
-  /* — états ———————————————————————————————————————————————— */
+  /* — states ———————————————————————————————————————————————— */
   --ok:    oklch(0.78 0.14 155);
   --warn:  oklch(0.82 0.14 75);
   --err:   oklch(0.68 0.19 25);
@@ -47,7 +47,7 @@
   --warn-weak: oklch(0.82 0.14 75 / 0.14);
   --err-weak:  oklch(0.68 0.19 25 / 0.14);
 
-  /* alias hérités du thème précédent */
+  /* aliases inherited from the previous theme */
   --amber: var(--warn);
   --grey:  var(--text-faint);
   --red:   var(--err);
@@ -63,8 +63,8 @@
 
   /* — typo ————————————————————————————————————————————————
      Garet porte l'interface : c'est sa police de marque, et c'est une
-     grotesque, donc lisible en labels et en données. Instrument Serif italique
-     est réservé aux titres de vue — le seul moment éditorial. */
+     grotesque, so legible in labels and data. Instrument Serif italic is
+     reserved for view titles — the only editorial moment. */
   --font:  "Garet", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono:  "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
@@ -79,7 +79,7 @@
   --track-wide:   0.14em;
 
   /* — mouvement ————————————————————————————————————————————
-     150–220 ms, ease-out exponentiel. Le mouvement dit un changement d'état,
+     150–220 ms, exponential ease-out. Motion says a state change,
      rien d'autre. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 150ms var(--ease);
@@ -299,7 +299,7 @@ button { font-family: inherit; }
   text-transform: uppercase; letter-spacing: 0.07em;
 }
 .summary-cell .sub { font-size: 11.5px; color: var(--text-dim); }
-/* Le geste vit dans la tuile qui annonce le volume, pas trois écrans plus loin. */
+/* The gesture lives in the tile that announces the volume, not three screens away. */
 .summary-cell .cell-act {
   align-self: flex-start;
   margin-top: 1px;
@@ -423,8 +423,8 @@ button { font-family: inherit; }
 
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .card-name { font-size: 15.5px; font-weight: 650; line-height: 1.25; }
-/* La date du tournage, à la place du slug : le titre EST le slug embelli, les
-   afficher tous les deux revenait à écrire deux fois la même chose. */
+/* The shoot date, in place of the slug: the title IS the prettified slug, showing
+   both meant writing the same thing twice. */
 .card-date { font-size: 11.5px; color: var(--text-faint); margin-top: 3px; }
 .card-badges { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
 
@@ -781,10 +781,10 @@ button { font-family: inherit; }
 .rev-btn:hover { border-color: var(--link, #4db4f0); }
 .rev-btn.primary { background: var(--link, #4db4f0); color: #05080f; border-color: transparent; }
 
-/* la review montée dans le hub : elle occupe ce qui reste de la fenêtre */
-/* La review EST la page : elle prend ce qui reste de la fenêtre. 190px de
-   marge, c'était l'ancien en-tête ; il a maigri, et sur un portable la vidéo
-   se retrouvait à 230px de haut pour rien. */
+/* the review mounted in the hub: it occupies what's left of the window */
+/* The review IS the page: it takes what's left of the window. 190px of
+   margin was the old header; it slimmed down, and on a laptop the video
+   ended up 230px tall for nothing. */
 .rev-frame {
   height: calc(100vh - 132px);
   min-height: 380px;
@@ -830,9 +830,9 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
 .play-dot { color: var(--link, #4db4f0); font-size: 10px; margin-right: 8px; }
 
 /* ── Un style : ses cartes en preview live ─────────────────────────────────
-   La vignette a une largeur FIXE (320px) et l'échelle en découle (320/1920).
-   Une grille fluide donnerait une largeur variable donc une échelle fausse :
-   l'iframe déborderait et la carte serait recadrée au lieu d'être réduite. */
+   The thumbnail has a FIXED width (320px) and the scale follows from it (320/1920).
+   A fluid grid would give a variable width, so a wrong scale: the iframe would
+   overflow and the card would be cropped instead of scaled down. */
 .style-row.link { text-decoration: none; color: inherit; cursor: pointer; }
 .style-row.link:hover { background: var(--bg-card-hover); }
 .style-row.link:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--radius-sm); }
@@ -843,7 +843,7 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
 }
 .cardp-sec .tnum { color: var(--text-dim); margin-left: 8px; }
 
-/* flex plutôt que grid : un style peut mélanger des cartes 16:9 (320px) et
+/* flex rather than grid: a style can mix 16:9 cards (320px) and
    des cartes 9:16 (180px), le flux s'adapte aux deux largeurs */
 .cardp-grid {
   display: flex; flex-wrap: wrap;
@@ -866,11 +866,11 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
   transform: scale(0.1666667); transform-origin: top left;
   pointer-events: none;
 }
-/* les cartes reels 9:16 (1080x1920) : vignette verticale, même échelle */
+/* the 9:16 reel cards (1080x1920): vertical thumbnail, same scale */
 .cardp.vert { width: 180px; }
 .cardp-thumb.vert { width: 180px; height: 320px; }
 .cardp-thumb.vert iframe { width: 1080px; height: 1920px; }
-/* tant que la preview n'est pas montée, une ardoise plutôt qu'un trou noir */
+/* until the preview is mounted, a slate rather than a black hole */
 .cardp-thumb::after {
   content: ""; position: absolute; inset: 0;
   background: repeating-linear-gradient(115deg,
@@ -888,13 +888,13 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
 
 
 /* ═══ Finition ══════════════════════════════════════════════════════════════
-   Ce hub n'est pas un panneau SaaS générique : c'est l'atelier.
+   This hub is not a generic SaaS panel: it's the studio.
    Il porte sa charte — Garet pour l'interface, Instrument Serif italique pour
-   les titres de vue (le seul moment éditorial), son jaune comme unique accent. */
+   the view titles (the only editorial moment), its jaune as the sole accent. */
 
 body { font-family: var(--font); font-size: var(--step-0); letter-spacing: -0.005em; }
 
-/* — la barre : posée sur le fond, pas flottante — */
+/* — the bar: set on the background, not floating — */
 .topbar {
   background: color-mix(in oklab, var(--bg) 88%, transparent);
   backdrop-filter: blur(14px);
@@ -909,7 +909,7 @@ body { font-family: var(--font); font-size: var(--step-0); letter-spacing: -0.00
 .nav-link.active { color: var(--on-accent); background: var(--accent); font-weight: 700; }
 .nav-link:focus-visible { outline: none; box-shadow: var(--focus); }
 
-/* — le titre de vue : le moment éditorial — */
+/* — the view title: the editorial moment — */
 .view-title {
   font-family: var(--serif); font-style: italic; font-weight: 400;
   font-size: var(--step-4); line-height: 1.05; letter-spacing: 0;
@@ -918,14 +918,14 @@ body { font-family: var(--font); font-size: var(--step-0); letter-spacing: -0.00
 .view-sub { color: var(--text-dim); font-size: var(--step-0); margin-top: 4px; max-width: 68ch; }
 .view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 
-/* — les libellés de section : le contrepoint, en capitales espacées — */
+/* — the section labels: the counterpoint, in spaced capitals — */
 .panel-head h2, .cardp-sec {
   font-family: var(--font); font-weight: 700;
   letter-spacing: var(--track-wide); text-transform: uppercase;
   font-size: var(--step--1); color: var(--text-faint);
 }
 
-/* — un accent, et une seule règle : il marque, il ne décore pas — */
+/* — one accent, and one rule: it marks, it doesn't decorate — */
 a { color: var(--accent); }
 .rev-btn {
   border-color: var(--line); color: var(--text);
@@ -938,21 +938,21 @@ a { color: var(--accent); }
 .rev-btn.primary:hover { background: var(--accent-hover); color: var(--on-accent); }
 .rev-btn:disabled, .rev-btn[aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 
-/* — cartes : une élévation, pas trois — */
+/* — cards: one elevation, not three — */
 .card, .rev-card, .cardp, .panel {
   background: var(--bg-card); border-color: var(--line-soft);
 }
 .card:hover, .rev-card:hover { border-color: var(--line); background: var(--bg-card-hover); }
 .rev-card { transition: border-color var(--fast), background var(--fast); }
 
-/* — chiffres alignés partout où on compare — */
+/* — figures aligned wherever you compare — */
 .tnum { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: var(--step--1); }
 
 /* — le lecteur — */
 .player-box { box-shadow: var(--shadow-pop); border-color: var(--line); }
 .player-back { backdrop-filter: blur(3px); }
 
-/* — accessibilité : un focus visible partout, et le mouvement se coupe — */
+/* — accessibility: a visible focus everywhere, and motion is cut — */
 :focus-visible { outline: none; box-shadow: var(--focus); }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -960,10 +960,10 @@ a { color: var(--accent); }
 
 
 /* ═══ Discipline de l'accent ═════════════════════════════════════════════════
-   L'accent marque, il ne tapisse pas. Une étape terminée est un fait acquis,
+   The accent marks, it doesn't wallpaper. A finished stage is a settled fact,
    pas une alerte : elle se lit en neutre clair. Le jaune reste pour ce qui
-   demande une décision ou signale où on est — nav active, action primaire,
-   étape en cours, sélection. Sans ça, dix pastilles jaunes par carte et plus
+   asks for a decision or signals where you are — active nav, primary action,
+   stage in progress, selection. Without this, ten yellow pills per card and no
    rien ne ressort. */
 .seg.done {
   background: color-mix(in oklab, var(--text) 82%, var(--accent) 18%);
@@ -974,29 +974,29 @@ a { color: var(--accent); }
 .chip.done { background: color-mix(in oklab, var(--text) 82%, var(--accent) 18%); }
 .dot.ok { background: var(--ok); }
 
-/* l'étape en cours, elle, mérite le jaune plein */
+/* the stage in progress, though, deserves the full jaune */
 .seg.current, .chip.current {
   background: var(--accent); border-color: transparent;
   box-shadow: 0 0 0 3px var(--accent-weak);
 }
 .seg.current .seg-code { color: var(--on-accent); }
 
-/* le proxy reste en pointillés, mais en neutre : c'est une nuance, pas un cap */
+/* the proxy stays dashed, but neutral: it's a nuance, not a milestone */
 .seg.proxy { border-color: var(--text-faint); }
 .seg.proxy .seg-code { color: var(--text-dim); }
 
-/* les focus héritent du token, plus d'outline cyan codé en dur */
+/* focus states inherit the token, no more hard-coded cyan outline */
 .nav-link:focus-visible, .btn:focus-visible, .select:focus-visible,
 .toggle input:focus-visible + .box, .card:focus-visible {
   outline: none; box-shadow: var(--focus);
 }
 
 /* ── Une carte en grand ─────────────────────────────────────────────────────
-   L'overlay rejoue l'animation depuis le début : on vient la regarder, pas
-   tomber au milieu. La scène est dimensionnée en JS (la carte fait 1920x1080,
-   on la met à l'échelle de la fenêtre), le CSS ne fait que la contenir. */
+   The overlay replays the animation from the start: you come to watch it, not
+   drop into the middle. The stage is sized in JS (the card is 1920x1080,
+   scaled to the window); the CSS only contains it. */
 .card-box { max-width: none; }
-/* centrée : une carte 9:16 est plus étroite que l'en-tête de la modale */
+/* centered: a 9:16 card is narrower than the modal's header */
 .card-stage { position: relative; overflow: hidden; background: var(--bg-inset); margin: 0 auto; }
 .card-stage iframe {
   position: absolute; top: 0; left: 0;
@@ -1020,10 +1020,10 @@ button.cardp-thumb:focus-visible { box-shadow: var(--focus); }
   pointer-events: none;
 }
 
-/* ── Ta charte vs les références ────────────────────────────────────────────
-   Le style maison n'est pas une référence parmi d'autres : c'est celui avec
+/* ── Your style guide vs the references ────────────────────────────────────────────
+   The house style is not one reference among others: it's the one you
    lequel on monte. Il a son propre panneau, une surface plus claire et une
-   étiquette. Pas de filet coloré sur le bord : le contraste de surface suffit
+   label. No colored rule on the edge: the surface contrast is enough
    et se lit mieux. */
 .house-panel {
   background: color-mix(in oklab, var(--bg-card) 88%, var(--accent) 12%);
@@ -1045,7 +1045,7 @@ button.cardp-thumb:focus-visible { box-shadow: var(--focus); }
 
 /* ── Groupes repliables ────────────────────────────────────────────────────
    <details> natif : l'affordance est connue, elle marche au clavier et sans
-   JS. Pas de faux accordéon maison. */
+   JS. No homegrown fake accordion. */
 details.grp { border-top: 1px solid var(--line-soft); }
 details.grp:first-of-type { border-top: 0; }
 
@@ -1056,7 +1056,7 @@ details.grp:first-of-type { border-top: 0; }
   transition: color var(--fast);
 }
 .grp-head::-webkit-details-marker { display: none; }
-/* le chevron, tourné à l'ouverture */
+/* the chevron, rotated when open */
 .grp-head::before {
   content: ""; flex: none;
   width: 7px; height: 7px; margin-right: 2px;
@@ -1083,10 +1083,9 @@ details.grp[open] .grp-head::before { transform: rotate(45deg); }
 details.grp .cardp-grid { padding: 4px 0 24px; }
 
 /* ── Variantes ─────────────────────────────────────────────────────────────
-   Une variante est une déclinaison générée d'une carte de base : elles font la
-   moitié de la bibliothèque et se ressemblent par construction. Un liseré
-   discret les signale, un interrupteur les écarte du regard. Rien n'est
-   supprimé : c'est un filtre d'affichage. */
+   A variant is a generated spin on a base card: they're half the library and
+   look alike by construction. A discreet border flags them, a switch sets them
+   aside visually. Nothing is deleted: it's a display filter. */
 .cardp.variant .cardp-id::before {
   content: "variante";
   display: inline-block; margin-right: 7px;
@@ -1100,7 +1099,7 @@ body.hide-variants .cardp.variant { display: none; }
 /* ── Vignette de carte ─────────────────────────────────────────────────────
    Le dernier rendu, en image. Les reels sont verticaux et les tutos 16:9 :
    on ne recadre donc pas (object-fit: contain), et on remplit le vide avec la
-   même image, floutée — ça donne un bloc de hauteur constante sans jamais
+   same image, blurred — it gives a constant-height block without ever
    couper un visage. */
 .card-thumb {
   position: relative;
@@ -1141,16 +1140,16 @@ body.hide-variants .cardp.variant { display: none; }
   background: repeating-linear-gradient(135deg, var(--bg-inset) 0 10px, transparent 10px 20px);
 }
 .card-thumb.broken img { display: none; }
-.card-thumb.broken::after { content: "aperçu indisponible"; color: var(--text-faint); font-size: 12px; }
+.card-thumb.broken::after { content: "preview unavailable"; color: var(--text-faint); font-size: 12px; }
 
-/* ── Tête de la page projet : le rendu, puis la review ─────────────────────
-   Avant, il fallait passer par une entrée de menu séparée pour relire une
-   vidéo. Le rendu vit ici, avec le bouton qui mène à la review. */
+/* ── Project page header: the render, then the review ─────────────────────
+   Before, you had to go through a separate menu entry to review a video.
+   The render lives here, with the button that leads to the review. */
 .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr); gap: 0; overflow: hidden; }
 .hero-video { background: #000; display: flex; align-items: center; justify-content: center; min-height: 320px; }
 .hero-video video { width: 100%; max-height: 420px; display: block; object-fit: contain; background: #000; }
-/* Un reel vertical fait une colonne vidéo très haute : on centre le bloc
-   d'infos en face plutôt que de le coller en haut avec 300 px de vide. */
+/* A vertical reel makes a very tall video column: we center the info block
+   opposite it rather than sticking it to the top with 300 px of void. */
 .hero-side { padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; border-left: 1px solid var(--line-soft); }
 .hero-label {
   font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
@@ -1210,9 +1209,9 @@ body.hide-variants .cardp.variant { display: none; }
 .panel-head #prune-btn { margin-left: auto; }
 
 /* ── État d'un projet ──────────────────────────────────────────────────────
-   Remplace le rail des 9 étapes sur la grille : sur la page d'accueil on
-   cherche « où en est cette vidéo », pas quel agent a écrit quel fichier. Le
-   rail détaillé reste sur la page projet, avec ses preuves sur disque. */
+   Replaces the 9-stage rail on the grid: on the home page you look for
+   "where is this video at", not which agent wrote which file. The detailed
+   rail stays on the project page, with its on-disk evidence. */
 .state {
   font-size: 11px; font-weight: 650; letter-spacing: 0.01em;
   padding: 3px 9px; border-radius: 999px;
@@ -1228,7 +1227,7 @@ body.hide-variants .cardp.variant { display: none; }
 
 /* ── Actions du pipeline ───────────────────────────────────────────────────
    Le hub lance les commandes et montre leur sortie. Le log est monospace et
-   borné en hauteur : on veut voir défiler, pas relire un terminal entier. */
+   bounded in height: you want to see it scroll, not re-read a whole terminal. */
 .act-groups { padding: 4px 0 6px; }
 .act-group { padding: 12px 18px 14px; }
 .act-group + .act-group { border-top: 1px solid var(--line-soft); }
@@ -1238,7 +1237,7 @@ body.hide-variants .cardp.variant { display: none; }
   color: var(--text-dim); font-weight: 650;
 }
 .act-group-sub { font-size: 11.5px; color: var(--text-faint); }
-/* bouton à gauche, ce qu'il fait à droite : on lit la ligne, pas l'étiquette */
+/* button on the left, what it does on the right: you read the line, not the label */
 .act-item {
   display: grid; grid-template-columns: 190px minmax(0, 1fr);
   gap: 14px; align-items: start; padding: 5px 0;
@@ -1295,8 +1294,8 @@ body.hide-variants .cardp.variant { display: none; }
 }
 
 /* ── Livrables ─────────────────────────────────────────────────────────────
-   Un projet est un tournage, pas une vidéo : d'un rush sortent quatre
-   publicités, d'une vidéo longue plusieurs verticaux. Chacun a son historique
+   A project is a shoot, not a video: from one rush come four ads, from one
+   long video several verticals. Each has its own history
    de versions, et le rangement des rendus se fait livrable par livrable. */
 .dlv-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; }
 .dlv {
@@ -1326,10 +1325,10 @@ body.hide-variants .cardp.variant { display: none; }
 .view-head.compact .view-title { font-size: 22px; }
 
 /* ── Review plein cadre ────────────────────────────────────────────────────
-   La review occupe tout ce que la fenêtre laisse sous la barre du haut. Elle
-   n'a pas de titre à elle : le projet est déjà écrit à l'intérieur, et chaque
-   ligne posée au-dessus était prise sur la hauteur de la vidéo. Les deux liens
-   flottent par-dessus le cadre plutôt que de lui voler une bande. */
+   The review occupies everything the window leaves under the top bar. It has
+   no title of its own: the project is already written inside, and every line
+   placed above was taken from the video's height. The two links float over
+   the frame rather than stealing a strip from it. */
 .view.review-page { padding-bottom: 0; }
 .rev-full {
   position: relative;
@@ -1352,10 +1351,10 @@ body.hide-variants .cardp.variant { display: none; }
 }
 .rev-float .rev-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-/* ── Studio HyperFrames embarqué ───────────────────────────────────────────
-   Le hub n'a pas d'éditeur à lui : il ouvre le Studio du projet et le monte en
-   plein cadre. Les liens de retour flottent par-dessus plutôt que de lui voler
-   une bande — la place, ici, appartient à l'outil. */
+/* ── Embedded HyperFrames Studio ───────────────────────────────────────────
+   The hub has no editor of its own: it opens the project's Studio and mounts
+   it full-frame. The back links float over it rather than stealing a strip —
+   the space here belongs to the tool. */
 .std-root {
   position: relative;
   height: calc(100vh - 92px);
@@ -1417,9 +1416,9 @@ body.hide-variants .cardp.variant { display: none; }
 .panel-head #prune-btn { margin-left: auto; }
 
 /* ── État d'un projet ──────────────────────────────────────────────────────
-   Remplace le rail des 9 étapes sur la grille : sur la page d'accueil on
-   cherche « où en est cette vidéo », pas quel agent a écrit quel fichier. Le
-   rail détaillé reste sur la page projet, avec ses preuves sur disque. */
+   Replaces the 9-stage rail on the grid: on the home page you look for
+   "where is this video at", not which agent wrote which file. The detailed
+   rail stays on the project page, with its on-disk evidence. */
 .state {
   font-size: 11px; font-weight: 650; letter-spacing: 0.01em;
   padding: 3px 9px; border-radius: 999px;
@@ -1435,7 +1434,7 @@ body.hide-variants .cardp.variant { display: none; }
 
 /* ── Actions du pipeline ───────────────────────────────────────────────────
    Le hub lance les commandes et montre leur sortie. Le log est monospace et
-   borné en hauteur : on veut voir défiler, pas relire un terminal entier. */
+   bounded in height: you want to see it scroll, not re-read a whole terminal. */
 .act-groups { padding: 4px 0 6px; }
 .act-group { padding: 12px 18px 14px; }
 .act-group + .act-group { border-top: 1px solid var(--line-soft); }
@@ -1445,7 +1444,7 @@ body.hide-variants .cardp.variant { display: none; }
   color: var(--text-dim); font-weight: 650;
 }
 .act-group-sub { font-size: 11.5px; color: var(--text-faint); }
-/* bouton à gauche, ce qu'il fait à droite : on lit la ligne, pas l'étiquette */
+/* button on the left, what it does on the right: you read the line, not the label */
 .act-item {
   display: grid; grid-template-columns: 190px minmax(0, 1fr);
   gap: 14px; align-items: start; padding: 5px 0;
@@ -1502,8 +1501,8 @@ body.hide-variants .cardp.variant { display: none; }
 }
 
 /* ── Livrables ─────────────────────────────────────────────────────────────
-   Un projet est un tournage, pas une vidéo : d'un rush sortent quatre
-   publicités, d'une vidéo longue plusieurs verticaux. Chacun a son historique
+   A project is a shoot, not a video: from one rush come four ads, from one
+   long video several verticals. Each has its own history
    de versions, et le rangement des rendus se fait livrable par livrable. */
 .dlv-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; }
 .dlv {
@@ -1533,10 +1532,10 @@ body.hide-variants .cardp.variant { display: none; }
 .view-head.compact .view-title { font-size: 22px; }
 
 /* ── Review plein cadre ────────────────────────────────────────────────────
-   La review occupe tout ce que la fenêtre laisse sous la barre du haut. Elle
-   n'a pas de titre à elle : le projet est déjà écrit à l'intérieur, et chaque
-   ligne posée au-dessus était prise sur la hauteur de la vidéo. Les deux liens
-   flottent par-dessus le cadre plutôt que de lui voler une bande. */
+   The review occupies everything the window leaves under the top bar. It has
+   no title of its own: the project is already written inside, and every line
+   placed above was taken from the video's height. The two links float over
+   the frame rather than stealing a strip from it. */
 .view.review-page { padding-bottom: 0; }
 .rev-full {
   position: relative;
@@ -1560,10 +1559,10 @@ body.hide-variants .cardp.variant { display: none; }
 .rev-float .rev-btn:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ── Retouche visuelle ─────────────────────────────────────────────────────
-   Trois colonnes : la scène (étroite, le format est vertical), la timeline (qui
-   récupère la largeur perdue) et l'inspecteur. Copier la proportion CapCut —
-   scène géante, timeline en bandeau — n'aurait aucun sens ici : en 9:16 c'est la
-   LARGEUR qui est gaspillée, pas la hauteur. */
+   Three columns: the stage (narrow, the format is vertical), the timeline
+   (which reclaims the lost width) and the inspector. Copying the CapCut
+   proportions — giant stage, timeline as a strip — would make no sense here:
+   in 9:16 it's the WIDTH that's wasted, not the height. */
 .ed-root { display: flex; flex-direction: column; height: calc(100vh - 92px); min-height: 460px; }
 .ed-head {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -1586,8 +1585,8 @@ body.hide-variants .cardp.variant { display: none; }
                     linear-gradient(45deg, #0a0d14 25%, transparent 25%, transparent 75%, #0a0d14 75%);
   background-size: 24px 24px; background-position: 0 0, 12px 12px;
 }
-/* l'iframe garde sa taille réelle et c'est le conteneur qui la met à
-   l'échelle : les coordonnées restent celles de la composition */
+/* the iframe keeps its real size and the container scales it: the
+   coordinates stay those of the composition */
 .ed-scaler { position: relative; }
 .ed-scaler iframe { border: 0; display: block; background: #000; transform: scale(var(--s, 1)); transform-origin: top left; }
 .ed-box {
@@ -1597,8 +1596,8 @@ body.hide-variants .cardp.variant { display: none; }
 }
 .ed-box.dragging { cursor: grabbing; background: var(--accent-weak); }
 
-/* le transport est collé sous l'image, pas dans la barre du haut : on regarde
-   l'image, la main reste au même endroit */
+/* the transport is stuck under the image, not in the top bar: you watch the
+   image, your hand stays in the same place */
 .ed-transport {
   display: flex; align-items: center; gap: 6px; padding: 8px 10px;
   background: var(--bg-raise); border-top: 1px solid var(--line);
@@ -1641,7 +1640,7 @@ body.hide-variants .cardp.variant { display: none; }
 }
 .tl-block:hover { border-color: var(--accent-dim); }
 .tl-block.is-sel { border-color: var(--accent); background: var(--accent-weak); box-shadow: 0 0 12px var(--accent-glow); }
-/* fantôme = animation GSAP, sans data-start : on la montre, on ne la déplace pas */
+/* ghost = GSAP animation, no data-start: we show it, we don't move it */
 .tl-block.is-ghost { border-style: dashed; background: transparent; }
 .tl-block.is-shot { border-radius: 3px; background: var(--text-faint); border-color: transparent; }
 .tl-lb {
@@ -1701,7 +1700,7 @@ body.hide-variants .cardp.variant { display: none; }
 }
 .ed-note code { font-family: var(--mono); font-size: 11px; }
 .ed-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-dim); }
-/* la pile : ce qui est à l'écran à cet instant, du dessus vers le dessous */
+/* the stack: what's on screen at this instant, top to bottom */
 .ed-pile { display: flex; flex-direction: column; gap: 3px; }
 .ed-pile-row {
   display: flex; gap: 8px; align-items: baseline; text-align: left;
@@ -1714,7 +1713,7 @@ body.hide-variants .cardp.variant { display: none; }
 
 @media (max-width: 1100px) { .ed-body { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); } .ed-panel { display: none; } }
 
-/* le repère devient une poignée : on attrape l'élément et on le déplace */
+/* the marker becomes a handle: you grab the element and move it */
 .ed-box { pointer-events: auto; cursor: grab; }
 .ed-box.dragging { cursor: grabbing; background: var(--accent-weak); }
 .lane-grp .tl-block { background: transparent; border-color: var(--line); border-style: dotted; }
