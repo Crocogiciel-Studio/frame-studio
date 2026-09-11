@@ -79,8 +79,9 @@ Three saturated colors, not one more. Everything else is neutral.
 comparisons, segment markers). Charcoal carries the 3D screen work. Moving from one to the
 other is a hard cut, never a fade.
 
-> Note for the creator: his yellow `#FFE930` is two points from yours (`#FFD935`). The
-> style transposes onto your style guide without breaking anything — see "Adapting" below.
+> Note for the creator: your accent is Violet Croco `#7C2FF0`, a clean swap for his yellow
+> `#FFE930`. The style transposes onto your style guide without breaking anything — see
+> "Adapting" below.
 
 ## The typography
 
@@ -153,10 +154,10 @@ The style transposes almost as-is:
 
 | Token | Dan Kieft | the creator |
 | --- | --- | --- |
-| `--yellow` | `#FFE930` | `#FFD935` — invisible difference, replace directly |
-| `--font-serif` | Instrument Serif | Instrument Serif italic — **already the house font** |
-| `--font-display` | Inter Tight | Garet (tracking −50, condensed) |
-| `--royal` | `#002085` | to decide: keep royal blue, or take the graphics scene to black + jaune |
+| `--yellow` | `#FFE930` | `#7C2FF0` — Violet Croco, replace directly |
+| `--font-serif` | Instrument Serif | Hanken Grotesk italic — the house guide's second voice |
+| `--font-display` | Inter Tight | Poppins (600/700, tight tracking) |
+| `--royal` | `#002085` | to decide: keep royal blue, or take the graphics scene to black + violet |
 
 The discipline to keep no matter what: the screens live in 3D and drift permanently, a
 single accent color, the serif reserved for chapters, and the highlighter advancing at the

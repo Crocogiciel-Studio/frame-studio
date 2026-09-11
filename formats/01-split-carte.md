@@ -79,7 +79,7 @@ mandatory *on top*.
 - Groups of **1 to 4 words**, replaced as a block, **0.6 to 1.2 s** per group.
 - The group breaks on meaning, not on word count: "hideuses" alone holds 0.6 s because it's
   the word that carries.
-- White, weight 900, 66 px, centered, soft shadow. CTA keyword in `#FFD935`.
+- White, weight 900, 66 px, centered, soft shadow. CTA keyword in `#7C2FF0`.
 - **In the black gap only.** Never over the face, never over a visual.
 
 ## Checklist before sending

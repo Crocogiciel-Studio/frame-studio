@@ -4,28 +4,28 @@
   "name": "Maison",
   "number": "10",
   "status": "draft",
-  "inspiration": "the workspace house style — derived from the Higgsfield creator-tutorial style (09), rebranded to the house yellow #FFD935. Yellow accent over three canvases (near-black navy, dark warm-amber dot-matrix, butter cream), frosted-glass panels floating in perspective beside the speaker, staged grey-to-jaune text reveals, LED boot cards, kinetic cream typography montages. Reference frames in references/ (from the Higgsfield source style).",
+  "inspiration": "the workspace house style — derived from the Higgsfield creator-tutorial style (09), rebranded to the Crocogiciel house violet #7C2FF0. Violet accent over three canvases (near-black encre, near-black emerald dot-matrix, warm cream), frosted-glass panels floating in perspective beside the speaker, staged grey-to-violet text reveals, LED boot cards, kinetic cream typography montages. Reference frames in references/ (from the Higgsfield source style).",
   "summary": "the workspace house style. Use as the default for his talking-head videos: tool tutorials, workflow walkthroughs, and tech-forward content where graphics should feel like the product UI escaped into the room.",
   "palette": {
-    "bg": "#02060F",
+    "bg": "#120D22",
     "fg": "#FFFFFF",
-    "accent": "#FFD935",
-    "jauneSoft": "#FFE770",
-    "olive": "#141000",
-    "cream": "#F7F5C9",
-    "charcoal": "#17191C",
-    "den": "#19232A",
-    "moneyDeep": "#7A5C0E",
-    "moneyLite": "#E6C230",
-    "notes": "Jaune maison #FFD935 is the ONLY saturated color (brand accent — see memory jaune-maison-ffd935). Three takeover canvases exactly: navy, warm-amber olive, cream. Mirrored in tokens.css."
+    "accent": "#7C2FF0",
+    "jauneSoft": "#C9A6FF",
+    "olive": "#0A1F17",
+    "cream": "#FBF3E8",
+    "charcoal": "#17121F",
+    "den": "#211a33",
+    "moneyDeep": "#0B6B3F",
+    "moneyLite": "#00D84A",
+    "notes": "Violet Croco #7C2FF0 is the ONLY saturated color (Crocogiciel brand accent). Three takeover canvases exactly: encre, emerald-tinted olive, cream. Mirrored in tokens.css."
   },
   "fonts": {
-    "display": "Inter Tight",
-    "body": "Inter",
+    "display": "Poppins",
+    "body": "Hanken Grotesk",
     "mono": "JetBrains Mono",
-    "notes": "Inter Tight 800/900 ALL CAPS is the display voice. JetBrains Mono for pills, tags, eyebrow sublabels. Inter for rare supporting copy."
+    "notes": "Poppins 600/700 ALL CAPS is the display voice. JetBrains Mono for pills, tags, eyebrow sublabels. Hanken Grotesk for supporting copy."
   },
-  "motion": "TWO REGISTERS, never mixed (see DESIGN.md 'Les deux registres'). LONG 16:9 = SOFT: SNAP (text reveals + panel entrances, expo.out ~0.45s; pops back.out(1.9)) and DRIFT (glass panels float sine.inOut ~6s while alive; text never drifts); one card per 15-30s of speech; holds 4-7s. COURT 9:16 = DYNAMIQUE: permanent motion (typewriter, shimmer, counters — no dead frames), one visual event per 3-8s, one-word karaoke captions (~300ms/word), holds 2-3s max, cards maison.soc.* only. Shared signature: the grey-to-jaune flip, staged never simultaneous; dot-matrix shimmer resolves; glare sweep on media/UI card entrances.",
+  "motion": "TWO REGISTERS, never mixed (see DESIGN.md 'The two registers'). LONG 16:9 = SOFT: SNAP (text reveals + panel entrances, expo.out ~0.45s; pops back.out(1.9)) and DRIFT (glass panels float sine.inOut ~6s while alive; text never drifts); one card per 15-30s of speech; holds 4-7s. SHORT 9:16 = DYNAMIC: permanent motion (typewriter, shimmer, counters — no dead frames), one visual event per 3-8s, one-word karaoke captions (~300ms/word), holds 2-3s max, cards maison.soc.* only. Shared signature: the grey-to-violet flip, staged never simultaneous; dot-matrix shimmer resolves.",
   "transitions": "Elements snap in and out (slide + fade, --dur-out); takeovers hard-cut against footage. Graphics persist across camera-angle cuts and re-anchor.",
   "cards": [
     {
@@ -1826,21 +1826,21 @@
       }
     },
     {
-      "id": "maison.soc.mascot.claude",
+      "id": "maison.soc.mascot.croco",
       "tier": "custom",
       "purpose": "mascot",
-      "treatment": "pixel-claude",
+      "treatment": "pixel-croco",
       "format": "9:16",
-      "file": "cards/social/soc-mascot-claude.html",
+      "file": "cards/social/soc-mascot-croco.html",
       "slots": [],
-      "notes": "mascotte pixel Claude (terracotta, antenne jaune) : chute+squash, coucou, clignements, rebond. Positionner via .mascot-pos au montage.",
+      "notes": "pixel Croco mascot (Violet Croco body, emerald antenna, cyan eyes): drop+squash, pincer wave, blinks, idle bounce. Position via .mascot-pos at assembly time.",
       "duration": {
         "min": 2,
         "max": 8
       },
       "preview": {
-        "mp4": "preview/maison.soc.mascot.claude.mp4",
-        "poster": "preview/maison.soc.mascot.claude.png"
+        "mp4": "preview/maison.soc.mascot.croco.mp4",
+        "poster": "preview/maison.soc.mascot.croco.png"
       }
     },
     {
@@ -1974,8 +1974,8 @@
       "id": "maison.soc.screen.spotlight",
       "tier": "social",
       "purpose": "screen",
-      "treatment": "spotlight-jaune",
-      "file": "cards/social/soc-spotlight-jaune.html",
+      "treatment": "spotlight-accent",
+      "file": "cards/social/soc-spotlight-accent.html",
       "slots": [
         {
           "name": "screen",

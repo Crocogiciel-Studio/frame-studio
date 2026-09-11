@@ -78,7 +78,7 @@ ACT 1 — hook (0 → ~9 s)          ACT 2 — recipe (~9 → 85 %)       ACT 3 
   black background.
 - **Hand-drawn red annotations** — circles, arrows — on the exact button to click. That's
   the format's signature: the viewer has to be able to redo it without thinking.
-- Subtitles in groups, small, keyword on a yellow highlight.
+- Subtitles in groups, small, keyword on a violet highlight.
 - **Density: 1 change / ~1.1 s** (measured on F3a). Scrolling a document counts as hold
   motion, not as a change.
 

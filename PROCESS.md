@@ -60,7 +60,7 @@
    something.
 9. **Beats**: a new visual element every ~1–2s; everything named is SHOWN (file → drag &
    drop, editing operation → animated timeline, rejected tool → hand-drawn red cross, money
-   → counter, doc → scrolling PDF). Claude mascot in the intro + callbacks. Zero drifting.
+   → counter, doc → scrolling PDF). Croco mascot in the intro + callbacks. Zero drifting.
    SFX from the pack (`asset-library/sfx/`) at the README's volumes, never on the karaoke
    swaps.
 10. **All speech times go through `ed(src)`** (source → edited); the beats snap to the

@@ -32588,25 +32588,25 @@
       "name": "Maison",
       "status": "draft",
       "folder": "10-maison",
-      "inspiration": "the workspace house style — derived from the Higgsfield creator-tutorial style (09), rebranded to the house yellow #FFD935. Yellow accent over three canvases (near-black navy, dark warm-amber dot-matrix, butter cream), frosted-glass panels floating in perspective beside the speaker, staged grey-to-jaune text reveals, LED boot cards, kinetic cream typography montages. Reference frames in references/ (from the Higgsfield source style).",
+      "inspiration": "the workspace house style — derived from the Higgsfield creator-tutorial style (09), rebranded to the Crocogiciel house violet #7C2FF0. Violet accent over three canvases (near-black encre, near-black emerald dot-matrix, warm cream), frosted-glass panels floating in perspective beside the speaker, staged grey-to-violet text reveals, LED boot cards, kinetic cream typography montages. Reference frames in references/ (from the Higgsfield source style).",
       "palette": {
-        "bg": "#02060F",
+        "bg": "#120D22",
         "fg": "#FFFFFF",
-        "accent": "#FFD935",
-        "jauneSoft": "#FFE770",
-        "olive": "#141000",
-        "cream": "#F7F5C9",
-        "charcoal": "#17191C",
-        "den": "#19232A",
-        "moneyDeep": "#7A5C0E",
-        "moneyLite": "#E6C230",
-        "notes": "Jaune maison #FFD935 is the ONLY saturated color (brand accent — see memory jaune-maison-ffd935). Three takeover canvases exactly: navy, warm-amber olive, cream. Mirrored in tokens.css."
+        "accent": "#7C2FF0",
+        "jauneSoft": "#C9A6FF",
+        "olive": "#0A1F17",
+        "cream": "#FBF3E8",
+        "charcoal": "#17121F",
+        "den": "#211a33",
+        "moneyDeep": "#0B6B3F",
+        "moneyLite": "#00D84A",
+        "notes": "Violet Croco #7C2FF0 is the ONLY saturated color (Crocogiciel brand accent). Three takeover canvases exactly: encre, emerald-tinted olive, cream. Mirrored in tokens.css."
       },
       "fonts": {
-        "display": "Inter Tight",
-        "body": "Inter",
+        "display": "Poppins",
+        "body": "Hanken Grotesk",
         "mono": "JetBrains Mono",
-        "notes": "Inter Tight 800/900 ALL CAPS is the display voice. JetBrains Mono for pills, tags, eyebrow sublabels. Inter for rare supporting copy."
+        "notes": "Poppins 600/700 ALL CAPS is the display voice. JetBrains Mono for pills, tags, eyebrow sublabels. Hanken Grotesk for supporting copy."
       },
       "cardCount": 68,
       "cards": [
@@ -33789,19 +33789,19 @@
           }
         },
         {
-          "id": "maison.soc.mascot.claude",
+          "id": "maison.soc.mascot.croco",
           "style": "maison",
           "tier": "custom",
           "purpose": "mascot",
-          "file": "10-maison/cards/social/soc-mascot-claude.html",
+          "file": "10-maison/cards/social/soc-mascot-croco.html",
           "slots": [],
           "duration": {
             "min": 2,
             "max": 8
           },
           "preview": {
-            "mp4": "10-maison/preview/maison.soc.mascot.claude.mp4",
-            "poster": "10-maison/preview/maison.soc.mascot.claude.png"
+            "mp4": "10-maison/preview/maison.soc.mascot.croco.mp4",
+            "poster": "10-maison/preview/maison.soc.mascot.croco.png"
           }
         },
         {
@@ -33882,7 +33882,7 @@
           "style": "maison",
           "tier": "social",
           "purpose": "screen",
-          "file": "10-maison/cards/social/soc-spotlight-jaune.html",
+          "file": "10-maison/cards/social/soc-spotlight-accent.html",
           "slots": [
             "screen"
           ],

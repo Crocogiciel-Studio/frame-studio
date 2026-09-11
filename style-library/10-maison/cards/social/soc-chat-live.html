@@ -128,8 +128,8 @@
         /* caret blinks the whole time (finite repeats) */
         .fromTo(root + " .caret", { opacity: 1 }, { opacity: 0, duration: 0.4, ease: "steps(1)", yoyo: true, repeat: 13 }, 0.9)
 
-        /* send flash jaune + input empties + message appears up top */
-        .to(root + " .send", { backgroundColor: "#FFD935", duration: 0.12, ease: "power2.in" }, 3.05)
+        /* send flash accent + input empties + message appears up top */
+        .to(root + " .send", { backgroundColor: "#7C2FF0", duration: 0.12, ease: "power2.in" }, 3.05)
         .to(root + " .send", { backgroundColor: "rgba(255,255,255,0.12)", duration: 0.3, ease: "power2.out" }, 3.25)
         .set(root + " .typed span:first-child", { textContent: "" }, 3.15)
         .fromTo(root + " .sent", { autoAlpha: 0, y: 24, visibility: "visible" },

@@ -55,10 +55,10 @@ do we display" — what do we show.
 | cutting silences / flubs, syncing, placing SFX | the **animated editing timeline**: gaps closing, clip ✕ ejected, pills dropping |
 | a number, money | **animated counter** (count-up/down), gold gradient |
 | a document, a guide | the **scrolling doc card** page by page (skeleton + code + checklist) |
-| a shooting/creation action | the **Claude mascot** acting it out (pixel, blinks, paws) |
+| a shooting/creation action | the **Croco mascot** acting it out (pixel, blinks, pincer wave) |
 | a conversation with the AI | the **live chat**: typewriter, send, streaming reply |
 | a before/after | comparative A/B stack |
-| a number ON a real page (price, GitHub stars, leaderboard) | the **yellow spotlight**: the real screenshot blurred except the zone, yellow frame (`soc-spotlight-jaune`, 1–2 per reel max) |
+| a number ON a real page (price, GitHub stars, leaderboard) | the **accent spotlight**: the real screenshot blurred except the zone, accent-colored frame (`soc-spotlight-accent`, 1–2 per reel max) |
 | a web asset with no zone to point at (site, logo, UI) | the **media-slam**: one of the 5 animated entrances + continuous drift (`soc-media-slam`, alternate the variants) |
 | a workflow step ("tell Claude to…") | the **replayed UI that executes**: typing 45 ms/char, statuses, yellow badges, counter (`soc-ui-run`, never cut before the end) |
 | the CTA | giant yellow keyword + **comment bar being typed and posted** — ALWAYS the same card (`soc-cta-comment`), it's the repetition that makes the brand asset |

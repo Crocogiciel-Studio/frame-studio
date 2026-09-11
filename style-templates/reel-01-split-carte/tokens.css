@@ -1,64 +1,64 @@
 /* ============================================================================
-   tokens-formats.css — géométrie canonique des reels 9:16
-   Source de vérité : formats/*.md (mesures dans formats/MESURES.md).
-   Le LOOK (palette, typo, motion) vit dans style-library/10-maison/tokens.css.
-   Ce fichier ne porte QUE de la géométrie et les deux couleurs qui en dépendent.
-   Copié tel quel dans chaque scaffold : un projet est autonome.
+   tokens-formats.css — canonical geometry of the 9:16 reels
+   Source of truth: formats/*.md (measurements in formats/MESURES.md).
+   The LOOK (palette, type, motion) lives in style-library/10-maison/tokens.css.
+   This file carries ONLY geometry and the two colors that depend on it.
+   Copied as-is into each scaffold: a project is self-contained.
    ========================================================================= */
 
 :root {
-  /* ---- cadre ---- */
+  /* ---- frame ---- */
   --reel-w: 1080px;
   --reel-h: 1920px;
   --reel-fps: 30;
 
-  /* ---- zones interdites (UI Instagram) ---- */
-  --safe-top: 288px;     /* 15 % — rien d'indispensable au-dessus */
-  --safe-bottom: 192px;  /* 10 % — rien d'indispensable en dessous */
+  /* ---- forbidden zones (Instagram UI) ---- */
+  --safe-top: 288px;     /* 15% — nothing essential above */
+  --safe-bottom: 192px;  /* 10% — nothing essential below */
 
-  /* ---- accents (repris de 10-maison, redéclarés pour l'autonomie) ---- */
-  --jaune: #FFD935;
-  --or: #B8940F;         /* l'emphase sur fond crème ; le jaune pur y est illisible */
-  --rouge-annot: #FF3B30;/* annotations manuscrites du format 03 */
+  /* ---- accents (carried over from 10-maison, redeclared for self-containment) ---- */
+  --jaune: #7C2FF0;
+  --or: #7C2FF0;          /* emphasis on cream background — Violet Croco has strong contrast there, no substitute needed */
+  --rouge-annot: #FF3B30; /* hand-drawn annotations in format 03 */
 
-  /* ---- fond commun ---- */
+  /* ---- shared background ---- */
   --bg: #070707;
   --wave-1: rgba(255, 255, 255, 0.050);
   --wave-2: rgba(255, 255, 255, 0.035);
 
-  /* ============ FORMAT 01 · SPLIT CARTE ============ */
-  --f01-top-h: 970px;          /* zone illustration, 0 → 50,5 % */
-  --f01-top-radius: 44px;      /* arrondi bas de la zone haute */
-  --f01-cap-top: 985px;        /* sous-titre, 51,3 % */
+  /* ============ FORMAT 01 · SPLIT CARD ============ */
+  --f01-top-h: 970px;          /* illustration zone, 0 → 50.5% */
+  --f01-top-radius: 44px;      /* bottom radius of the top zone */
+  --f01-cap-top: 985px;        /* subtitle, 51.3% */
   --f01-cap-size: 66px;
-  --f01-head-line: 1115px;     /* haut de tête — INFRANCHISSABLE (58,1 %) */
-  --f01-card-top: 1250px;      /* carte speaker, 65,1 % */
-  --f01-card-side: 55px;       /* marge latérale, 5,1 % */
+  --f01-head-line: 1115px;     /* top of head — MUST NOT CROSS (58.1%) */
+  --f01-card-top: 1250px;      /* speaker card, 65.1% */
+  --f01-card-side: 55px;       /* side margin, 5.1% */
   --f01-card-bottom: 42px;
   --f01-card-radius: 42px;
-  --f01-card-scale: 1.28;      /* base ; punch 1.33/y50 ; zoom 1.43/y150 */
+  --f01-card-scale: 1.28;      /* base; punch 1.33/y50; zoom 1.43/y150 */
 
-  /* ============ FORMAT 02 · AVANT/APRÈS ============ */
-  --f02-header-h: 354px;       /* bandeau titre, 18,4 % */
+  /* ============ FORMAT 02 · BEFORE/AFTER ============ */
+  --f02-header-h: 354px;       /* title bar, 18.4% */
   --f02-title-size: 66px;
   --f02-subtitle-size: 54px;
   --f02-label-size: 42px;
-  --f02-pane-h: 609px;         /* 1080 × 9/16 — les deux volets, à l'identique */
-  --f02-pane-a-top: 399px;     /* volet transformé (EN HAUT) */
-  --f02-pane-b-top: 1110px;    /* volet original (EN BAS) */
-  --f02-foot-h: 201px;         /* noir de pied, reste vide */
+  --f02-pane-h: 609px;         /* 1080 × 9/16 — both panels, identical */
+  --f02-pane-a-top: 399px;     /* transformed panel (ON TOP) */
+  --f02-pane-b-top: 1110px;    /* original panel (ON THE BOTTOM) */
+  --f02-foot-h: 201px;         /* bottom black, stays empty */
 
-  /* ============ FORMAT 03 · RECRÉER VIRAL ============ */
-  --f03-hook-card-w: 700px;    /* carte du contenu viral, ~65 % de la largeur */
-  --f03-hook-card-top: 576px;  /* 30 % */
+  /* ============ FORMAT 03 · RECREATE VIRAL ============ */
+  --f03-hook-card-w: 700px;    /* viral content card, ~65% of the width */
+  --f03-hook-card-top: 576px;  /* 30% */
   --f03-hook-card-radius: 28px;
-  --f03-hook-mute: 9s;         /* hook muet : 6 à 10 s */
-  --f03-cta-at: 0.23;          /* CTA à 20–30 % de la durée */
-  --f03-payoff-mute: 12s;      /* payoff muet : 8 à 12 s */
-  --f03-screen-radius: 28px;   /* cartes de capture d'écran, acte 2 */
+  --f03-hook-mute: 9s;         /* silent hook: 6 to 10 s */
+  --f03-cta-at: 0.23;          /* CTA at 20-30% of the duration */
+  --f03-payoff-mute: 12s;      /* silent payoff: 8 to 12 s */
+  --f03-screen-radius: 28px;   /* screenshot cards, act 2 */
 }
 
-/* Le fond noir texturé commun aux trois formats. */
+/* The textured black background shared by all three formats. */
 .reel-bg {
   position: absolute;
   inset: -200px;

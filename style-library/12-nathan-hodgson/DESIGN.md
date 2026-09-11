@@ -69,7 +69,7 @@ One accent. Two statuses. Nothing else.
 | `--select` | `#2D5ECB` | The browser's text selection. **That's his highlighter.** |
 | `--violet` … | `#100038` → `#4D1289` | The end card. Nowhere else. |
 
-> Note for the creator: the style transposes onto jaune `#FFD935` without breaking,
+> Note for the creator: the style transposes onto Violet Croco `#7C2FF0` without breaking,
 > because there is **only one** accent to replace — see "Adapting" below.
 
 ## The typography
@@ -187,12 +187,12 @@ to the violet of the end card.
 
 The style only holds on **a single accent**. So the transposition is mechanical:
 
-1. `--orange` → `#FFD935` (the creator's jaune), `--orange-deep` / `--orange-lit` →
-   `#E6BE1E` / `#FFEA7A` to keep the gradient rule.
-2. `--ink` stays a brown-black, not pure black: `#14120A` on a jaune cream background.
-3. The end card: keep the exact structure (word "Comment", white pill, IG glyph), replace
-   the violet with the navy `#02060F` of the [creator's](../10-maison/DESIGN.md) style
-   with a jaune glow top-right.
+1. `--orange` → `#7C2FF0` (the creator's Violet Croco), `--orange-deep` / `--orange-lit` →
+   `#2E1580` / `#C9A6FF` to keep the gradient rule.
+2. `--ink` stays a brown-black, not pure black: `#14120A` on a violet-tinted cream background.
+3. The end card: keep the exact structure (word "Comment", white pill, IG glyph). Its own
+   violet already lands close to the creator's accent — swap it for the encre
+   `#120D22` of the [creator's](../10-maison/DESIGN.md) style with a violet glow top-right.
 4. The geometric stays. It's what carries the product feel.
 
 Don't transpose: the two green/blue statuses (they belong to the replayed UIs, they're

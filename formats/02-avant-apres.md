@@ -64,7 +64,7 @@ is always legible and costs nothing.
 |---|---|---|
 | **Demo** | 0 → 60–100 % | The two panels play. A new transformation every ~4 s (season, clothing, set, disappearance, animal…). Voiceover, no subtitles. |
 | **Pitch** *(optional)* | 60 → 90 % | Switch to split card (format 01): how it's done, the offer. |
-| **CTA** | 90 → 100 % | One line, keyword in `#FFD935`. |
+| **CTA** | 90 → 100 % | One line, keyword in `#7C2FF0`. |
 
 Target length **35 to 55 s**. Pace **209 to 227 words/min** — a bit slower than format 01:
 you have to give time to compare.

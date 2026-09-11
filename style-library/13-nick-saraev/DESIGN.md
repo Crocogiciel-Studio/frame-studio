@@ -149,12 +149,12 @@ with Nathan.
 
 ## Adapting the style to Maison
 
-1. `--coral` → the pixel robot goes to jaune `#FFD935` (the creator's Claude mascot
-   already exists in style 10 — the pixel-art version is to be generated).
+1. `--coral` → the pixel robot goes to Violet Croco `#7C2FF0` (the creator's Croco mascot
+   already exists in style 10, in this exact pixel-art technique).
 2. The neons stay multicolored: it's a rotation system, not a brand accent. Just add
-   `#FFD935` to the rotation and let it dominate (as orange dominates for Nick).
-3. The italic serif caps → **Instrument Serif italic**, already the house font
-   ([[polices-maison]]) — the transposition is almost free.
+   `#7C2FF0` to the rotation and let it dominate (as orange dominates for Nick).
+3. The italic serif caps → **Hanken Grotesk italic**, the house guide's second voice
+   ([[polices-maison]]) — the transposition costs a re-cut, not a re-think.
 4. The outro script → keep a real white italic serif, or the Caveat already present in
    style 01.
 

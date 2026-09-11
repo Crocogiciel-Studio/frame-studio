@@ -4,7 +4,7 @@
 > reel**, merging the two grammars captured on Aug 18 from the
 > [Nathan Hodgson](../12-nathan-hodgson/PLAYBOOK.md) and
 > [Nick Saraev](../13-nick-saraev/PLAYBOOK.md) corpora — under the Maison style guide
-> (jaune `#FFD935`, navy/cream, Garet + Instrument Serif), which does not move.
+> (violet `#7C2FF0`, navy/cream, Poppins + Hanken Grotesk), which does not move.
 >
 > This playbook applies to the **SHORT 9:16 register** (DESIGN.md, "The two registers").
 > The YouTube long-form stays on Dan Kieft (11).
@@ -60,15 +60,15 @@ Alternate the variants — two `whip`s in a row pass, three show.
 | --- | --- | --- |
 | The hook | kinetic title or full-frame face | `soc-title-build` / face |
 | He NAMES a tool | logo or UI in a pop on the scene | `soc-media-slam` (pop) |
-| A NUMBER, a price, a counter | the real page, jaune frame on the number | `soc-spotlight-jaune` |
+| A NUMBER, a price, a counter | the real page, accent frame on the number | `soc-spotlight-accent` |
 | A workflow STEP ("tell Claude to…") | the redrawn UI executes: typing, statuses, badges, counter | `soc-ui-run` |
 | A MECHANISM ("it goes and fetches X") | the real UI in continuous zoom | `soc-media-slam` (zoomin) |
 | A before/after COMPARISON | the comparative stack | `soc-stack-compare` |
 | A live chat exchange | the conversation unrolling | `soc-chat-live` |
-| Transition between two ideas | the Claude mascot | `soc-mascot-claude` |
+| Transition between two ideas | the Croco mascot | `soc-mascot-croco` |
 | Social proof (views, followers) | the view badges | `soc-view-badges` |
 | The final CTA | **always the same card** | `soc-cta-comment` |
-| Continuously | word-by-word karaoke captions, keywords in jaune | `soc-captions-karaoke` |
+| Continuously | word-by-word karaoke captions, keywords in violet | `soc-captions-karaoke` |
 
 **The CTA discipline** (measured on Nathan's: 10 reels out of 10, the same card): never
 deviate from `soc-cta-comment` again. It's the identical repetition that makes it a brand
@@ -93,9 +93,9 @@ asset, not the card itself.
 ## What NOT to do
 
 - **Import both styles' palettes.** Nathan's orange, Nick's neons, the CTA's purple:
-  everything goes to jaune `#FFD935` and navy/cream scenes. You import the grammar, never
+  everything goes to violet `#7C2FF0` and navy/cream scenes. You import the grammar, never
   the look.
-- **Mix the two annotations.** The jaune spotlight (sharp zone over blur) and the browser
+- **Mix the two annotations.** The violet spotlight (sharp zone over blur) and the browser
   text selection (Nathan grammar) are two distinct gestures — one per reel.
 - **Cut an execution before it finishes** (workflow): an interrupted typing or counter is
   a botched shot.
