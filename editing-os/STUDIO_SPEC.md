@@ -1,4 +1,4 @@
-# Editing OS — STUDIO SPEC (Phase 2 addendum)
+# Frame Studio — STUDIO SPEC (Phase 2 addendum)
 
 "The Studio": an 8-bit pixel-art co-working office showing the pipeline agents as
 characters. New top-nav view between Mission Control and Libraries, hash route

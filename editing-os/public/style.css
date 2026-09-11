@@ -1,73 +1,69 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Editing OS — visual system
-   The creator's style guide: jaune #FFD935, navy #02060F, Garet, Instrument Serif italic.
-   Neutrals tinted toward navy (hue 265) — never pure grey.
+   Frame Studio — visual system
+   Crocogiciel style guide: violet #7C2FF0, encre #17121F, Poppins, Hanken Grotesk.
+   Neutrals tinted toward violet — never pure grey.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@font-face { font-family: "Garet"; font-weight: 400; font-display: swap; src: url("fonts/Garet-Regular.woff2") format("woff2"); }
-@font-face { font-family: "Garet"; font-weight: 500; font-display: swap; src: url("fonts/Garet-Medium.woff2") format("woff2"); }
-@font-face { font-family: "Garet"; font-weight: 700; font-display: swap; src: url("fonts/Garet-Bold.woff2") format("woff2"); }
-@font-face { font-family: "Garet"; font-weight: 800; font-display: swap; src: url("fonts/Garet-Heavy.woff2") format("woff2"); }
-@font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("fonts/instrument-serif-italic.woff2") format("woff2"); }
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
   /* — surfaces ————————————————————————————————————————————————
      Dark because the content is media: you watch video renders and animated
      cards, and a light background around a player throws off the
-     perception des couleurs du montage. */
-  --bg:            oklch(0.145 0.012 265);
-  --bg-raise:      oklch(0.181 0.014 265);
-  --bg-card:       oklch(0.196 0.015 265);
-  --bg-card-hover: oklch(0.232 0.017 265);
-  --bg-inset:      oklch(0.128 0.011 265);
+     perception of the edit's colors. */
+  --bg:            #120D22;
+  --bg-raise:      #171130;
+  --bg-card:       #1E1637;
+  --bg-card-hover: #281f47;
+  --bg-inset:      #0d0a19;
 
-  --line:      oklch(0.276 0.018 265);
-  --line-soft: oklch(0.228 0.015 265);
+  --line:      #2a2340;
+  --line-soft: #201a34;
 
-  --text:       oklch(0.945 0.006 265);
-  --text-dim:   oklch(0.715 0.014 265);
-  --text-faint: oklch(0.545 0.016 265);
+  --text:       #eceaf2;
+  --text-dim:   #a7a3b3;
+  --text-faint: #6e6a7b;
 
   /* — accent ————————————————————————————————————————————————
-     The brand yellow, and it alone. Primary actions, current selection,
+     The brand violet, and it alone. Primary actions, current selection,
      status indicators. Never as decoration: it stays under 10% of the surface. */
-  --accent:       oklch(0.885 0.166 92);
-  --accent-hover: oklch(0.925 0.152 92);
-  --accent-dim:   oklch(0.62 0.115 92);
-  --accent-weak:  oklch(0.885 0.166 92 / 0.13);
-  --accent-glow:  oklch(0.885 0.166 92 / 0.28);
-  --on-accent:    oklch(0.19 0.014 265);
+  --accent:       #A776F8;
+  --accent-hover: #c3a1ff;
+  --accent-dim:   #7C2FF0;
+  --accent-weak:  rgba(167, 118, 248, 0.13);
+  --accent-glow:  rgba(167, 118, 248, 0.28);
+  --on-accent:    #160f22;
 
   /* — states ———————————————————————————————————————————————— */
-  --ok:    oklch(0.78 0.14 155);
-  --warn:  oklch(0.82 0.14 75);
-  --err:   oklch(0.68 0.19 25);
-  --info:  oklch(0.75 0.11 235);
-  --ok-weak:   oklch(0.78 0.14 155 / 0.14);
-  --warn-weak: oklch(0.82 0.14 75 / 0.14);
-  --err-weak:  oklch(0.68 0.19 25 / 0.14);
+  --ok:    #31c88e;
+  --warn:  #E8A317;
+  --err:   #E4443C;
+  --info:  #4C8BFF;
+  --ok-weak:   rgba(49, 200, 142, 0.14);
+  --warn-weak: rgba(232, 163, 23, 0.14);
+  --err-weak:  rgba(228, 68, 60, 0.14);
 
   /* aliases inherited from the previous theme */
   --amber: var(--warn);
   --grey:  var(--text-faint);
   --red:   var(--err);
-  --na:    oklch(0.24 0.013 265);
+  --na:    #241f38;
 
-  /* — forme ———————————————————————————————————————————————— */
+  /* — shape ———————————————————————————————————————————————— */
   --radius:    12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
-  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.03) inset, 0 10px 34px oklch(0.08 0.01 265 / 0.5);
-  --shadow-pop:  0 24px 60px oklch(0.06 0.01 265 / 0.66);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 34px rgba(8, 6, 16, 0.5);
+  --shadow-pop:  0 24px 60px rgba(6, 4, 12, 0.66);
   --focus: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
 
-  /* — typo ————————————————————————————————————————————————
-     Garet porte l'interface : c'est sa police de marque, et c'est une
-     grotesque, so legible in labels and data. Instrument Serif italic is
+  /* — typography ————————————————————————————————————————————
+     Hanken Grotesk carries the interface: it's the brand's body face, a
+     grotesque, so legible in labels and data. Poppins is
      reserved for view titles — the only editorial moment. */
-  --font:  "Garet", -apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif;
-  --serif: "Instrument Serif", Georgia, serif;
-  --mono:  "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  --font:         "Hanken Grotesk", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-heading: "Poppins", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono:  "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --step--1: 12px;
   --step-0:  13.5px;
@@ -78,9 +74,9 @@
   --track-tight: -0.02em;
   --track-wide:   0.14em;
 
-  /* — mouvement ————————————————————————————————————————————
+  /* — motion ————————————————————————————————————————————
      150–220 ms, exponential ease-out. Motion says a state change,
-     rien d'autre. */
+     nothing else. */
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fast: 150ms var(--ease);
   --med:  220ms var(--ease);
@@ -104,8 +100,8 @@ html, body {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(1200px 600px at 78% -10%, rgba(55,189,248,0.06), transparent 60%),
-    radial-gradient(900px 500px at 10% 110%, rgba(55,189,248,0.03), transparent 55%),
+    radial-gradient(1200px 600px at 78% -10%, rgba(167, 118, 248,0.06), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(167, 118, 248,0.03), transparent 55%),
     linear-gradient(180deg, #0A0C10 0%, #090B0F 100%);
   background-attachment: fixed;
 }
@@ -153,10 +149,11 @@ button { font-family: inherit; }
 }
 .brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
 .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark-img { width: 22px; height: 22px; display: block; filter: drop-shadow(0 0 10px var(--accent-glow)); }
 .brand-dot {
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 3px rgba(55,189,248,0.14), 0 0 14px var(--accent-glow);
+  box-shadow: 0 0 0 3px rgba(167, 118, 248,0.14), 0 0 14px var(--accent-glow);
 }
 .brand-name {
   font-size: 16px; font-weight: 700; letter-spacing: 0.2px;
@@ -179,8 +176,8 @@ button { font-family: inherit; }
 .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
 .nav-link.active {
   color: var(--accent);
-  background: rgba(55,189,248,0.10);
-  box-shadow: inset 0 0 0 1px rgba(55,189,248,0.22);
+  background: rgba(167, 118, 248,0.10);
+  box-shadow: inset 0 0 0 1px rgba(167, 118, 248,0.22);
 }
 .nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav-link { position: relative; }
@@ -202,7 +199,7 @@ button { font-family: inherit; }
   display: flex; justify-content: center;
   padding: 20px;
   background:
-    radial-gradient(700px 300px at 50% 0%, rgba(55,189,248,0.05), transparent 65%),
+    radial-gradient(700px 300px at 50% 0%, rgba(167, 118, 248,0.05), transparent 65%),
     var(--bg-card);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -244,7 +241,7 @@ button { font-family: inherit; }
 }
 .sd-chip b { color: var(--text); font-weight: 650; }
 .sd-chip .sd-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.sd-chip.sd-working { border-color: rgba(55,189,248,0.28); }
+.sd-chip.sd-working { border-color: rgba(167, 118, 248,0.28); }
 .sd-chip.sd-winding-down { border-color: rgba(245,185,66,0.22); }
 
 .topbar-actions { display: flex; align-items: center; gap: 12px; }
@@ -351,7 +348,7 @@ button { font-family: inherit; }
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
-.search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(55,189,248,0.10); }
+.search:focus-within { border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(167, 118, 248,0.10); }
 .search input {
   flex: 1; background: transparent; border: none; color: var(--text);
   font-size: 13px; outline: none;
@@ -413,7 +410,7 @@ button { font-family: inherit; }
   font-family: inherit;
   color: inherit;
 }
-.card:hover { border-color: rgba(55,189,248,0.4); transform: translateY(-2px); background: var(--bg-card-hover); }
+.card:hover { border-color: rgba(167, 118, 248,0.4); transform: translateY(-2px); background: var(--bg-card-hover); }
 .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card.stale { }
 .card.stale::after {
@@ -437,7 +434,7 @@ button { font-family: inherit; }
 }
 /* Family badge palette. Families are user-defined (the leading token of a project slug),
    so app.js hashes the family name into one of these six swatches. */
-.badge.fam-c0 { color: #7fd6ff; border-color: rgba(55,189,248,0.30); background: rgba(55,189,248,0.07); }
+.badge.fam-c0 { color: #c3a1ff; border-color: rgba(167, 118, 248,0.30); background: rgba(167, 118, 248,0.07); }
 .badge.fam-c1 { color: #c8a6ff; border-color: rgba(168,130,255,0.28); background: rgba(140,110,220,0.08); }
 .badge.fam-c2 { color: #6ee7c4; border-color: rgba(110,231,196,0.26); background: rgba(80,200,170,0.07); }
 .badge.fam-c3 { color: #ffd9a0; border-color: rgba(245,185,66,0.28); background: rgba(245,185,66,0.07); }
@@ -472,12 +469,12 @@ button { font-family: inherit; }
   color: rgba(255,255,255,0.55); text-transform: uppercase;
 }
 /* done = filled accent */
-.seg.done { background: var(--accent); border-color: rgba(255,255,255,0.15); box-shadow: 0 0 10px rgba(55,189,248,0.3); }
+.seg.done { background: var(--accent); border-color: rgba(255,255,255,0.15); box-shadow: 0 0 10px rgba(167, 118, 248,0.3); }
 .seg.done .seg-code { color: #06131c; }
 /* proxy = hollow accent (distinct from direct/filled) */
 .seg.proxy { background: transparent; border: 1.5px dashed var(--accent); }
 .seg.proxy .seg-fill {
-  background: repeating-linear-gradient(45deg, rgba(55,189,248,0.16) 0 5px, transparent 5px 10px);
+  background: repeating-linear-gradient(45deg, rgba(167, 118, 248,0.16) 0 5px, transparent 5px 10px);
 }
 .seg.proxy .seg-code { color: var(--accent); }
 /* partial = amber, half fill */
@@ -597,7 +594,7 @@ button { font-family: inherit; }
   white-space: nowrap;
 }
 .status-pill .d { width: 7px; height: 7px; border-radius: 50%; }
-.status-done { color: var(--accent); background: rgba(55,189,248,0.10); }
+.status-done { color: var(--accent); background: rgba(167, 118, 248,0.10); }
 .status-done .d { background: var(--accent); }
 .status-partial { color: var(--amber); background: rgba(245,185,66,0.10); }
 .status-partial .d { background: var(--amber); }
@@ -636,7 +633,7 @@ button { font-family: inherit; }
   font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
   border: 1px solid var(--line); color: var(--text-dim); text-transform: capitalize;
 }
-.rk.final { color: var(--accent); border-color: rgba(55,189,248,0.4); background: rgba(55,189,248,0.08); }
+.rk.final { color: var(--accent); border-color: rgba(167, 118, 248,0.4); background: rgba(167, 118, 248,0.08); }
 .rk.delivery { color: #6ee7c4; border-color: rgba(110,231,196,0.35); background: rgba(80,200,170,0.08); }
 .rk.timestamped { color: #ffd9a0; }
 .rk.draft { color: var(--text-faint); border-style: dashed; }
@@ -684,7 +681,7 @@ button { font-family: inherit; }
   font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; width: fit-content;
   text-transform: capitalize; border: 1px solid var(--line); color: var(--text-dim);
 }
-.style-status.published { color: var(--accent); border-color: rgba(55,189,248,0.4); background: rgba(55,189,248,0.08); }
+.style-status.published { color: var(--accent); border-color: rgba(167, 118, 248,0.4); background: rgba(167, 118, 248,0.08); }
 .style-status.draft { color: var(--amber); border-color: rgba(245,185,66,0.3); }
 .swatches { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .sw {
@@ -724,8 +721,8 @@ button { font-family: inherit; }
 .branch-pill {
   display: inline-flex; align-items: center; gap: 8px;
   font-family: var(--mono); font-size: 12px; color: var(--accent);
-  padding: 6px 12px; border-radius: 999px; background: rgba(55,189,248,0.08);
-  border: 1px solid rgba(55,189,248,0.25);
+  padding: 6px 12px; border-radius: 999px; background: rgba(167, 118, 248,0.08);
+  border: 1px solid rgba(167, 118, 248,0.25);
 }
 .dirty-pill {
   display: inline-flex; align-items: center; gap: 7px;
@@ -752,15 +749,15 @@ button { font-family: inherit; }
 }
 
 /* ── Review ────────────────────────────────────────────────────────────────
-   La vue qui liste les projets relisibles et monte leur interface de review.
-   review.html vit dans le projet (servi via /workspace/), pas dans public/. */
+   The view listing the reviewable projects and mounting their review interface.
+   review.html lives in the project (served via /workspace/), not in public/. */
 .rev-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 16px;
 }
 .rev-card {
-  background: var(--panel, #0c121b);
+  background: var(--bg-card);
   border: 1px solid var(--line, #1b2634);
   border-radius: 12px;
   padding: 16px 18px 18px;
@@ -768,18 +765,18 @@ button { font-family: inherit; }
 }
 .rev-top { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
 .rev-name { font-size: 16px; font-weight: 600; }
-.rev-slug { font-family: var(--mono, ui-monospace, monospace); font-size: 11.5px; color: var(--dim, #7d93a8); margin-top: 2px; }
-.rev-meta { font-size: 12px; color: var(--muted, #9db2c6); margin-top: 10px; }
-.rev-count { position: absolute; right: 18px; bottom: 16px; font-size: 11px; color: var(--dim, #7d93a8); }
+.rev-slug { font-family: var(--mono, ui-monospace, monospace); font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+.rev-meta { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
+.rev-count { position: absolute; right: 18px; bottom: 16px; font-size: 11px; color: var(--text-faint); }
 .rev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .rev-btn {
   display: inline-block; padding: 6px 12px; border-radius: 999px;
   border: 1px solid var(--line, #2a3a4d);
-  color: var(--link, #4db4f0); text-decoration: none;
+  color: var(--accent); text-decoration: none;
   font-size: 12px; font-weight: 600;
 }
-.rev-btn:hover { border-color: var(--link, #4db4f0); }
-.rev-btn.primary { background: var(--link, #4db4f0); color: #05080f; border-color: transparent; }
+.rev-btn:hover { border-color: var(--accent); }
+.rev-btn.primary { background: var(--accent); color: #05080f; border-color: transparent; }
 
 /* the review mounted in the hub: it occupies what's left of the window */
 /* The review IS the page: it takes what's left of the window. 190px of
@@ -796,8 +793,8 @@ button { font-family: inherit; }
 .rev-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .head-actions { display: flex; gap: 8px; align-items: center; }
 
-/* ── Lecteur ───────────────────────────────────────────────────────────────
-   Lightbox pour regarder un rendu sans quitter le hub. */
+/* ── Player ────────────────────────────────────────────────────────────────
+   Lightbox for watching a render without leaving the hub. */
 .player-back {
   position: fixed; inset: 0; z-index: 90;
   background: rgba(3, 6, 11, 0.86);
@@ -805,7 +802,7 @@ button { font-family: inherit; }
   padding: 32px;
 }
 .player-box {
-  background: var(--panel, #0c121b);
+  background: var(--bg-card);
   border: 1px solid var(--line, #1b2634);
   border-radius: 14px;
   overflow: hidden;
@@ -824,10 +821,10 @@ button { font-family: inherit; }
   max-height: calc(100vh - 190px);
   max-width: min(1280px, 92vw);
 }
-/* une ligne de rendu qui se lit */
+/* a render row that reads as clickable */
 tr.playable { cursor: pointer; }
 tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
-.play-dot { color: var(--link, #4db4f0); font-size: 10px; margin-right: 8px; }
+.play-dot { color: var(--accent); font-size: 10px; margin-right: 8px; }
 
 /* ── Un style : ses cartes en preview live ─────────────────────────────────
    The thumbnail has a FIXED width (320px) and the scale follows from it (320/1920).
@@ -844,7 +841,7 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
 .cardp-sec .tnum { color: var(--text-dim); margin-left: 8px; }
 
 /* flex rather than grid: a style can mix 16:9 cards (320px) and
-   des cartes 9:16 (180px), le flux s'adapte aux deux largeurs */
+   9:16 cards (180px), the flow adapts to both widths */
 .cardp-grid {
   display: flex; flex-wrap: wrap;
   gap: 18px; justify-content: flex-start; align-items: flex-start;
@@ -887,10 +884,11 @@ tr.playable:hover td { background: rgba(77, 180, 240, 0.07); }
 .swatches.big { margin: 6px 0 10px; }
 
 
-/* ═══ Finition ══════════════════════════════════════════════════════════════
+/* ═══ Finish ════════════════════════════════════════════════════════════════
    This hub is not a generic SaaS panel: it's the studio.
-   Il porte sa charte — Garet pour l'interface, Instrument Serif italique pour
-   the view titles (the only editorial moment), its jaune as the sole accent. */
+   It wears the Crocogiciel style guide — Hanken Grotesk for the interface,
+   Poppins for the view titles (the only editorial moment), its violet as the
+   sole accent. */
 
 body { font-family: var(--font); font-size: var(--step-0); letter-spacing: -0.005em; }
 
@@ -911,8 +909,8 @@ body { font-family: var(--font); font-size: var(--step-0); letter-spacing: -0.00
 
 /* — the view title: the editorial moment — */
 .view-title {
-  font-family: var(--serif); font-style: italic; font-weight: 400;
-  font-size: var(--step-4); line-height: 1.05; letter-spacing: 0;
+  font-family: var(--font-heading); font-weight: 700;
+  font-size: var(--step-4); line-height: 1.05; letter-spacing: -0.01em;
   color: var(--text);
 }
 .view-sub { color: var(--text-dim); font-size: var(--step-0); margin-top: 4px; max-width: 68ch; }
@@ -948,7 +946,7 @@ a { color: var(--accent); }
 /* — figures aligned wherever you compare — */
 .tnum { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: var(--step--1); }
 
-/* — le lecteur — */
+/* — the player — */
 .player-box { box-shadow: var(--shadow-pop); border-color: var(--line); }
 .player-back { backdrop-filter: blur(3px); }
 
@@ -959,12 +957,12 @@ a { color: var(--accent); }
 }
 
 
-/* ═══ Discipline de l'accent ═════════════════════════════════════════════════
+/* ═══ Accent discipline ═══════════════════════════════════════════════════
    The accent marks, it doesn't wallpaper. A finished stage is a settled fact,
-   pas une alerte : elle se lit en neutre clair. Le jaune reste pour ce qui
+   not an alert: it reads in plain neutral. The violet stays for what
    asks for a decision or signals where you are — active nav, primary action,
-   stage in progress, selection. Without this, ten yellow pills per card and no
-   rien ne ressort. */
+   stage in progress, selection. Without this, ten violet pills per card and
+   nothing stands out. */
 .seg.done {
   background: color-mix(in oklab, var(--text) 82%, var(--accent) 18%);
   border-color: oklch(1 0 0 / 0.14);
@@ -974,7 +972,7 @@ a { color: var(--accent); }
 .chip.done { background: color-mix(in oklab, var(--text) 82%, var(--accent) 18%); }
 .dot.ok { background: var(--ok); }
 
-/* the stage in progress, though, deserves the full jaune */
+/* the stage in progress, though, deserves the full violet */
 .seg.current, .chip.current {
   background: var(--accent); border-color: transparent;
   box-shadow: 0 0 0 3px var(--accent-weak);
@@ -1004,7 +1002,7 @@ a { color: var(--accent); }
   transform-origin: top left;
 }
 
-/* la vignette est un bouton : elle doit se comporter comme tel */
+/* the thumbnail is a button: it should behave like one */
 button.cardp-thumb {
   display: block; padding: 0; border: 0; cursor: pointer;
   font: inherit; color: inherit; text-align: left;
@@ -1020,11 +1018,11 @@ button.cardp-thumb:focus-visible { box-shadow: var(--focus); }
   pointer-events: none;
 }
 
-/* ── Your style guide vs the references ────────────────────────────────────────────
+/* ── Your style guide vs the references ────────────────────────────────────
    The house style is not one reference among others: it's the one you
-   lequel on monte. Il a son propre panneau, une surface plus claire et une
+   edit with. It gets its own panel, a lighter surface and a
    label. No colored rule on the edge: the surface contrast is enough
-   et se lit mieux. */
+   and reads better. */
 .house-panel {
   background: color-mix(in oklab, var(--bg-card) 88%, var(--accent) 12%);
   border-color: color-mix(in oklab, var(--line) 60%, var(--accent) 40%);
@@ -1183,7 +1181,7 @@ body.hide-variants .cardp.variant { display: none; }
 .card-thumb .th-tag.ratio { left: auto; right: 10px; font-family: var(--mono); letter-spacing: 0.02em; }
 
 /* ── Confirmation ──────────────────────────────────────────────────────────
-   Pour les gestes qui touchent aux fichiers. On nomme toujours ce qui bouge. */
+   For gestures that touch files. We always name what's moving. */
 .confirm-box {
   background: var(--bg-card);
   border: 1px solid var(--line);
@@ -1208,7 +1206,7 @@ body.hide-variants .cardp.variant { display: none; }
 .confirm-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 18px; }
 .panel-head #prune-btn { margin-left: auto; }
 
-/* ── État d'un projet ──────────────────────────────────────────────────────
+/* ── A project's state ─────────────────────────────────────────────────────
    Replaces the 9-stage rail on the grid: on the home page you look for
    "where is this video at", not which agent wrote which file. The detailed
    rail stays on the project page, with its on-disk evidence. */
@@ -1225,8 +1223,8 @@ body.hide-variants .cardp.variant { display: none; }
 .state.st-en-montage { color: var(--warn); border-color: color-mix(in oklch, var(--warn) 35%, transparent); background: var(--warn-weak); }
 .state.st-a-demarrer { color: var(--text-faint); border-style: dashed; }
 
-/* ── Actions du pipeline ───────────────────────────────────────────────────
-   Le hub lance les commandes et montre leur sortie. Le log est monospace et
+/* ── Pipeline actions ──────────────────────────────────────────────────────
+   The hub launches the commands and shows their output. The log is monospace and
    bounded in height: you want to see it scroll, not re-read a whole terminal. */
 .act-groups { padding: 4px 0 6px; }
 .act-group { padding: 12px 18px 14px; }
@@ -1275,8 +1273,8 @@ body.hide-variants .cardp.variant { display: none; }
   max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
 
-/* ── Retours de review ─────────────────────────────────────────────────────
-   Ils vivent dans le projet (review/*.json), plus dans le navigateur. */
+/* ── Review feedback ───────────────────────────────────────────────────────
+   It lives in the project (review/*.json), no longer in the browser. */
 .fb-body { padding: 6px 0 10px; }
 .fb-file { border-top: 1px solid var(--line-soft); padding: 12px 18px; }
 .fb-file:first-child { border-top: 0; }
@@ -1293,10 +1291,10 @@ body.hide-variants .cardp.variant { display: none; }
   border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 650;
 }
 
-/* ── Livrables ─────────────────────────────────────────────────────────────
+/* ── Deliverables ──────────────────────────────────────────────────────────
    A project is a shoot, not a video: from one rush come four ads, from one
-   long video several verticals. Each has its own history
-   de versions, et le rangement des rendus se fait livrable par livrable. */
+   long video several verticals. Each has its own version history, and
+   pruning renders happens deliverable by deliverable. */
 .dlv-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; }
 .dlv {
   display: flex; align-items: center; gap: 10px;
@@ -1390,7 +1388,7 @@ body.hide-variants .cardp.variant { display: none; }
 }
 
 /* ── Confirmation ──────────────────────────────────────────────────────────
-   Pour les gestes qui touchent aux fichiers. On nomme toujours ce qui bouge. */
+   For gestures that touch files. We always name what's moving. */
 .confirm-box {
   background: var(--bg-card);
   border: 1px solid var(--line);
@@ -1415,7 +1413,7 @@ body.hide-variants .cardp.variant { display: none; }
 .confirm-acts { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 22px 18px; }
 .panel-head #prune-btn { margin-left: auto; }
 
-/* ── État d'un projet ──────────────────────────────────────────────────────
+/* ── A project's state ─────────────────────────────────────────────────────
    Replaces the 9-stage rail on the grid: on the home page you look for
    "where is this video at", not which agent wrote which file. The detailed
    rail stays on the project page, with its on-disk evidence. */
@@ -1432,8 +1430,8 @@ body.hide-variants .cardp.variant { display: none; }
 .state.st-en-montage { color: var(--warn); border-color: color-mix(in oklch, var(--warn) 35%, transparent); background: var(--warn-weak); }
 .state.st-a-demarrer { color: var(--text-faint); border-style: dashed; }
 
-/* ── Actions du pipeline ───────────────────────────────────────────────────
-   Le hub lance les commandes et montre leur sortie. Le log est monospace et
+/* ── Pipeline actions ──────────────────────────────────────────────────────
+   The hub launches the commands and shows their output. The log is monospace and
    bounded in height: you want to see it scroll, not re-read a whole terminal. */
 .act-groups { padding: 4px 0 6px; }
 .act-group { padding: 12px 18px 14px; }
@@ -1482,8 +1480,8 @@ body.hide-variants .cardp.variant { display: none; }
   max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
 
-/* ── Retours de review ─────────────────────────────────────────────────────
-   Ils vivent dans le projet (review/*.json), plus dans le navigateur. */
+/* ── Review feedback ───────────────────────────────────────────────────────
+   It lives in the project (review/*.json), no longer in the browser. */
 .fb-body { padding: 6px 0 10px; }
 .fb-file { border-top: 1px solid var(--line-soft); padding: 12px 18px; }
 .fb-file:first-child { border-top: 0; }
@@ -1500,10 +1498,10 @@ body.hide-variants .cardp.variant { display: none; }
   border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 650;
 }
 
-/* ── Livrables ─────────────────────────────────────────────────────────────
+/* ── Deliverables ──────────────────────────────────────────────────────────
    A project is a shoot, not a video: from one rush come four ads, from one
-   long video several verticals. Each has its own history
-   de versions, et le rangement des rendus se fait livrable par livrable. */
+   long video several verticals. Each has its own version history, and
+   pruning renders happens deliverable by deliverable. */
 .dlv-row { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px; }
 .dlv {
   display: flex; align-items: center; gap: 10px;
@@ -1647,7 +1645,7 @@ body.hide-variants .cardp.variant { display: none; }
   padding: 0 5px; font-family: var(--mono); font-size: 10px; color: var(--text-dim);
   white-space: nowrap; pointer-events: none;
 }
-.lane-video .tl-block { background: rgba(55,189,248,.14); border-color: rgba(55,189,248,.32); }
+.lane-video .tl-block { background: rgba(167, 118, 248,.14); border-color: rgba(167, 118, 248,.32); }
 .lane-gfx   .tl-block { background: var(--accent-weak); border-color: rgba(255,217,53,.3); }
 .lane-audio .tl-block { background: rgba(110,231,196,.12); border-color: rgba(110,231,196,.3); }
 .lane-audio .tl-block.is-shot { background: rgba(110,231,196,.5); }

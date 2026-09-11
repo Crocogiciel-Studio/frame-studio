@@ -1,4 +1,6 @@
-# Editing OS
+# Frame Studio
+
+*A [Crocogiciel](https://crocogiciel.com) tool.*
 
 Five AI agents that edit your talking-head videos, and an 8-bit office where you watch
 them work.
@@ -30,7 +32,7 @@ Two things it does that other tools don't:
 ## Quickstart
 
 ```bash
-git clone <your-fork-url> editing-os && cd editing-os
+git clone <your-fork-url> frame-studio && cd frame-studio
 pnpm install
 brew install whisper-cpp  # local transcription, no API key needed
 cp .env.example .env      # optional keys only (b-roll providers)

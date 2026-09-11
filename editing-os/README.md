@@ -1,4 +1,4 @@
-# Editing OS
+# Frame Studio
 
 A live visual operating system for the Video Automation workspace. The filesystem is
 the source of truth: a single Node process scans `video-projects/`, `style-library/`,
@@ -120,7 +120,7 @@ that render. One less spot in the menu, one less path to choose.
 
 ### Launching the hub
 
-Double-click `editing-os/Editing OS.command`: it starts the server if it isn't already
+Double-click `editing-os/Frame Studio.command`: it starts the server if it isn't already
 running, then opens the hub in the browser. **Leave the Terminal window open** — it's what
 runs the hub. Closing it stops the server, and the bookmark stops responding.
 

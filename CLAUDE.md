@@ -1,4 +1,4 @@
-# Editing OS — Workspace Guide
+# Frame Studio — Workspace Guide
 
 A modular agent pipeline that turns a raw talking-head recording into a polished,
 human-feeling edit. Built on [HyperFrames](https://hyperframes.heygen.com) (HTML-native
@@ -50,7 +50,7 @@ of real retakes. If you re-record lines while shooting, this is the step that sa
 file and makes at least three full passes (silence sweep, cuts sweep, ledger sweep). PASS
 is the precondition for motion graphics and b-roll. Failures route back to agents 1 and 2.
 
-## Editing OS dashboard
+## Frame Studio dashboard
 
 ```bash
 pnpm run os          # http://localhost:4200

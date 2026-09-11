@@ -1,5 +1,5 @@
 // editing-os/server.mjs
-// Editing OS server. node:http only, port 4200 (PORT override), no auto-increment.
+// Frame Studio server. node:http only, port 4200 (PORT override), no auto-increment.
 // Serves the four JSON endpoints + static public/, with a 60 s snapshot cache.
 
 import http from 'node:http';
@@ -133,9 +133,9 @@ function serveStatic(req, res, urlPath) {
       if (urlPath === '/') {
         // public/ not built yet: friendly placeholder.
         const html =
-          '<!doctype html><meta charset="utf-8"><title>Editing OS</title>' +
+          '<!doctype html><meta charset="utf-8"><title>Frame Studio</title>' +
           '<body style="background:#0A0C10;color:#37BDF8;font:16px -apple-system,Inter,sans-serif;padding:40px">' +
-          '<h1>Editing OS</h1><p>API is live. The UI (public/) has not been built yet.</p>' +
+          '<h1>Frame Studio</h1><p>API is live. The UI (public/) has not been built yet.</p>' +
           '<p>Try <code style="color:#F5B942">/api/state</code>.</p></body>';
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(html);

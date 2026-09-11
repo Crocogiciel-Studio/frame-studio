@@ -1,4 +1,4 @@
-/* Editing OS - The Studio (Workstream D)
+/* Frame Studio - The Studio (Workstream D)
  * 8-bit pixel-art co-working office. Vanilla JS, single canvas, embedded pixel
  * matrices. No external images, no fonts fetched, no network beyond /api/agents.
  *

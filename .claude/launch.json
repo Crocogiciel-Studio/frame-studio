@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "editing-os",
+      "name": "frame-studio",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "run",

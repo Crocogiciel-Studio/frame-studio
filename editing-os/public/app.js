@@ -1,4 +1,4 @@
-/* Editing OS - UI (Workstream B)
+/* Frame Studio - UI (Workstream B)
  * Vanilla JS. Consumes only CONTRACT endpoints. Fixture mode via ?fixture=1.
  */
 (function () {
@@ -1920,7 +1920,7 @@
   // =====================================================================
   function showError(e) {
     summaryStrip.hidden = true;
-    h('<div class="error-box"><strong>Could not reach the Editing OS server.</strong><br>' +
+    h('<div class="error-box"><strong>Could not reach the Frame Studio server.</strong><br>' +
       esc(e && e.message ? e.message : "Unknown error") +
       '<br><br>Start it with <code>node editing-os/server.mjs</code>, or append ' +
       '<code>?fixture=1</code> to preview with sample data.</div>');

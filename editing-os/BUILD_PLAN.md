@@ -1,4 +1,4 @@
-# Editing OS — BUILD PLAN v1
+# Frame Studio — BUILD PLAN v1
 
 Two parallel workstreams. Both read SPEC.md + CONTRACT.md first. Neither edits the
 other's files. Neither touches package.json or anything outside `editing-os/`.

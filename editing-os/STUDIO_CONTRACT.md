@@ -1,4 +1,4 @@
-# Editing OS — STUDIO CONTRACT (Phase 2 addendum to CONTRACT.md)
+# Frame Studio — STUDIO CONTRACT (Phase 2 addendum to CONTRACT.md)
 
 Field names below are FINAL. All timestamps epoch ms, durations ms. Errors follow
 CONTRACT.md (`{ "error": string }`). All CONTRACT.md v1 endpoints are unchanged.

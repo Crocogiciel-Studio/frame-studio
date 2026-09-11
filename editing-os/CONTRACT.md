@@ -1,4 +1,4 @@
-# Editing OS — API CONTRACT v1
+# Frame Studio — API CONTRACT v1
 
 Field names below are FINAL. Implementers must not add, rename, or repurpose fields.
 All timestamps are epoch milliseconds (number). All sizes are bytes (number).

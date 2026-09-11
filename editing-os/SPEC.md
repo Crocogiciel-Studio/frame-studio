@@ -1,4 +1,4 @@
-# Editing OS — SPEC v1
+# Frame Studio — SPEC v1
 
 Live visual operating system for the Video Automation workspace. The filesystem is the
 source of truth: the server scans `video-projects/`, `style-library/`, `asset-library/`,
