@@ -963,6 +963,116 @@
   }
 
   // =====================================================================
+  // Chat — talks to the pipeline through a headless CLI session
+  // =====================================================================
+  // A chat turn is a job (lib/chat.mjs → lib/jobs.mjs), so this reuses the
+  // same /api/job/:id?since= polling contract as runAction/pollJob above —
+  // separate timer/cursor variables so a running pipeline action and a
+  // running chat turn (mutually exclusive on the server, same project) never
+  // fight over jobTimer/jobSince.
+  var chatTimer = null;
+  var chatSince = 0;
+  var chatBusy = false;
+
+  function chatPanelHTML() {
+    return '<div class="panel" id="chat-panel">' +
+      '<div class="panel-head"><h2>Chat</h2>' +
+      '<span class="hint">tell it what to do — it can run the agents for you</span></div>' +
+      '<div class="chat-log" id="chat-log"></div>' +
+      '<div class="chat-pending" id="chat-pending" hidden></div>' +
+      '<form class="chat-form" id="chat-form">' +
+        '<input type="text" id="chat-input" placeholder="e.g. coupe les silences" autocomplete="off" />' +
+        '<button type="submit" class="btn btn-sm btn-primary" id="chat-send">Send</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  function chatBubbleHTML(turn) {
+    var cls = turn.role === 'user' ? 'me' : 'agent';
+    return '<div class="chat-msg ' + cls + '"><div class="chat-bubble">' +
+      mdLite(turn.text || '') + '</div></div>';
+  }
+
+  function renderChatLog(turns) {
+    var log = document.getElementById('chat-log');
+    if (!log) return;
+    log.innerHTML = turns.length
+      ? turns.map(chatBubbleHTML).join('')
+      : '<div class="chat-empty">No conversation yet on this project.</div>';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function setChatBusy(on) {
+    chatBusy = on;
+    var send = document.getElementById('chat-send');
+    var input = document.getElementById('chat-input');
+    var pending = document.getElementById('chat-pending');
+    if (send) send.disabled = on;
+    if (input) input.disabled = on;
+    if (pending) pending.hidden = !on;
+  }
+
+  function wireChat(slug) {
+    var form = document.getElementById('chat-form');
+    if (!form) return;
+    api('/api/chat/' + encodeURIComponent(slug)).then(function (h) {
+      renderChatLog(h.turns || []);
+    }).catch(function () { renderChatLog([]); });
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      if (chatBusy) return;
+      var input = document.getElementById('chat-input');
+      var message = (input.value || '').trim();
+      if (!message) return;
+      input.value = '';
+      setChatBusy(true);
+      var pending = document.getElementById('chat-pending');
+      // optimistic echo: the real history (with the agent's reply) lands once
+      // the turn's job finishes and we re-fetch
+      var log = document.getElementById('chat-log');
+      if (log) {
+        if (log.querySelector('.chat-empty')) log.innerHTML = '';
+        log.insertAdjacentHTML('beforeend', chatBubbleHTML({ role: 'user', text: message }));
+        log.scrollTop = log.scrollHeight;
+      }
+      if (pending) pending.textContent = 'thinking…';
+      postJSON('/api/chat/' + encodeURIComponent(slug), { message: message }).then(function (r) {
+        chatSince = 0;
+        pollChatJob(slug, r.job.id);
+      }).catch(function (e) {
+        setChatBusy(false);
+        toast(e.message || 'chat turn refused');
+      });
+    };
+  }
+
+  function pollChatJob(slug, id) {
+    clearTimeout(chatTimer);
+    api('/api/job/' + encodeURIComponent(id) + '?since=' + chatSince).then(function (job) {
+      chatSince = job.lineCount;
+      var pending = document.getElementById('chat-pending');
+      if (pending && job.status === 'running') {
+        pending.textContent = 'thinking… (' + job.stepLabel + ')';
+      }
+      if (job.status === 'running') {
+        chatTimer = setTimeout(function () { pollChatJob(slug, id); }, 900);
+        return;
+      }
+      setChatBusy(false);
+      // the turn is done: re-fetch the persisted history for the agent's reply
+      api('/api/chat/' + encodeURIComponent(slug)).then(function (h) {
+        renderChatLog(h.turns || []);
+      });
+      if (job.status !== 'done') toast('Chat turn ' + job.status);
+      // the turn may have edited files or rendered: the project page is stale
+      msState = null;
+    }).catch(function () {
+      setChatBusy(false);
+    });
+  }
+
+  // =====================================================================
   // Review feedback
   // =====================================================================
   function feedbackPanelHTML(p) {
@@ -1023,6 +1133,8 @@
     setActiveNav("mission");
     summaryStrip.hidden = true;
     clearTimeout(jobTimer);
+    clearTimeout(chatTimer);
+    setChatBusy(false);
     if (detailSlug !== slug) { currentDeliverable = null; detailSlug = slug; }
     h('<div class="loading">Loading project&#8230;</div>');
     var actions = ACTIONS
@@ -1211,6 +1323,7 @@
       deliverablesHTML(p) +
       heroHTML(p) +
 
+      chatPanelHTML() +
       actionsPanelHTML((p.deliverables || []).length > 1 ? deliverableOf(p, currentDeliverable).id : null) +
       feedbackPanelHTML(p) +
 
@@ -1254,6 +1367,7 @@
     });
 
     wireActions(p.slug, p);
+    wireChat(p.slug);
     fillFeedbackText(p);
 
     var pruneBtn = document.getElementById("prune-btn");
@@ -2052,7 +2166,17 @@
   window.addEventListener("hashchange", route);
   document.getElementById("scan-status").textContent = FIXTURE ? "fixture snapshot" : "editing workspace";
   if (FIXTURE) document.getElementById("fixture-flag").hidden = false;
-  route();
+
+  // First-run redirect: no Brand Kit yet -> the onboarding wizard, once.
+  // Fixture mode never redirects (it's a standalone UI preview, no server).
+  if (FIXTURE) {
+    route();
+  } else {
+    api("/api/brand-kit").then(function (kit) {
+      if (!kit || kit.onboarded === false) { window.location.href = "/onboarding.html"; return; }
+      route();
+    }).catch(function () { route(); });
+  }
 
   // Global topbar dot poll (30s), the only app-wide agents poll.
   pollStudioDot();

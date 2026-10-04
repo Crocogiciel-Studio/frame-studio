@@ -271,15 +271,20 @@ export function stopJob(id) {
 }
 
 /**
- * Starts an action. Returns { job } or { error }.
- * onDone is called at the end — the server uses it to invalidate its snapshot,
- * since a render just changed the contents of renders/.
+ * Starts a job from an explicit list of steps (not looked up from
+ * actionCatalog). This is the one spawn/stream/poll implementation in the
+ * codebase — both pipeline actions (startJob, below) and chat turns
+ * (lib/chat.mjs) run through it, so there's a single place that owns
+ * ANSI-stripping, timeouts, and the single-flight-per-slug / one-render-at-a-
+ * time guards.
+ *
+ * `actionId` is stored on the job (used by isRenderAction checks elsewhere)
+ * even for non-catalog jobs — chat turns use `'chat'`, which never matches
+ * `render-*` and so never trips the render-concurrency guard.
+ *
+ * Returns { job } or { error }.
  */
-export function startJob(root, slug, actionId, onDone, ctx) {
-  const cat = actionCatalog(root, ctx);
-  const action = cat[actionId];
-  if (!action) return { error: `unknown action: ${actionId}` };
-
+export function startStepsJob(root, slug, actionId, label, steps, onDone) {
   const projDir = path.join(root, 'video-projects', slug);
   if (!fs.existsSync(projDir)) return { error: `unknown project: ${slug}` };
 
@@ -295,12 +300,11 @@ export function startJob(root, slug, actionId, onDone, ctx) {
     id: `job_${Date.now().toString(36)}_${++seq}`,
     slug,
     action: actionId,
-    label: action.label + (ctx && (ctx.composition || ctx.deliverable)
-      ? ' · ' + (ctx.composition || ctx.deliverable) : ''),
+    label,
     status: 'running',
     step: 0,
-    stepCount: action.steps.length,
-    stepLabel: action.steps[0].label,
+    stepCount: steps.length,
+    stepLabel: steps[0].label,
     exitCode: null,
     startedAt: Date.now(),
     endedAt: null,
@@ -323,7 +327,7 @@ export function startJob(root, slug, actionId, onDone, ctx) {
     job.status = status;
     job.exitCode = code;
     job.endedAt = Date.now();
-    job.step = action.steps.length;
+    job.step = steps.length;
     if (typeof onDone === 'function') onDone(job);
   };
 
@@ -332,7 +336,7 @@ export function startJob(root, slug, actionId, onDone, ctx) {
       finish('canceled', null);
       return;
     }
-    const step = action.steps[i];
+    const step = steps[i];
     job.step = i;
     job.stepLabel = step.label;
     const args = step.args.map((a) => a.replace('{slug}', slug).replace('{projdir}', projDir));
@@ -390,11 +394,26 @@ export function startJob(root, slug, actionId, onDone, ctx) {
         return;
       }
       push(`ok ${step.label}`);
-      if (i + 1 < action.steps.length) runStep(i + 1);
+      if (i + 1 < steps.length) runStep(i + 1);
       else finish('done', 0);
     });
   };
 
   runStep(0);
   return { job: publicJob(job) };
+}
+
+/**
+ * Starts an action from the closed actionCatalog. Returns { job } or { error }.
+ * onDone is called at the end — the server uses it to invalidate its snapshot,
+ * since a render just changed the contents of renders/.
+ */
+export function startJob(root, slug, actionId, onDone, ctx) {
+  const cat = actionCatalog(root, ctx);
+  const action = cat[actionId];
+  if (!action) return { error: `unknown action: ${actionId}` };
+
+  const label = action.label + (ctx && (ctx.composition || ctx.deliverable)
+    ? ' · ' + (ctx.composition || ctx.deliverable) : '');
+  return startStepsJob(root, slug, actionId, label, action.steps, onDone);
 }

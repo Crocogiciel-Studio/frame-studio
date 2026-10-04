@@ -1273,6 +1273,37 @@ body.hide-variants .cardp.variant { display: none; }
   max-height: 320px; overflow: auto; white-space: pre-wrap; word-break: break-word;
 }
 
+/* ── Chat ──────────────────────────────────────────────────────────────────
+   One turn = one headless CLI spawn (lib/chat.mjs), polled like a pipeline job. */
+.chat-log {
+  max-height: 360px; overflow-y: auto; padding: 14px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chat-empty { color: var(--text-faint); font-size: 13px; padding: 8px 0; }
+.chat-msg { display: flex; }
+.chat-msg.me { justify-content: flex-end; }
+.chat-msg.agent { justify-content: flex-start; }
+.chat-bubble {
+  max-width: 78%; padding: 9px 13px; border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.5; white-space: normal;
+}
+.chat-msg.me .chat-bubble { background: var(--accent-weak); border: 1px solid var(--accent-dim); color: var(--text); }
+.chat-msg.agent .chat-bubble { background: var(--bg-inset); border: 1px solid var(--line-soft); color: var(--text); }
+.chat-bubble .md-p { margin: 0 0 6px; }
+.chat-bubble .md-p:last-child { margin-bottom: 0; }
+.chat-pending {
+  padding: 0 18px 10px; font-size: 12px; color: var(--text-faint); font-style: italic;
+}
+.chat-form {
+  display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--line-soft);
+}
+.chat-form input {
+  flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 9px 12px; color: var(--text); font-size: 13px;
+}
+.chat-form input:focus-visible { outline: none; border-color: var(--accent-dim); box-shadow: 0 0 0 3px rgba(167, 118, 248,0.10); }
+.chat-form input:disabled { opacity: .6; }
+
 /* ── Review feedback ───────────────────────────────────────────────────────
    It lives in the project (review/*.json), no longer in the browser. */
 .fb-body { padding: 6px 0 10px; }

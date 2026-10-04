@@ -17,6 +17,9 @@ import { writeBrief } from './lib/brief.mjs';
 import { applyEdits } from './lib/patch-html.mjs';
 import { open as openStudio, close as closeStudio, list as listStudios } from './lib/studio.mjs';
 import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs';
+import { startChatTurn, getHistory as getChatHistory } from './lib/chat.mjs';
+import { readBrandKit, writeBrandKit, brandKitAssetsDir } from './lib/brand-kit.mjs';
+import { PLATFORM_PRESETS } from './lib/platforms.mjs';
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
 
@@ -575,6 +578,125 @@ async function handleEdit(req, res) {
 }
 
 /**
+ * Brand Kit: a one-time, workspace-level record (colors, fonts, personal
+ * style, inspirations, target platforms) written by the onboarding wizard
+ * (public/onboarding.html) and read as defaults when creating a project.
+ * GET returns { onboarded:false } when brand-kit.json doesn't exist yet — the
+ * SPA uses that to redirect to the wizard on first load.
+ */
+function handleBrandKitGet(res) {
+  const kit = readBrandKit(ROOT);
+  sendJSON(res, 200, kit ? { onboarded: true, ...kit } : { onboarded: false });
+}
+
+async function handleBrandKitPost(req, res) {
+  let body;
+  try {
+    const raw = await readBody(req, 64 * 1024);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+  const colors = body.colors && typeof body.colors === 'object' ? body.colors : null;
+  const fonts = body.fonts && typeof body.fonts === 'object' ? body.fonts : null;
+  const wantedPlatforms = Array.isArray(body.targetPlatforms) ? body.targetPlatforms : [];
+  if (!colors || typeof colors.primary !== 'string') { sendError(res, 400, 'Missing colors.primary'); return; }
+  if (!fonts || typeof fonts.heading !== 'string') { sendError(res, 400, 'Missing fonts.heading'); return; }
+
+  const known = new Map(PLATFORM_PRESETS.map((p) => [p.id, p]));
+  const targetPlatforms = wantedPlatforms
+    .map((id) => known.get(id))
+    .filter(Boolean);
+  if (!targetPlatforms.length) { sendError(res, 400, 'Pick at least one target platform'); return; }
+
+  // A logo already uploaded via PUT /api/brand-kit/logo stays put across a
+  // POST that only touches the structured fields.
+  const existing = readBrandKit(ROOT);
+  const kit = writeBrandKit(ROOT, {
+    colors,
+    fonts,
+    personalStyle: typeof body.personalStyle === 'string' ? body.personalStyle.trim() : '',
+    inspirations: Array.isArray(body.inspirations)
+      ? body.inspirations.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim())
+      : [],
+    defaultStyleId: typeof body.defaultStyleId === 'string' ? body.defaultStyleId : null,
+    targetPlatforms,
+    logo: (existing && existing.logo) || null,
+  });
+  sendJSON(res, 200, { ok: true, brandKit: kit });
+}
+
+/**
+ * The brand logo: a raw streaming PUT body, not multipart — consistent with
+ * this codebase's "node builtins only" ethos (see the rush-video upload for
+ * the same primitive). The content-type picks the extension; any previous
+ * logo file is left in place until the new one has landed, then replaced.
+ */
+async function handleBrandKitLogoPut(req, res) {
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  const ext = ct.includes('svg') ? '.svg'
+    : ct.includes('webp') ? '.webp'
+    : ct.includes('jpeg') || ct.includes('jpg') ? '.jpg'
+    : '.png';
+  const dir = brandKitAssetsDir(ROOT);
+  fs.mkdirSync(dir, { recursive: true });
+  const abs = path.join(dir, 'logo' + ext);
+  const tmp = abs + '.part';
+
+  try {
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(tmp);
+      req.on('error', reject);
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch { /* best effort */ }
+    sendError(res, 500, e && e.message ? e.message : 'upload failed');
+    return;
+  }
+  fs.renameSync(tmp, abs);
+
+  const rel = 'brand-kit/' + path.basename(abs);
+  const existing = readBrandKit(ROOT) || {};
+  const kit = writeBrandKit(ROOT, { ...existing, logo: rel });
+  sendJSON(res, 200, { ok: true, logo: rel, brandKit: kit });
+}
+
+/**
+ * Chat: a turn is modeled as a job (lib/chat.mjs), reusing jobs.mjs's
+ * spawn/stream/poll machinery — GET /api/job/:id?since= (already wired below)
+ * polls a chat turn exactly like a pipeline action.
+ */
+async function handleChatPost(req, res, slug) {
+  let body;
+  try {
+    const raw = await readBody(req);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message) { sendError(res, 400, 'Missing message'); return; }
+  if (!projDirFor(slug)) { sendError(res, 404, 'Unknown project'); return; }
+
+  const { job, error } = startChatTurn(ROOT, slug, message, () => {
+    snapshot = null; // a turn may have edited files or triggered a render
+  });
+  if (error) { sendError(res, 409, error); return; }
+  sendJSON(res, 200, { ok: true, job });
+}
+
+function handleChatGet(res, slug) {
+  const dir = projDirFor(slug);
+  if (!dir) { sendError(res, 404, 'Unknown project'); return; }
+  sendJSON(res, 200, getChatHistory(dir));
+}
+
+/**
  * A project's HyperFrames Studio. The hub doesn't rebuild it: it opens it,
  * finds it and closes it. See lib/studio.mjs for the why.
  */
@@ -712,6 +834,40 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/run') {
       await handleRun(req, res);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/brand-kit') {
+      handleBrandKitGet(res);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/brand-kit') {
+      await handleBrandKitPost(req, res);
+      return;
+    }
+
+    if (req.method === 'PUT' && pathname === '/api/brand-kit/logo') {
+      await handleBrandKitLogoPut(req, res);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/platforms') {
+      sendJSON(res, 200, { platforms: PLATFORM_PRESETS });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/api/chat/')) {
+      const slug = decodeURIComponent(pathname.slice('/api/chat/'.length));
+      if (!slug || slug.includes('/')) { sendError(res, 400, 'Bad slug'); return; }
+      handleChatGet(res, slug);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname.startsWith('/api/chat/')) {
+      const slug = decodeURIComponent(pathname.slice('/api/chat/'.length));
+      if (!slug || slug.includes('/')) { sendError(res, 400, 'Bad slug'); return; }
+      await handleChatPost(req, res, slug);
       return;
     }
 
