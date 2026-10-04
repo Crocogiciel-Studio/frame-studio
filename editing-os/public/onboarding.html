@@ -75,6 +75,29 @@
   .chip .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
   .hint { font-size: 11.5px; color: var(--text-faint); }
 
+  /* Motion styles: each card is the real style running, not a screenshot. */
+  .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; width: 100%; }
+  .scard {
+    text-align: left; padding: 0; font: inherit; color: inherit; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden;
+    transition: border-color .15s var(--ease), transform .15s var(--ease);
+  }
+  .scard:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
+  .scard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .sthumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--bg-inset); overflow: hidden; container-type: inline-size; }
+  .sthumb iframe {
+    position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none;
+    transform-origin: top left; transform: scale(calc(100cqw / 1920px)); opacity: 0; transition: opacity .3s;
+  }
+  .sthumb.live iframe { opacity: 1; }
+  .sthumb .none { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11.5px; color: var(--text-faint); }
+  .smeta { padding: 9px 11px 11px; display: flex; flex-direction: column; gap: 5px; }
+  .sname { font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .scard.on .sname::after { content: "Selected"; font-size: 10.5px; color: var(--accent); font-weight: 600; }
+  .sdots { display: flex; gap: 4px; }
+  .sdots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: block; }
+  .sfonts { font-size: 11px; color: var(--text-faint); }
+
   .logobox { display: flex; align-items: center; gap: 14px; }
   .logoprev { width: 72px; height: 72px; border: 1px dashed var(--line); border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--bg); color: var(--text-faint); font-size: 11px; }
   .logoprev img { max-width: 100%; max-height: 100%; object-fit: contain; }
@@ -131,7 +154,7 @@
 
     <div class="section">
       <h2>Default motion style</h2>
-      <div class="card"><div class="row" id="styles"><span class="hint">Loading…</span></div></div>
+      <div class="card"><div class="styles" id="styles"><span class="hint">Loading…</span></div></div>
     </div>
 
     <div class="section">
@@ -328,20 +351,83 @@
       };
     });
   }
+  // Plays a card's timeline from zero, on a loop. Cards register paused (render
+  // contract); playing them is legitimate here, it's a gallery, not a render.
+  function driveFrom0(frame) {
+    var w = frame.contentWindow, tries = 0;
+    (function go() {
+      var t = w && w.__timelines, keys = t ? Object.keys(t) : [];
+      if (!keys.length) { if (tries++ < 150) setTimeout(go, 80); return; }
+      keys.forEach(function (k) {
+        var tl = t[k];
+        tl.eventCallback("onComplete", function () { setTimeout(function () { tl.restart(); }, 1100); });
+        tl.pause(0);
+        tl.play(0);
+      });
+    })();
+  }
+
+  // The most telling card of a style: a full-frame, landscape, non-variant
+  // "statement" card shows the look better than a lower-third does.
+  var PREFER = ["thesis", "section", "stat", "quote", "overview"];
+  function pickCard(cards) {
+    var ok = (cards || []).filter(function (c) {
+      return c.path.indexOf("/variants/") === -1 && (!c.w || !c.h || c.w >= c.h);
+    });
+    for (var i = 0; i < PREFER.length; i++) {
+      var hit = ok.filter(function (c) { return c.purpose === PREFER[i]; })[0];
+      if (hit) return hit;
+    }
+    return ok[0] || null;
+  }
+
+  var thumbObserver = null;
+  function mountStyleThumb(thumb) {
+    if (thumb.dataset.mounted) return;
+    thumb.dataset.mounted = "1";
+    api("/api/style/" + encodeURIComponent(thumb.getAttribute("data-style"))).then(function (st) {
+      var card = pickCard(st && st.cards);
+      if (!card) { thumb.innerHTML = '<div class="none">no preview</div>'; return; }
+      var f = document.createElement("iframe");
+      f.setAttribute("scrolling", "no");
+      f.setAttribute("title", "preview");
+      f.addEventListener("load", function () { thumb.classList.add("live"); driveFrom0(f); });
+      f.src = "/workspace/" + card.path.split("/").map(encodeURIComponent).join("/");
+      thumb.appendChild(f);
+    }).catch(function () { thumb.innerHTML = '<div class="none">no preview</div>'; });
+  }
+
   function buildStyles(list) {
     var row = $("styles");
     if (!list.length) { row.innerHTML = '<span class="hint">No styles found in style-library/.</span>'; return; }
     row.innerHTML = list.map(function (s) {
-      var dot = (s.palette && s.palette.accent) || "#888";
-      return '<button type="button" class="chip" data-id="' + esc(s.id) + '"><span class="dot" style="background:' +
-        esc(dot) + '"></span>' + esc(s.name) + "</button>";
+      var pal = s.palette || {};
+      var dots = ["bg", "fg", "accent", "red", "orange"].filter(function (k) { return pal[k]; })
+        .map(function (k) { return '<i style="background:' + esc(pal[k]) + '"></i>'; }).join("");
+      var f = s.fonts || {};
+      return '<button type="button" class="scard" data-id="' + esc(s.id) + '">' +
+        '<div class="sthumb" data-style="' + esc(s.id) + '"></div>' +
+        '<div class="smeta"><div class="sname">' + esc(s.name) + "</div>" +
+        '<div class="sdots">' + dots + "</div>" +
+        '<div class="sfonts">' + esc([f.display, f.body].filter(Boolean).join(" · ")) + "</div></div></button>";
     }).join("");
-    Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (chip) {
-      chip.onclick = function () {
-        var wasOn = chip.classList.contains("on");
-        Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (c) { c.classList.remove("on"); });
-        if (!wasOn) chip.classList.add("on");
-        queueSave({ defaultStyleId: wasOn ? null : chip.getAttribute("data-id") });
+
+    // Mount previews as they scroll into view: twelve running iframes at once is a lot.
+    if (!thumbObserver) {
+      thumbObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { mountStyleThumb(e.target); thumbObserver.unobserve(e.target); }
+        });
+      }, { root: $("sheet"), rootMargin: "200px" });
+    }
+    Array.prototype.forEach.call(row.querySelectorAll(".sthumb"), function (t) { thumbObserver.observe(t); });
+
+    Array.prototype.forEach.call(row.querySelectorAll(".scard"), function (card) {
+      card.onclick = function () {
+        var wasOn = card.classList.contains("on");
+        Array.prototype.forEach.call(row.querySelectorAll(".scard"), function (c) { c.classList.remove("on"); });
+        if (!wasOn) card.classList.add("on");
+        queueSave({ defaultStyleId: wasOn ? null : card.getAttribute("data-id") });
       };
     });
   }
@@ -360,7 +446,7 @@
     Array.prototype.forEach.call($("platforms").querySelectorAll(".chip"), function (c) {
       c.classList.toggle("on", ids.indexOf(c.getAttribute("data-id")) !== -1);
     });
-    Array.prototype.forEach.call($("styles").querySelectorAll(".chip"), function (c) {
+    Array.prototype.forEach.call($("styles").querySelectorAll(".scard"), function (c) {
       c.classList.toggle("on", c.getAttribute("data-id") === kit.defaultStyleId);
     });
     if (document.activeElement !== $("personal")) $("personal").value = kit.personalStyle || "";
