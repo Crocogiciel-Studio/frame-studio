@@ -84,10 +84,10 @@
   }
   .scard:hover { border-color: var(--accent-dim); transform: translateY(-2px); }
   .scard.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-  .sthumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--bg-inset); overflow: hidden; container-type: inline-size; }
+  .sthumb { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--bg-inset); overflow: hidden; }
   .sthumb iframe {
     position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; pointer-events: none;
-    transform-origin: top left; transform: scale(calc(100cqw / 1920px)); opacity: 0; transition: opacity .3s;
+    transform-origin: top left; opacity: 0; transition: opacity .3s;
   }
   .sthumb.live iframe { opacity: 1; }
   .sthumb .none { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11.5px; color: var(--text-faint); }
@@ -403,9 +403,17 @@
       f.setAttribute("title", "preview");
       f.addEventListener("load", function () { thumb.classList.add("live"); driveFrom0(f); });
       f.src = "/workspace/" + card.path.split("/").map(encodeURIComponent).join("/");
+      // the card is 1920 wide whatever the thumbnail is: scale it to the thumbnail
+      f.style.transform = "scale(" + (thumb.clientWidth / 1920) + ")";
       thumb.appendChild(f);
     }).catch(function () { thumb.innerHTML = '<div class="none">no preview</div>'; });
   }
+
+  window.addEventListener("resize", function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".sthumb iframe"), function (f) {
+      f.style.transform = "scale(" + (f.parentNode.clientWidth / 1920) + ")";
+    });
+  });
 
   function buildStyles(list) {
     var row = $("styles");

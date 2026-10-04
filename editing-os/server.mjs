@@ -20,6 +20,8 @@ import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs
 import { startChatTurn, getHistory as getChatHistory, startBrandChatTurn, getBrandHistory } from './lib/chat.mjs';
 import { readBrandKit, writeBrandKit, mergeBrandKit, brandKitAssetsDir, normalizeLogos, LOGO_FORMATS } from './lib/brand-kit.mjs';
 import { PLATFORM_PRESETS } from './lib/platforms.mjs';
+import { handleLooksRoute, transformCardRequest } from './lib/looks-routes.mjs';
+import { applyLookToHtml } from './lib/looks.mjs';
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
 
@@ -170,9 +172,16 @@ function serveStatic(req, res, urlPath) {
  * bar doesn't respond and you can't step frame by frame. (That's exactly why
  * CLAUDE.md forbids python http.server for previewing a render.)
  */
-function serveWorkspace(req, res, urlPath) {
+function serveWorkspace(req, res, urlPath, params) {
   const rel = decodeURIComponent(urlPath.replace(/^\/workspace\/?/, ''));
   if (!rel) { sendError(res, 400, 'Bad path'); return; }
+  // A library card previewed under a look (?style=&brand=1): same file, brand applied
+  const looked = params && transformCardRequest(ROOT, rel, params, applyLookToHtml);
+  if (looked) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(looked);
+    return;
+  }
   const abs = path.join(ROOT, rel);
   // confined to the workspace, no matter what
   if (!abs.startsWith(ROOT + path.sep)) { sendError(res, 403, 'Forbidden'); return; }
@@ -938,6 +947,10 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (pathname.startsWith('/api/my-styles') || pathname.startsWith('/api/look')) {
+      if (await handleLooksRoute({ req, res, pathname, url, root: ROOT, readBody, sendJSON, sendError })) return;
+    }
+
     if (req.method === 'GET' && pathname.startsWith('/api/brand-kit/logo/')) {
       handleBrandLogoGet(res, decodeURIComponent(pathname.slice('/api/brand-kit/logo/'.length)));
       return;
@@ -1039,7 +1052,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname.startsWith('/workspace/')) {
-      serveWorkspace(req, res, pathname);
+      serveWorkspace(req, res, pathname, url.searchParams);
       return;
     }
 

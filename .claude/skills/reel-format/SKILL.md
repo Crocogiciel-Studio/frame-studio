@@ -49,6 +49,12 @@ Then, in order:
    **Format 03: carry over `muteZones` from `meta.json` into autoverify** — the hook and
    the payoff are silent by design, it must not count them as a dead tail.
 3. Check the fonts are present (`assets/fonts/`) — the scaffold ships them.
+4. **Pin the look** (style × Brand Kit × format) so the project records what it is built on:
+   `node scripts/apply-look.mjs <slug>` from the workspace root. It reads the style the scaffold
+   names (or `--style <id>` / `--style my:<id>` for one of the creator's own styles), applies
+   `brand-kit.json` unless `--no-brand`, and writes `meta.json.look` + a frozen `look.css`
+   (already linked after `tokens.css` in the scaffolds). Ask which look if the creator hasn't
+   said; the dashboard's project page has the same picker (**Look** panel).
 
 ## Step 3 — Announce what's next
 
