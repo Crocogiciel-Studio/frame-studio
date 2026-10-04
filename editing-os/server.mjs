@@ -18,7 +18,7 @@ import { applyEdits } from './lib/patch-html.mjs';
 import { open as openStudio, close as closeStudio, list as listStudios } from './lib/studio.mjs';
 import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs';
 import { startChatTurn, getHistory as getChatHistory, startBrandChatTurn, getBrandHistory } from './lib/chat.mjs';
-import { readBrandKit, writeBrandKit, mergeBrandKit, brandKitAssetsDir } from './lib/brand-kit.mjs';
+import { readBrandKit, writeBrandKit, mergeBrandKit, brandKitAssetsDir, normalizeLogos, LOGO_FORMATS } from './lib/brand-kit.mjs';
 import { PLATFORM_PRESETS } from './lib/platforms.mjs';
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
@@ -586,7 +586,9 @@ async function handleEdit(req, res) {
  */
 function handleBrandKitGet(res) {
   const kit = readBrandKit(ROOT);
-  sendJSON(res, 200, kit ? { ...kit, onboarded: !!kit.completed } : { onboarded: false });
+  if (!kit) { sendJSON(res, 200, { onboarded: false }); return; }
+  const { logo: _legacy, ...rest } = kit;
+  sendJSON(res, 200, { ...rest, logos: normalizeLogos(kit), onboarded: !!kit.completed });
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -630,7 +632,30 @@ async function handleBrandKitPost(req, res) {
     patch.targetPlatforms = body.targetPlatforms.filter((id) => known.has(id));
   }
 
-  const kit = mergeBrandKit(readBrandKit(ROOT), patch);
+  const existing = readBrandKit(ROOT);
+  // Logos: the page may relabel, retag or remove entries, never invent files.
+  // The patch is matched by id against what is on disk; absence means removal.
+  if (Array.isArray(body.logos)) {
+    const have = new Map(normalizeLogos(existing).map((l) => [l.id, l]));
+    const next = [];
+    for (const l of body.logos) {
+      const cur = l && have.get(l.id);
+      if (!cur) continue;
+      next.push({
+        ...cur,
+        label: typeof l.label === 'string' ? l.label.trim().slice(0, 60) : cur.label,
+        formats: Array.isArray(l.formats) ? l.formats.filter((f) => LOGO_FORMATS.includes(f)) : cur.formats,
+      });
+      have.delete(l.id);
+    }
+    for (const gone of have.values()) {
+      try { fs.unlinkSync(path.join(ROOT, gone.file)); } catch { /* already gone */ }
+    }
+    patch.logos = next;
+  }
+
+  const kit = mergeBrandKit(existing, patch);
+  if (Array.isArray(body.logos)) delete kit.logo; // migrated into logos[]
   if (body.completed === true) {
     if (!kit.colors || !HEX.test(kit.colors.primary || '')) { sendError(res, 400, 'Set a primary color first'); return; }
     if (!kit.fonts || !kit.fonts.heading) { sendError(res, 400, 'Set a heading font first'); return; }
@@ -642,11 +667,9 @@ async function handleBrandKitPost(req, res) {
   sendJSON(res, 200, { ok: true, brandKit: kit });
 }
 
-function handleBrandLogoGet(res) {
-  const kit = readBrandKit(ROOT);
-  const rel = kit && typeof kit.logo === 'string' ? kit.logo : '';
-  const abs = path.join(ROOT, rel);
-  if (!rel || !abs.startsWith(brandKitAssetsDir(ROOT) + path.sep) || !fs.existsSync(abs)) {
+function sendLogoFile(res, logo) {
+  const abs = logo ? path.join(ROOT, logo.file) : '';
+  if (!logo || !abs.startsWith(brandKitAssetsDir(ROOT) + path.sep) || !fs.existsSync(abs)) {
     sendError(res, 404, 'No logo');
     return;
   }
@@ -654,6 +677,12 @@ function handleBrandLogoGet(res) {
   const type = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[ext] || 'image/png';
   res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
   fs.createReadStream(abs).pipe(res);
+}
+
+/** GET /api/brand-kit/logo/<id>, or /api/brand-kit/logo for the first one. */
+function handleBrandLogoGet(res, id) {
+  const logos = normalizeLogos(readBrandKit(ROOT));
+  sendLogoFile(res, id ? logos.find((l) => l.id === id) : logos[0]);
 }
 
 /** Onboarding chat: one turn = one job on the workspace pseudo-slug; the page polls /api/job/:id. */
@@ -674,20 +703,22 @@ async function handleBrandChatPost(req, res) {
 }
 
 /**
- * The brand logo: a raw streaming PUT body, not multipart — consistent with
+ * Adds one logo: a raw streaming PUT body, not multipart — consistent with
  * this codebase's "node builtins only" ethos (see the rush-video upload for
- * the same primitive). The content-type picks the extension; any previous
- * logo file is left in place until the new one has landed, then replaced.
+ * the same primitive). The content-type picks the extension, ?name= seeds the
+ * label. Each upload is a new entry, tagged for every format until the user
+ * narrows it down.
  */
-async function handleBrandKitLogoPut(req, res) {
+async function handleBrandKitLogoPut(req, res, url) {
   const ct = String(req.headers['content-type'] || '').toLowerCase();
   const ext = ct.includes('svg') ? '.svg'
     : ct.includes('webp') ? '.webp'
     : ct.includes('jpeg') || ct.includes('jpg') ? '.jpg'
     : '.png';
-  const dir = brandKitAssetsDir(ROOT);
+  const id = 'logo-' + Date.now().toString(36);
+  const dir = path.join(brandKitAssetsDir(ROOT), 'logos');
   fs.mkdirSync(dir, { recursive: true });
-  const abs = path.join(dir, 'logo' + ext);
+  const abs = path.join(dir, id + ext);
   const tmp = abs + '.part';
 
   try {
@@ -705,10 +736,14 @@ async function handleBrandKitLogoPut(req, res) {
   }
   fs.renameSync(tmp, abs);
 
-  const rel = 'brand-kit/' + path.basename(abs);
+  const name = String(url.searchParams.get('name') || '').replace(/\.[^.]*$/, '').trim().slice(0, 60);
   const existing = readBrandKit(ROOT) || {};
-  const kit = writeBrandKit(ROOT, { ...existing, logo: rel });
-  sendJSON(res, 200, { ok: true, logo: rel, brandKit: kit });
+  const logos = normalizeLogos(existing);
+  logos.push({ id, file: 'brand-kit/logos/' + path.basename(abs), label: name || 'Logo', formats: [...LOGO_FORMATS] });
+  const kit = { ...existing, logos };
+  delete kit.logo;
+  writeBrandKit(ROOT, kit);
+  sendJSON(res, 200, { ok: true, id, logos, brandKit: kit });
 }
 
 /**
@@ -894,12 +929,17 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'PUT' && pathname === '/api/brand-kit/logo') {
-      await handleBrandKitLogoPut(req, res);
+      await handleBrandKitLogoPut(req, res, url);
       return;
     }
 
     if (req.method === 'GET' && pathname === '/api/brand-kit/logo') {
-      handleBrandLogoGet(res);
+      handleBrandLogoGet(res, null);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/api/brand-kit/logo/')) {
+      handleBrandLogoGet(res, decodeURIComponent(pathname.slice('/api/brand-kit/logo/'.length)));
       return;
     }
 

@@ -98,9 +98,19 @@
   .sdots i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: block; }
   .sfonts { font-size: 11px; color: var(--text-faint); }
 
-  .logobox { display: flex; align-items: center; gap: 14px; }
-  .logoprev { width: 72px; height: 72px; border: 1px dashed var(--line); border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--bg); color: var(--text-faint); font-size: 11px; }
+  /* Logos: one entry per file, tagged with the formats it is meant for. */
+  .logos { display: flex; flex-direction: column; gap: 10px; }
+  .logo-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .logoprev { flex: none; width: 72px; height: 72px; border-radius: 6px; display: grid; place-items: center; overflow: hidden;
+    background: repeating-conic-gradient(#2a2340 0% 25%, #1b1530 0% 50%) 0 0 / 14px 14px; }
   .logoprev img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .logo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+  .logo-fmts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .logo-fmts .chip { padding: 4px 10px; font-size: 11.5px; }
+  .logo-del { flex: none; background: none; border: none; color: var(--text-faint); cursor: pointer; font-size: 18px; padding: 4px 8px; }
+  .logo-del:hover { color: #ff7a7a; }
+  .logo-empty { font-size: 12.5px; color: var(--text-faint); padding: 4px 2px; }
+  .logo-add { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
 
   .btn {
     border: 1px solid var(--line); background: var(--bg-raise); color: var(--text);
@@ -168,13 +178,13 @@
     </div>
 
     <div class="section">
-      <h2>Logo</h2>
-      <div class="card logobox">
-        <div class="logoprev" id="logo-prev">none</div>
-        <div>
-          <input type="file" id="logo-file" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
-          <button type="button" class="btn btn-sm" id="logo-btn">Upload a logo</button>
-          <div class="hint" id="logo-status" style="margin-top:6px">PNG, SVG, JPG or WebP.</div>
+      <h2>Logos</h2>
+      <div class="card">
+        <div class="logos" id="logos"><div class="logo-empty">No logo yet.</div></div>
+        <div class="logo-add">
+          <input type="file" id="logo-file" accept="image/png,image/svg+xml,image/jpeg,image/webp" multiple hidden>
+          <button type="button" class="btn btn-sm" id="logo-btn">Add logos</button>
+          <div class="hint" id="logo-status">One per format if you have them (e.g. a wide one and a square one). PNG, SVG, JPG or WebP.</div>
         </div>
       </div>
     </div>
@@ -453,13 +463,59 @@
     if (document.activeElement !== $("inspirations")) {
       $("inspirations").value = Array.isArray(kit.inspirations) ? kit.inspirations.join("\n") : "";
     }
-    paintLogo();
+    paintLogos();
   }
 
-  function paintLogo() {
-    var prev = $("logo-prev");
-    if (kit.logo) prev.innerHTML = '<img alt="logo" src="/api/brand-kit/logo?t=' + Date.now() + '">';
-    else prev.textContent = "none";
+  var FORMAT_LABEL = { landscape: "16:9", vertical: "9:16", square: "1:1" };
+  var logoSig = "";
+
+  function logoItemHTML(l) {
+    return '<div class="logo-item" data-id="' + esc(l.id) + '">' +
+      '<div class="logoprev"><img alt="" src="/api/brand-kit/logo/' + encodeURIComponent(l.id) + '?t=' + Date.now() + '"></div>' +
+      '<div class="logo-body"><input type="text" class="logo-label" value="' + esc(l.label) + '" placeholder="Name" maxlength="60">' +
+      '<div class="logo-fmts">' + ["landscape", "vertical", "square"].map(function (f) {
+        return '<button type="button" class="chip' + (l.formats.indexOf(f) !== -1 ? " on" : "") + '" data-f="' + f + '">' + FORMAT_LABEL[f] + "</button>";
+      }).join("") + "</div></div>" +
+      '<button type="button" class="logo-del" title="Remove">&#215;</button></div>';
+  }
+
+  function paintLogos() {
+    var host = $("logos");
+    var list = kit.logos || [];
+    // Rebuilding while someone types in a label would eat keystrokes: only
+    // rebuild when the set of logos changed, and never under a focused input.
+    var sig = list.map(function (l) { return l.id + "|" + l.label + "|" + l.formats.join(","); }).join(";");
+    if (sig === logoSig) return;
+    if (host.contains(document.activeElement)) return;
+    logoSig = sig;
+    if (!list.length) { host.innerHTML = '<div class="logo-empty">No logo yet.</div>'; return; }
+    host.innerHTML = list.map(logoItemHTML).join("");
+    Array.prototype.forEach.call(host.querySelectorAll(".logo-item"), function (item) {
+      var id = item.getAttribute("data-id");
+      function entry() { return (kit.logos || []).filter(function (l) { return l.id === id; })[0]; }
+      item.querySelector(".logo-label").oninput = function () {
+        var e = entry(); if (!e) return;
+        e.label = this.value;
+        logoSig = (kit.logos || []).map(function (l) { return l.id + "|" + l.label + "|" + l.formats.join(","); }).join(";");
+        queueSave({ logos: kit.logos });
+      };
+      Array.prototype.forEach.call(item.querySelectorAll(".logo-fmts .chip"), function (chip) {
+        chip.onclick = function () {
+          var e = entry(); if (!e) return;
+          var f = chip.getAttribute("data-f");
+          var at = e.formats.indexOf(f);
+          if (at === -1) e.formats.push(f); else e.formats.splice(at, 1);
+          chip.classList.toggle("on", at === -1);
+          logoSig = (kit.logos || []).map(function (l) { return l.id + "|" + l.label + "|" + l.formats.join(","); }).join(";");
+          queueSave({ logos: kit.logos });
+        };
+      });
+      item.querySelector(".logo-del").onclick = function () {
+        kit.logos = (kit.logos || []).filter(function (l) { return l.id !== id; });
+        logoSig = ""; paintLogos();
+        queueSave({ logos: kit.logos });
+      };
+    });
   }
 
   function refreshKit() {
@@ -473,13 +529,24 @@
   };
   $("logo-btn").onclick = function () { $("logo-file").click(); };
   $("logo-file").onchange = function () {
-    var f = this.files[0];
-    if (!f) return;
-    $("logo-status").textContent = "Uploading…";
-    fetch("/api/brand-kit/logo", { method: "PUT", headers: { "content-type": f.type || "image/png" }, body: f })
-      .then(function (r) { return r.json(); })
-      .then(function (r) { kit.logo = r.logo; paintLogo(); $("logo-status").textContent = f.name; })
-      .catch(function () { $("logo-status").textContent = "Upload failed."; });
+    var input = this;
+    var files = Array.prototype.slice.call(input.files || []);
+    if (!files.length) return;
+    var status = $("logo-status");
+    // Pending edits go first: the upload response replaces the logo list.
+    var chain = flushSave();
+    files.forEach(function (f, i) {
+      chain = chain.then(function () {
+        status.textContent = "Uploading " + (i + 1) + "/" + files.length + "…";
+        return fetch("/api/brand-kit/logo?name=" + encodeURIComponent(f.name), {
+          method: "PUT", headers: { "content-type": f.type || "image/png" }, body: f
+        }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (r) { kit.logos = r.logos; logoSig = ""; paintLogos(); });
+      });
+    });
+    chain.then(function () { status.textContent = "Tag each logo with the formats it is for."; })
+      .catch(function () { status.textContent = "Upload failed."; })
+      .then(function () { input.value = ""; });
   };
 
   // ---------------------------------------------------------------------

@@ -46,3 +46,39 @@ export function mergeBrandKit(existing, patch) {
 export function brandKitAssetsDir(root) {
   return path.join(root, 'brand-kit');
 }
+
+export const LOGO_FORMATS = ['landscape', 'vertical', 'square'];
+
+/** Orientation of a width x height canvas, in the vocabulary logos are tagged with. */
+export function orientationOf(width, height) {
+  if (width === height) return 'square';
+  return width > height ? 'landscape' : 'vertical';
+}
+
+/**
+ * The kit's logos as a list of { id, file, label, formats }. A kit written
+ * before multi-logo support carries a single `logo` path: it becomes the first
+ * entry, usable in every format. Always returns a fresh array.
+ */
+export function normalizeLogos(kit) {
+  const out = [];
+  if (kit && Array.isArray(kit.logos)) {
+    for (const l of kit.logos) {
+      if (!l || typeof l.id !== 'string' || typeof l.file !== 'string') continue;
+      out.push({
+        id: l.id,
+        file: l.file,
+        label: typeof l.label === 'string' ? l.label : '',
+        formats: Array.isArray(l.formats) ? l.formats.filter((f) => LOGO_FORMATS.includes(f)) : [...LOGO_FORMATS],
+      });
+    }
+  } else if (kit && typeof kit.logo === 'string' && kit.logo) {
+    out.push({ id: 'logo', file: kit.logo, label: 'Logo', formats: [...LOGO_FORMATS] });
+  }
+  return out;
+}
+
+/** The logo to burn into a video of this orientation: first one tagged for it. */
+export function logoForFormat(kit, orientation) {
+  return normalizeLogos(kit).find((l) => l.formats.includes(orientation)) || null;
+}
