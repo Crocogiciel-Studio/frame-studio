@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcome · Frame Studio</title>
+<title>Brand Kit · Frame Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -16,367 +16,477 @@
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text); min-height: 100vh;
+    margin: 0; background: var(--bg); color: var(--text);
     font-family: "Hanken Grotesk", -apple-system, system-ui, sans-serif;
-    display: flex; justify-content: center; padding: 40px 16px 120px;
+    display: flex; flex-direction: column;
   }
-  .wrap { width: 100%; max-width: 640px; }
-  h1 { font-family: "Poppins", sans-serif; font-size: 22px; margin: 0 0 4px; letter-spacing: -0.02em; }
-  .sub { color: var(--text-dim); font-size: 13.5px; margin-bottom: 28px; }
-  .sub b { color: var(--accent); }
-
-  .thread { display: flex; flex-direction: column; gap: 16px; }
-  .step { display: flex; flex-direction: column; gap: 10px; animation: rise .3s var(--ease); }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  .msg { display: flex; }
-  .msg.agent { justify-content: flex-start; }
-  .msg.me { justify-content: flex-end; }
-  .bubble {
-    max-width: 85%; padding: 10px 14px; border-radius: var(--radius-sm);
-    font-size: 13.5px; line-height: 1.55;
+  header.top {
+    display: flex; align-items: center; gap: 16px; padding: 16px 24px;
+    border-bottom: 1px solid var(--line-soft); flex: none;
   }
-  .msg.agent .bubble { background: var(--bg-card); border: 1px solid var(--line-soft); }
-  .msg.me .bubble { background: var(--accent-weak); border: 1px solid var(--accent-dim); }
+  header.top h1 { font-family: "Poppins", sans-serif; font-size: 18px; margin: 0; letter-spacing: -0.02em; }
+  header.top .sub { color: var(--text-dim); font-size: 12.5px; flex: 1; }
+  .save-state { font-size: 11.5px; color: var(--text-faint); min-width: 70px; text-align: right; }
 
-  .controls { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .row + .row { margin-top: 10px; }
-  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--text-faint); flex: 1; min-width: 140px; }
-  input[type=text], input[type=color], textarea {
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; grid-auto-rows: auto; } body { height: auto; } }
+
+  .sheet { overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 22px; }
+  .chat { border-left: 1px solid var(--line-soft); display: flex; flex-direction: column; min-height: 0; background: var(--bg-raise); }
+  @media (max-width: 860px) { .chat { border-left: none; border-top: 1px solid var(--line-soft); height: 70vh; } }
+
+  .section h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--text-faint); margin: 0 0 10px; font-weight: 600; }
+  .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  input[type=text], textarea {
     background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-sm);
-    color: var(--text); padding: 8px 10px; font: inherit; font-size: 13px;
+    color: var(--text); padding: 8px 10px; font: inherit; font-size: 13px; width: 100%;
   }
-  input[type=color] { padding: 2px; height: 34px; width: 56px; cursor: pointer; }
-  textarea { resize: vertical; min-height: 64px; width: 100%; }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--accent-dim); }
+  textarea { resize: vertical; min-height: 60px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--text-faint); flex: 1; min-width: 150px; }
+
+  /* Colors: empty = dashed swatch, filled = the color itself. */
+  .swatch { flex: 1; min-width: 96px; display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--text-faint); }
+  .swatch .chipbox {
+    position: relative; height: 54px; border-radius: var(--radius-sm); border: 1px dashed var(--line);
+    background: var(--bg); overflow: hidden; transition: background .35s var(--ease);
+  }
+  .swatch.set .chipbox { border: 1px solid var(--line); }
+  .swatch .chipbox input[type=color] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .swatch .chipbox .plus { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; color: var(--text-faint); pointer-events: none; }
+  .swatch.set .chipbox .plus { display: none; }
+
+  .fontrow { display: flex; flex-direction: column; gap: 6px; }
+  .fontrow + .fontrow { margin-top: 12px; }
+  .fontprev { font-size: 22px; line-height: 1.2; color: var(--text); min-height: 28px; }
+  .fontprev.empty { color: var(--text-faint); font-size: 13px; }
 
   .chip {
     border: 1px solid var(--line); background: var(--bg); color: var(--text-dim);
-    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; cursor: pointer;
+    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; font: inherit; font-size: 12.5px;
     display: inline-flex; align-items: center; gap: 7px; transition: border-color .15s var(--ease), color .15s var(--ease);
   }
   .chip:hover { border-color: var(--accent-dim); color: var(--text); }
   .chip.on { border-color: var(--accent); color: var(--text); background: var(--accent-weak); }
   .chip .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .hint { font-size: 11.5px; color: var(--text-faint); }
+
+  .logobox { display: flex; align-items: center; gap: 14px; }
+  .logoprev { width: 72px; height: 72px; border: 1px dashed var(--line); border-radius: var(--radius-sm); display: grid; place-items: center; overflow: hidden; background: var(--bg); color: var(--text-faint); font-size: 11px; }
+  .logoprev img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
   .btn {
     border: 1px solid var(--line); background: var(--bg-raise); color: var(--text);
-    border-radius: var(--radius-sm); padding: 9px 16px; font-size: 13px; font-weight: 600;
-    cursor: pointer;
+    border-radius: var(--radius-sm); padding: 9px 16px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .btn:hover { border-color: var(--accent-dim); }
   .btn:disabled { opacity: .4; cursor: default; }
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #120D22; }
   .btn-primary:hover { background: var(--accent-dim); border-color: var(--accent-dim); color: var(--text); }
-  .step-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
 
-  .hint { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
-  .done-tag { font-size: 12px; color: var(--text-faint); }
-  .skip { background: none; border: none; color: var(--text-faint); font-size: 12px; cursor: pointer; text-decoration: underline; margin-right: auto; }
-
-  #final { text-align: center; padding: 30px 0; }
-  #final .btn-primary { padding: 12px 28px; font-size: 14px; }
+  /* Chat */
+  .chat h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--text-faint); margin: 0; padding: 16px 18px 0; font-weight: 600; }
+  .log { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { display: flex; }
+  .msg.me { justify-content: flex-end; }
+  .bubble { max-width: 88%; padding: 9px 13px; border-radius: var(--radius-sm); font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+  .msg.agent .bubble { background: var(--bg-card); border: 1px solid var(--line-soft); }
+  .msg.me .bubble { background: var(--accent-weak); border: 1px solid var(--accent-dim); }
+  .typing { color: var(--text-faint); font-size: 12px; padding: 0 18px 8px; min-height: 20px; }
+  .examples { padding: 0 18px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .examples .chip { font-size: 11.5px; padding: 5px 11px; }
+  form.send { display: flex; gap: 8px; padding: 12px 18px 18px; border-top: 1px solid var(--line-soft); }
+  form.send input { flex: 1; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Welcome to Frame Studio</h1>
-  <div class="sub">A few questions, once — your <b>Brand Kit</b> becomes the default for every new project.</div>
-  <div class="thread" id="thread"></div>
-</div>
+<header class="top">
+  <h1>Your Brand Kit</h1>
+  <div class="sub">Tell the assistant about your brand, or edit the sheet yourself — it becomes the default for every new project.</div>
+  <div class="save-state" id="save-state"></div>
+  <button type="button" class="btn btn-primary" id="finish-btn">Finish</button>
+</header>
+
+<main>
+  <section class="sheet" id="sheet">
+    <div class="section">
+      <h2>Colors</h2>
+      <div class="card"><div class="row" id="colors"></div></div>
+    </div>
+
+    <div class="section">
+      <h2>Fonts</h2>
+      <div class="card" id="fonts"></div>
+    </div>
+
+    <div class="section">
+      <h2>Target platforms</h2>
+      <div class="card"><div class="row" id="platforms"><span class="hint">Loading…</span></div></div>
+    </div>
+
+    <div class="section">
+      <h2>Default motion style</h2>
+      <div class="card"><div class="row" id="styles"><span class="hint">Loading…</span></div></div>
+    </div>
+
+    <div class="section">
+      <h2>Personal style &amp; inspirations</h2>
+      <div class="card">
+        <label class="field" style="margin-bottom:12px">Tone / pacing
+          <textarea id="personal" placeholder="e.g. direct, a bit irreverent, fast cuts, no fluff"></textarea></label>
+        <label class="field">Inspirations (one per line)
+          <textarea id="inspirations" placeholder="creators, channels, specific videos"></textarea></label>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Logo</h2>
+      <div class="card logobox">
+        <div class="logoprev" id="logo-prev">none</div>
+        <div>
+          <input type="file" id="logo-file" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden>
+          <button type="button" class="btn btn-sm" id="logo-btn">Upload a logo</button>
+          <div class="hint" id="logo-status" style="margin-top:6px">PNG, SVG, JPG or WebP.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="chat">
+    <h2>Assistant</h2>
+    <div class="log" id="log"></div>
+    <div class="typing" id="typing"></div>
+    <div class="examples" id="examples"></div>
+    <form class="send" id="send-form">
+      <input type="text" id="msg" autocomplete="off" placeholder="Your colors, a site to read, a creator you like…">
+      <button type="submit" class="btn btn-primary btn-sm" id="send-btn">Send</button>
+    </form>
+  </aside>
+</main>
 
 <script>
 (function () {
   "use strict";
 
-  var thread = document.getElementById("thread");
-  var answers = {
-    colors: { primary: "#7C2FF0", secondary: "#A776F8" },
-    fonts: { heading: "Poppins", body: "Hanken Grotesk", mono: "JetBrains Mono" },
-    defaultStyleId: null,
-    targetPlatforms: [],
-    personalStyle: "",
-    inspirations: "",
-    logoFile: null
-  };
+  var COLOR_KEYS = [
+    ["primary", "Primary"], ["secondary", "Secondary"], ["accent", "Accent"],
+    ["background", "Background"], ["text", "Text"]
+  ];
+  var FONT_KEYS = [["heading", "Heading"], ["body", "Body"], ["mono", "Mono / numbers"]];
+  var HEX = /^#[0-9a-fA-F]{6}$/;
 
+  var kit = {};
+  var platforms = [];
+  var saveTimer = null;
+  var pendingPatch = {};
+  var chatBusy = false;
+  var kitPoll = null;
+
+  function $(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-
-  function agentBubble(text) {
-    return '<div class="msg agent"><div class="bubble">' + text + "</div></div>";
-  }
-  function meBubble(text) {
-    return '<div class="msg me"><div class="bubble">' + esc(text) + "</div></div>";
-  }
-
   function api(path) {
     return fetch(path, { headers: { accept: "application/json" } }).then(function (r) { return r.json(); });
   }
   function postJSON(path, body) {
     return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) {
-        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (b) { throw new Error(b.error || "HTTP " + r.status); });
-        return r.json();
+        return r.json().catch(function () { return {}; }).then(function (b) {
+          if (!r.ok) throw new Error(b.error || "HTTP " + r.status);
+          return b;
+        });
       });
   }
 
-  // =========================================================================
-  // Step engine: a step renders an agent bubble + a control block; "Continue"
-  // echoes a plain-language summary as a user bubble, stores the answer, and
-  // reveals the next step. Deterministic — no LLM call on this path.
-  // =========================================================================
-  var STEP_DEFS = [
-    { id: "colors", render: renderColors, summary: function () { return "Primary " + answers.colors.primary + ", secondary " + answers.colors.secondary; } },
-    { id: "fonts", render: renderFonts, summary: function () { return answers.fonts.heading + " / " + answers.fonts.body + " / " + answers.fonts.mono; } },
-    { id: "style", render: renderStyle, summary: function () { return answers._styleLabel || "No default style"; }, optional: true },
-    { id: "platforms", render: renderPlatforms, summary: function () { return answers._platformLabels.join(", "); } },
-    { id: "personal", render: renderPersonal, summary: function () { return (answers.personalStyle || "(nothing added)"); }, optional: true },
-    { id: "logo", render: renderLogo, summary: function () { return answers.logoFile ? "Logo uploaded" : "No logo for now"; }, optional: true },
-    { id: "final", render: renderFinal }
-  ];
-  var stepIndex = 0;
-
-  function next() {
-    var def = STEP_DEFS[stepIndex];
-    var box = document.createElement("div");
-    box.className = "step";
-    box.id = "step-" + def.id;
-    thread.appendChild(box);
-    def.render(box);
-    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
-  }
-
-  function advance(def) {
-    var box = document.getElementById("step-" + def.id);
-    if (box && def.summary) box.insertAdjacentHTML("beforeend", meBubble(def.summary()));
-    stepIndex++;
-    if (stepIndex < STEP_DEFS.length) next();
-  }
-
-  function stepFoot(box, onContinue, opts) {
-    opts = opts || {};
-    var foot = document.createElement("div");
-    foot.className = "step-foot";
-    if (opts.skippable) {
-      var skip = document.createElement("button");
-      skip.type = "button"; skip.className = "skip"; skip.textContent = "Skip";
-      skip.onclick = function () { opts.onSkip ? opts.onSkip() : onContinue(); };
-      foot.appendChild(skip);
-    }
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.className = "btn btn-primary"; btn.textContent = opts.label || "Continue";
-    if (opts.disabledInitially) btn.disabled = true;
-    btn.onclick = onContinue;
-    foot.appendChild(btn);
-    box.appendChild(foot);
-    return btn;
-  }
-
-  // ---- Step: colors ----
-  function renderColors(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "Let's start with your colors — the primary one carries the most weight, the secondary is for accents."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML =
-      '<div class="row">' +
-        '<label class="field">Primary<input type="color" id="c-primary" value="' + answers.colors.primary + '"></label>' +
-        '<label class="field">Secondary<input type="color" id="c-secondary" value="' + answers.colors.secondary + '"></label>' +
-      "</div>";
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    stepFoot(box, function () {
-      answers.colors.primary = document.getElementById("c-primary").value;
-      answers.colors.secondary = document.getElementById("c-secondary").value;
-      advance(def);
+  // ---------------------------------------------------------------------
+  // Autosave: manual edits are sent as partial patches, debounced, merged
+  // server-side — the chat agent edits the same file, so a patch never
+  // carries fields the user did not touch.
+  // ---------------------------------------------------------------------
+  function queueSave(patch) {
+    Object.keys(patch).forEach(function (k) {
+      if (patch[k] && typeof patch[k] === "object" && !Array.isArray(patch[k])) {
+        pendingPatch[k] = Object.assign(pendingPatch[k] || {}, patch[k]);
+      } else {
+        pendingPatch[k] = patch[k];
+      }
     });
+    $("save-state").textContent = "Saving…";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, 500);
   }
-
-  // ---- Step: fonts ----
-  function renderFonts(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "And your fonts? Any font family name works — these just get stored as defaults, you can refine per project later."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML =
-      '<div class="row">' +
-        '<label class="field">Heading<input type="text" id="f-heading" value="' + esc(answers.fonts.heading) + '"></label>' +
-        '<label class="field">Body<input type="text" id="f-body" value="' + esc(answers.fonts.body) + '"></label>' +
-        '<label class="field">Mono / numbers<input type="text" id="f-mono" value="' + esc(answers.fonts.mono) + '"></label>' +
-      "</div>";
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    stepFoot(box, function () {
-      answers.fonts.heading = document.getElementById("f-heading").value.trim() || answers.fonts.heading;
-      answers.fonts.body = document.getElementById("f-body").value.trim() || answers.fonts.body;
-      answers.fonts.mono = document.getElementById("f-mono").value.trim() || answers.fonts.mono;
-      advance(def);
-    });
-  }
-
-  // ---- Step: default style (from style-library) ----
-  function renderStyle(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "Frame Studio ships a library of motion-graphic styles. Pick a default one for your reels — you can always use a different one per project."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML = '<div class="row" id="style-chips"><span class="hint">Loading styles…</span></div>';
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    var btn = stepFoot(box, function () { advance(def); }, { skippable: true });
-
-    api("/api/libraries").then(function (r) {
-      var styles = (r.styles || []).filter(function (s) { return s.id; });
-      var row = document.getElementById("style-chips");
-      if (!styles.length) { row.innerHTML = '<span class="hint">No styles found in style-library/.</span>'; return; }
-      row.innerHTML = styles.map(function (s) {
-        var dot = (s.palette && s.palette.accent) || "#888";
-        return '<button type="button" class="chip" data-id="' + esc(s.id) + '" data-label="' + esc(s.number + " · " + s.name) + '">' +
-          '<span class="dot" style="background:' + esc(dot) + '"></span>' + esc(s.name) + "</button>";
-      }).join("");
-      Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (chip) {
-        chip.onclick = function () {
-          Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (c) { c.classList.remove("on"); });
-          chip.classList.add("on");
-          answers.defaultStyleId = chip.getAttribute("data-id");
-          answers._styleLabel = "Default style: " + chip.getAttribute("data-label");
-          btn.disabled = false;
-        };
-      });
-    }).catch(function () {
-      document.getElementById("style-chips").innerHTML = '<span class="hint">Could not load styles — skipping is fine.</span>';
-    });
-  }
-
-  // ---- Step: target platforms ----
-  function renderPlatforms(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "Where do your videos go? Pick every platform you publish to — the first one becomes the default format for new projects."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML = '<div class="row" id="platform-chips"><span class="hint">Loading platforms…</span></div>';
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    var btn = stepFoot(box, function () { advance(def); }, { disabledInitially: true });
-
-    api("/api/platforms").then(function (r) {
-      var platforms = r.platforms || [];
-      var row = document.getElementById("platform-chips");
-      row.innerHTML = platforms.map(function (p) {
-        return '<button type="button" class="chip" data-id="' + esc(p.id) + '" data-label="' + esc(p.label) + '">' +
-          esc(p.label) + ' <span class="hint" style="margin:0">' + p.width + "&#215;" + p.height + "</span></button>";
-      }).join("");
-      Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (chip) {
-        chip.onclick = function () {
-          var id = chip.getAttribute("data-id");
-          var on = chip.classList.toggle("on");
-          if (on) answers.targetPlatforms.push(id);
-          else answers.targetPlatforms = answers.targetPlatforms.filter(function (x) { return x !== id; });
-          answers._platformLabels = Array.prototype.slice.call(row.querySelectorAll(".chip.on"))
-            .map(function (c) { return c.getAttribute("data-label"); });
-          btn.disabled = !answers.targetPlatforms.length;
-        };
-      });
-    }).catch(function () {
-      document.getElementById("platform-chips").innerHTML = '<span class="hint">Could not load platforms.</span>';
-    });
-  }
-
-  // ---- Step: personal style + inspirations (free text) ----
-  function renderPersonal(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "Last bit of context: how would you describe your own style or tone? And any inspirations — creators, channels, specific videos — worth naming? Both optional."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML =
-      '<div class="row">' +
-        '<label class="field" style="flex:1 1 100%">Personal style / tone' +
-          '<textarea id="p-style" placeholder="e.g. direct, a bit irreverent, fast cuts, no fluff"></textarea></label>' +
-      "</div>" +
-      '<div class="row">' +
-        '<label class="field" style="flex:1 1 100%">Inspirations (one per line, or comma-separated)' +
-          '<textarea id="p-insp" placeholder="e.g. MKBHD, Ali Abdaal, a specific reel you loved"></textarea></label>' +
-      "</div>";
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    stepFoot(box, function () {
-      answers.personalStyle = document.getElementById("p-style").value.trim();
-      answers.inspirations = document.getElementById("p-insp").value.trim();
-      advance(def);
-    }, { skippable: true, onSkip: function () { advance(def); } });
-  }
-
-  // ---- Step: logo (optional upload) ----
-  function renderLogo(box) {
-    box.insertAdjacentHTML("beforeend", agentBubble(
-      "Got a logo? Drop it here — it's stored once and every project can reuse it. Optional."));
-    var ctl = document.createElement("div");
-    ctl.className = "controls";
-    ctl.innerHTML = '<div class="row"><input type="file" id="logo-file" accept="image/*"></div><div class="hint" id="logo-status"></div>';
-    box.appendChild(ctl);
-    var def = STEP_DEFS[stepIndex];
-    document.getElementById("logo-file").onchange = function (e) {
-      var f = e.target.files[0];
-      if (!f) return;
-      answers.logoFile = f;
-      document.getElementById("logo-status").textContent = f.name + " selected — it uploads when you continue.";
-    };
-    stepFoot(box, function () { advance(def); }, { skippable: true, onSkip: function () { advance(def); } });
-  }
-
-  // ---- Final: submit ----
-  function renderFinal(box) {
-    box.innerHTML = '<div id="final">' +
-      '<div class="hint" style="margin-bottom:14px">That\'s everything — ready to create your Brand Kit?</div>' +
-      '<button type="button" class="btn btn-primary" id="submit-btn">Create my Brand Kit</button>' +
-      '<div class="hint" id="submit-status" style="margin-top:10px"></div>' +
-      "</div>";
-    document.getElementById("submit-btn").onclick = submit;
-  }
-
-  function submit() {
-    var btn = document.getElementById("submit-btn");
-    var status = document.getElementById("submit-status");
-    btn.disabled = true;
-    status.textContent = "Saving…";
-
-    var body = {
-      colors: answers.colors,
-      fonts: answers.fonts,
-      defaultStyleId: answers.defaultStyleId,
-      targetPlatforms: answers.targetPlatforms,
-      personalStyle: answers.personalStyle,
-      inspirations: answers.inspirations
-        ? answers.inspirations.split(/[\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean)
-        : []
-    };
-
-    postJSON("/api/brand-kit", body).then(function () {
-      if (!answers.logoFile) return;
-      status.textContent = "Uploading logo…";
-      return fetch("/api/brand-kit/logo", {
-        method: "PUT",
-        headers: { "content-type": answers.logoFile.type || "image/png" },
-        body: answers.logoFile
-      });
-    }).then(function () {
-      status.textContent = "Done — redirecting…";
-      setTimeout(function () { window.location.href = "/"; }, 600);
+  function flushSave() {
+    var patch = pendingPatch;
+    pendingPatch = {};
+    if (!Object.keys(patch).length) return Promise.resolve();
+    return postJSON("/api/brand-kit", patch).then(function (r) {
+      kit = r.brandKit || kit;
+      $("save-state").textContent = "Saved";
     }).catch(function (e) {
-      btn.disabled = false;
-      status.textContent = "Failed: " + (e && e.message ? e.message : "error");
+      $("save-state").textContent = "Not saved";
+      console.error(e);
     });
   }
 
-  // Skip straight through if a Brand Kit already exists (e.g. revisiting the
-  // URL by hand) — the SPA is the one that redirects here on {onboarded:false},
-  // this is just a safety net.
-  api("/api/brand-kit").then(function () { next(); }).catch(function () { next(); });
+  // ---------------------------------------------------------------------
+  // Sheet. Built once, then filled from the kit; fill() never touches the
+  // control the user is typing in, so live agent edits can't eat keystrokes.
+  // ---------------------------------------------------------------------
+  function buildColors() {
+    $("colors").innerHTML = COLOR_KEYS.map(function (c) {
+      return '<div class="swatch" id="sw-' + c[0] + '">' +
+        '<div class="chipbox"><span class="plus">+</span><input type="color" id="cp-' + c[0] + '" value="#000000"></div>' +
+        c[1] + '<input type="text" id="cx-' + c[0] + '" placeholder="—" maxlength="7" spellcheck="false">' +
+        "</div>";
+    }).join("");
+    COLOR_KEYS.forEach(function (c) {
+      var k = c[0];
+      $("cp-" + k).oninput = function () { setColor(k, this.value, true); };
+      $("cx-" + k).oninput = function () {
+        var v = this.value.trim();
+        if (v && v[0] !== "#") v = "#" + v;
+        if (HEX.test(v)) setColor(k, v, false);
+        else if (!v) setColor(k, "", false);
+      };
+    });
+  }
+  function setColor(k, hex, fromPicker) {
+    paintColor(k, hex, fromPicker);
+    var patch = { colors: {} };
+    patch.colors[k] = hex;
+    queueSave(patch);
+  }
+  function paintColor(k, hex, keepText) {
+    var sw = $("sw-" + k);
+    var box = sw.querySelector(".chipbox");
+    sw.classList.toggle("set", !!hex);
+    box.style.background = hex || "";
+    if (hex) $("cp-" + k).value = hex;
+    if (!keepText || !hex) { if (document.activeElement !== $("cx-" + k)) $("cx-" + k).value = hex || ""; }
+    else $("cx-" + k).value = hex;
+  }
+
+  var loadedFonts = {};
+  function loadFont(name) {
+    if (!name || loadedFonts[name]) return;
+    loadedFonts[name] = true;
+    var l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(name).replace(/%20/g, "+") + ":wght@400;700&display=swap";
+    document.head.appendChild(l);
+  }
+  function buildFonts() {
+    $("fonts").innerHTML = FONT_KEYS.map(function (f) {
+      return '<div class="fontrow"><label class="field">' + f[1] +
+        '<input type="text" id="fn-' + f[0] + '" placeholder="Any Google Fonts family" spellcheck="false"></label>' +
+        '<div class="fontprev empty" id="fp-' + f[0] + '">Not set yet</div></div>';
+    }).join("");
+    FONT_KEYS.forEach(function (f) {
+      var k = f[0], inp = $("fn-" + k), t = null;
+      inp.oninput = function () {
+        paintFont(k, inp.value.trim());
+        var patch = { fonts: {} };
+        patch.fonts[k] = inp.value.trim();
+        queueSave(patch);
+      };
+    });
+  }
+  function paintFont(k, name) {
+    var prev = $("fp-" + k);
+    if (name) {
+      loadFont(name);
+      prev.className = "fontprev";
+      prev.style.fontFamily = '"' + name + '", sans-serif';
+      prev.textContent = k === "mono" ? "0123456789 — 24.8k views" : "Your next video starts here";
+    } else {
+      prev.className = "fontprev empty";
+      prev.style.fontFamily = "";
+      prev.textContent = "Not set yet";
+    }
+  }
+
+  function buildPlatforms(list) {
+    platforms = list;
+    $("platforms").innerHTML = list.map(function (p) {
+      return '<button type="button" class="chip" data-id="' + esc(p.id) + '">' + esc(p.label) +
+        ' <span class="hint">' + p.width + "&#215;" + p.height + "</span></button>";
+    }).join("");
+    Array.prototype.forEach.call($("platforms").querySelectorAll(".chip"), function (chip) {
+      chip.onclick = function () {
+        chip.classList.toggle("on");
+        var ids = Array.prototype.slice.call($("platforms").querySelectorAll(".chip.on"))
+          .map(function (c) { return c.getAttribute("data-id"); });
+        queueSave({ targetPlatforms: ids });
+      };
+    });
+  }
+  function buildStyles(list) {
+    var row = $("styles");
+    if (!list.length) { row.innerHTML = '<span class="hint">No styles found in style-library/.</span>'; return; }
+    row.innerHTML = list.map(function (s) {
+      var dot = (s.palette && s.palette.accent) || "#888";
+      return '<button type="button" class="chip" data-id="' + esc(s.id) + '"><span class="dot" style="background:' +
+        esc(dot) + '"></span>' + esc(s.name) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (chip) {
+      chip.onclick = function () {
+        var wasOn = chip.classList.contains("on");
+        Array.prototype.forEach.call(row.querySelectorAll(".chip"), function (c) { c.classList.remove("on"); });
+        if (!wasOn) chip.classList.add("on");
+        queueSave({ defaultStyleId: wasOn ? null : chip.getAttribute("data-id") });
+      };
+    });
+  }
+
+  function fill(k) {
+    kit = k || {};
+    var colors = kit.colors || {};
+    COLOR_KEYS.forEach(function (c) { paintColor(c[0], HEX.test(colors[c[0]] || "") ? colors[c[0]] : "", false); });
+    var fonts = kit.fonts || {};
+    FONT_KEYS.forEach(function (f) {
+      var inp = $("fn-" + f[0]);
+      if (document.activeElement !== inp) inp.value = fonts[f[0]] || "";
+      paintFont(f[0], fonts[f[0]] || "");
+    });
+    var ids = Array.isArray(kit.targetPlatforms) ? kit.targetPlatforms.map(function (p) { return typeof p === "string" ? p : p && p.id; }) : [];
+    Array.prototype.forEach.call($("platforms").querySelectorAll(".chip"), function (c) {
+      c.classList.toggle("on", ids.indexOf(c.getAttribute("data-id")) !== -1);
+    });
+    Array.prototype.forEach.call($("styles").querySelectorAll(".chip"), function (c) {
+      c.classList.toggle("on", c.getAttribute("data-id") === kit.defaultStyleId);
+    });
+    if (document.activeElement !== $("personal")) $("personal").value = kit.personalStyle || "";
+    if (document.activeElement !== $("inspirations")) {
+      $("inspirations").value = Array.isArray(kit.inspirations) ? kit.inspirations.join("\n") : "";
+    }
+    paintLogo();
+  }
+
+  function paintLogo() {
+    var prev = $("logo-prev");
+    if (kit.logo) prev.innerHTML = '<img alt="logo" src="/api/brand-kit/logo?t=' + Date.now() + '">';
+    else prev.textContent = "none";
+  }
+
+  function refreshKit() {
+    return api("/api/brand-kit").then(function (k) { if (!pendingPatch || !Object.keys(pendingPatch).length) fill(k); });
+  }
+
+  // ---- free-text fields + logo ----
+  $("personal").oninput = function () { queueSave({ personalStyle: this.value }); };
+  $("inspirations").oninput = function () {
+    queueSave({ inspirations: this.value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean) });
+  };
+  $("logo-btn").onclick = function () { $("logo-file").click(); };
+  $("logo-file").onchange = function () {
+    var f = this.files[0];
+    if (!f) return;
+    $("logo-status").textContent = "Uploading…";
+    fetch("/api/brand-kit/logo", { method: "PUT", headers: { "content-type": f.type || "image/png" }, body: f })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { kit.logo = r.logo; paintLogo(); $("logo-status").textContent = f.name; })
+      .catch(function () { $("logo-status").textContent = "Upload failed."; });
+  };
+
+  // ---------------------------------------------------------------------
+  // Finish
+  // ---------------------------------------------------------------------
+  $("finish-btn").onclick = function () {
+    var btn = this;
+    btn.disabled = true;
+    flushSave().then(function () { return postJSON("/api/brand-kit", { completed: true }); })
+      .then(function () { window.location.href = "/"; })
+      .catch(function (e) {
+        btn.disabled = false;
+        $("save-state").textContent = e.message;
+      });
+  };
+
+  // ---------------------------------------------------------------------
+  // Chat. One turn = one job; while it runs we re-read the kit every 1.5s,
+  // so the sheet fills as the agent writes brand-kit.json.
+  // ---------------------------------------------------------------------
+  var GREETING = "Hi! Tell me about your brand and I'll fill the sheet as we go: your colors, your fonts, or a site to read it from. You can also edit anything by hand on the left.";
+  var EXAMPLES = [
+    "My colors are #FF5A1F and black",
+    "Get my brand from my website: ",
+    "I want the look of a tech YouTuber like Fireship"
+  ];
+
+  function bubble(role, text) {
+    var log = $("log");
+    log.insertAdjacentHTML("beforeend", '<div class="msg ' + (role === "agent" ? "agent" : "me") + '"><div class="bubble">' + esc(text) + "</div></div>");
+    log.scrollTop = log.scrollHeight;
+  }
+  function setBusy(on) {
+    chatBusy = on;
+    $("send-btn").disabled = on;
+    $("msg").disabled = on;
+    $("typing").textContent = on ? "Working on it…" : "";
+    clearInterval(kitPoll);
+    if (on) kitPoll = setInterval(refreshKit, 1500);
+    else { refreshKit(); $("msg").focus(); }
+  }
+  function waitJob(id) {
+    api("/api/job/" + encodeURIComponent(id)).then(function (j) {
+      if (j && j.status && j.status !== "running") {
+        // the reply text is stored in the chat history, not in the job object
+        api("/api/brand-chat").then(function (h) {
+          var last = (h.turns || []).filter(function (t) { return t.role === "agent"; }).pop();
+          bubble("agent", last ? last.text : "(no reply)");
+          setBusy(false);
+        });
+      } else setTimeout(function () { waitJob(id); }, 1000);
+    }).catch(function () { setTimeout(function () { waitJob(id); }, 2000); });
+  }
+  function send(text) {
+    if (chatBusy || !text) return;
+    bubble("me", text);
+    $("examples").innerHTML = "";
+    $("msg").value = "";
+    setBusy(true);
+    flushSave().then(function () { return postJSON("/api/brand-chat", { message: text }); })
+      .then(function (r) { waitJob(r.job.id); })
+      .catch(function (e) { bubble("agent", "Could not start: " + e.message); setBusy(false); });
+  }
+  $("send-form").onsubmit = function (e) { e.preventDefault(); send($("msg").value.trim()); };
+
+  function showExamples() {
+    $("examples").innerHTML = EXAMPLES.map(function (t) {
+      return '<button type="button" class="chip">' + esc(t) + "</button>";
+    }).join("");
+    Array.prototype.forEach.call($("examples").querySelectorAll(".chip"), function (chip, i) {
+      chip.onclick = function () {
+        $("msg").value = EXAMPLES[i];
+        $("msg").focus();
+        if (!/: $/.test(EXAMPLES[i])) send(EXAMPLES[i]);
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------------
+  // Boot
+  // ---------------------------------------------------------------------
+  buildColors();
+  buildFonts();
+  Promise.all([
+    api("/api/platforms").then(function (r) { buildPlatforms(r.platforms || []); }).catch(function () { $("platforms").innerHTML = '<span class="hint">Could not load platforms.</span>'; }),
+    api("/api/libraries").then(function (r) { buildStyles((r.styles || []).filter(function (s) { return s.id; })); }).catch(function () { $("styles").innerHTML = '<span class="hint">Could not load styles.</span>'; })
+  ]).then(refreshKit);
+
+  api("/api/brand-chat").then(function (h) {
+    var turns = h.turns || [];
+    if (!turns.length) { bubble("agent", GREETING); showExamples(); return; }
+    turns.forEach(function (t) { bubble(t.role === "agent" ? "agent" : "me", t.text); });
+  }).catch(function () { bubble("agent", GREETING); showExamples(); });
 })();
 </script>
 </body>

@@ -14,7 +14,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { startStepsJob } from './jobs.mjs';
+import { startStepsJob, WORKSPACE_SLUG } from './jobs.mjs';
+import { brandKitAssetsDir } from './brand-kit.mjs';
 import { buildTurnStep } from './agent-runtime.mjs';
 
 const CHAT_ALLOWED_TOOLS = [
@@ -113,5 +114,97 @@ export function startChatTurn(root, slug, message, onDone) {
     if (typeof onDone === 'function') onDone(job);
   });
   if (result.job) result.job.chatSessionId = sessionId;
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// Onboarding chat: same machinery, scoped to the workspace instead of a
+// project. The agent fills brand-kit.json through ordinary file edits; the
+// onboarding page polls GET /api/brand-kit while the turn runs, so the brand
+// sheet fills in live. Tools are narrower than a project chat: it can read
+// the web and edit that one file, nothing else.
+// ---------------------------------------------------------------------------
+
+const BRAND_ALLOWED_TOOLS = [
+  'Read(brand-kit.json)', 'Edit(brand-kit.json)', 'Write(brand-kit.json)',
+  'WebFetch', 'WebSearch',
+];
+
+const BRAND_SYSTEM_PROMPT = `You are the onboarding assistant of Frame Studio. The user is filling in their Brand Kit; the page beside this chat shows the kit live and re-reads brand-kit.json (workspace root) while you work.
+
+Your job: turn what the user says (colors, fonts, "get my brand from <site>", a creator they admire) into edits of brand-kit.json. Use WebFetch / WebSearch to read a site's actual colors and fonts (CSS, meta theme-color, Google Fonts links) instead of guessing; say what you found and where.
+
+brand-kit.json schema (keep unknown keys; create the file if missing; write valid JSON; edit only the fields you learned, never wipe the user's manual edits):
+{
+  "colors": { "primary": "#RRGGBB", "secondary": "#RRGGBB", "accent": "#RRGGBB", "background": "#RRGGBB", "text": "#RRGGBB" },
+  "fonts": { "heading": "Font name", "body": "Font name", "mono": "Font name" },
+  "personalStyle": "short free text on tone and pacing",
+  "inspirations": ["creator or channel", "..."],
+  "defaultStyleId": "id of a folder in style-library/, optional",
+  "targetPlatforms": ["youtube-long" | "youtube-shorts" | "tiktok" | "instagram-reels" | "instagram-feed"]
+}
+Colors are 6-digit hex. Fonts are Google Fonts family names when possible. Write to the file as soon as you have a value, one edit per discovery, so the page fills progressively. Do not set a "completed" key: the user finishes the onboarding themselves.
+
+Reply in the user's language, in two or three short sentences: what you set, and what is still empty. Ask at most one question.`;
+
+function brandHistoryPath(root) {
+  return path.join(brandKitAssetsDir(root), 'chat.json');
+}
+
+export function getBrandHistory(root) {
+  try {
+    return JSON.parse(fs.readFileSync(brandHistoryPath(root), 'utf8'));
+  } catch {
+    return { sessionId: null, turns: [] };
+  }
+}
+
+function saveBrandHistory(root, history) {
+  const file = brandHistoryPath(root);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(history, null, 2));
+}
+
+export function startBrandChatTurn(root, message, onDone) {
+  const history = getBrandHistory(root);
+  const firstTurn = !history.sessionId;
+  const sessionId = history.sessionId || crypto.randomUUID();
+
+  let step;
+  try {
+    step = buildTurnStep({
+      prompt: message,
+      sessionId,
+      firstTurn,
+      root,
+      allowedTools: BRAND_ALLOWED_TOOLS,
+      systemPrompt: BRAND_SYSTEM_PROMPT,
+    });
+  } catch (e) {
+    return { error: e && e.message ? e.message : 'failed to build chat turn' };
+  }
+
+  history.sessionId = sessionId;
+  history.turns.push({ role: 'user', text: message, ts: Date.now() });
+  saveBrandHistory(root, history);
+
+  const result = startStepsJob(root, WORKSPACE_SLUG, 'chat', 'Brand Kit chat', [step], (job) => {
+    const h = getBrandHistory(root);
+    h.turns.push({
+      role: 'agent',
+      text: job.status === 'done' ? extractReply(job.lines) : `(${job.status}) ${job.lines.slice(-3).join(' ')}`,
+      ts: Date.now(),
+      jobId: job.id,
+      status: job.status,
+    });
+    saveBrandHistory(root, h);
+    if (typeof onDone === 'function') onDone(job);
+  });
+  // A rejected start (job already running) must not leave a dangling user turn.
+  if (result.error) {
+    const h = getBrandHistory(root);
+    h.turns.pop();
+    saveBrandHistory(root, h);
+  }
   return result;
 }

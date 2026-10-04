@@ -270,6 +270,8 @@ export function stopJob(id) {
   return true;
 }
 
+export const WORKSPACE_SLUG = '__workspace__';
+
 /**
  * Starts a job from an explicit list of steps (not looked up from
  * actionCatalog). This is the one spawn/stream/poll implementation in the
@@ -285,7 +287,9 @@ export function stopJob(id) {
  * Returns { job } or { error }.
  */
 export function startStepsJob(root, slug, actionId, label, steps, onDone) {
-  const projDir = path.join(root, 'video-projects', slug);
+  // WORKSPACE_SLUG: a job not tied to any project (the onboarding chat runs at
+  // the workspace root). It still single-flights, under its own pseudo-slug.
+  const projDir = slug === WORKSPACE_SLUG ? root : path.join(root, 'video-projects', slug);
   if (!fs.existsSync(projDir)) return { error: `unknown project: ${slug}` };
 
   const busy = runningJobs();

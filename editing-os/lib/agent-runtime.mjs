@@ -47,7 +47,7 @@ export function getActiveBackend() {
  * Builds a jobs.mjs-shaped step for one chat turn, scoped to a project
  * directory (cwd: 'project' — jobs.mjs resolves that to video-projects/<slug>).
  */
-export function buildTurnStep({ backend, prompt, sessionId, firstTurn, root, allowedTools, timeoutMs }) {
+export function buildTurnStep({ backend, prompt, sessionId, firstTurn, root, allowedTools, timeoutMs, systemPrompt, cwd }) {
   const be = backend || getActiveBackend();
 
   if (be === 'claude') {
@@ -60,8 +60,9 @@ export function buildTurnStep({ backend, prompt, sessionId, firstTurn, root, all
         '--allowedTools', ...(allowedTools || []),
         '--add-dir', root,
         '--output-format', 'json',
+        ...(systemPrompt ? ['--append-system-prompt', systemPrompt] : []),
       ],
-      cwd: 'project',
+      cwd: cwd || 'project',
       label: 'chat turn',
       timeoutMs: timeoutMs || 10 * 60 * 1000,
     };

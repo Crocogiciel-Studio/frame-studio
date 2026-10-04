@@ -17,8 +17,8 @@ import { writeBrief } from './lib/brief.mjs';
 import { applyEdits } from './lib/patch-html.mjs';
 import { open as openStudio, close as closeStudio, list as listStudios } from './lib/studio.mjs';
 import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs';
-import { startChatTurn, getHistory as getChatHistory } from './lib/chat.mjs';
-import { readBrandKit, writeBrandKit, brandKitAssetsDir } from './lib/brand-kit.mjs';
+import { startChatTurn, getHistory as getChatHistory, startBrandChatTurn, getBrandHistory } from './lib/chat.mjs';
+import { readBrandKit, writeBrandKit, mergeBrandKit, brandKitAssetsDir } from './lib/brand-kit.mjs';
 import { PLATFORM_PRESETS } from './lib/platforms.mjs';
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
@@ -586,9 +586,17 @@ async function handleEdit(req, res) {
  */
 function handleBrandKitGet(res) {
   const kit = readBrandKit(ROOT);
-  sendJSON(res, 200, kit ? { onboarded: true, ...kit } : { onboarded: false });
+  sendJSON(res, 200, kit ? { ...kit, onboarded: !!kit.completed } : { onboarded: false });
 }
 
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * POST merges a PARTIAL kit into brand-kit.json: the onboarding page autosaves
+ * manual edits field by field while the chat agent edits the same file, so
+ * nothing here may demand a complete kit. Completeness is only checked when
+ * the page sends `completed: true` (the Finish button).
+ */
 async function handleBrandKitPost(req, res) {
   let body;
   try {
@@ -598,33 +606,71 @@ async function handleBrandKitPost(req, res) {
     sendError(res, 400, 'Invalid JSON body');
     return;
   }
-  const colors = body.colors && typeof body.colors === 'object' ? body.colors : null;
-  const fonts = body.fonts && typeof body.fonts === 'object' ? body.fonts : null;
-  const wantedPlatforms = Array.isArray(body.targetPlatforms) ? body.targetPlatforms : [];
-  if (!colors || typeof colors.primary !== 'string') { sendError(res, 400, 'Missing colors.primary'); return; }
-  if (!fonts || typeof fonts.heading !== 'string') { sendError(res, 400, 'Missing fonts.heading'); return; }
 
-  const known = new Map(PLATFORM_PRESETS.map((p) => [p.id, p]));
-  const targetPlatforms = wantedPlatforms
-    .map((id) => known.get(id))
-    .filter(Boolean);
-  if (!targetPlatforms.length) { sendError(res, 400, 'Pick at least one target platform'); return; }
+  const patch = {};
+  if (body.colors && typeof body.colors === 'object') {
+    patch.colors = {};
+    for (const [k, v] of Object.entries(body.colors)) {
+      if (typeof v === 'string' && (HEX.test(v) || v === '')) patch.colors[k] = v;
+    }
+  }
+  if (body.fonts && typeof body.fonts === 'object') {
+    patch.fonts = {};
+    for (const [k, v] of Object.entries(body.fonts)) {
+      if (typeof v === 'string') patch.fonts[k] = v.trim();
+    }
+  }
+  if (typeof body.personalStyle === 'string') patch.personalStyle = body.personalStyle.trim();
+  if (Array.isArray(body.inspirations)) {
+    patch.inspirations = body.inspirations.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim());
+  }
+  if (typeof body.defaultStyleId === 'string' || body.defaultStyleId === null) patch.defaultStyleId = body.defaultStyleId || null;
+  if (Array.isArray(body.targetPlatforms)) {
+    const known = new Set(PLATFORM_PRESETS.map((p) => p.id));
+    patch.targetPlatforms = body.targetPlatforms.filter((id) => known.has(id));
+  }
 
-  // A logo already uploaded via PUT /api/brand-kit/logo stays put across a
-  // POST that only touches the structured fields.
-  const existing = readBrandKit(ROOT);
-  const kit = writeBrandKit(ROOT, {
-    colors,
-    fonts,
-    personalStyle: typeof body.personalStyle === 'string' ? body.personalStyle.trim() : '',
-    inspirations: Array.isArray(body.inspirations)
-      ? body.inspirations.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim())
-      : [],
-    defaultStyleId: typeof body.defaultStyleId === 'string' ? body.defaultStyleId : null,
-    targetPlatforms,
-    logo: (existing && existing.logo) || null,
-  });
+  const kit = mergeBrandKit(readBrandKit(ROOT), patch);
+  if (body.completed === true) {
+    if (!kit.colors || !HEX.test(kit.colors.primary || '')) { sendError(res, 400, 'Set a primary color first'); return; }
+    if (!kit.fonts || !kit.fonts.heading) { sendError(res, 400, 'Set a heading font first'); return; }
+    if (!Array.isArray(kit.targetPlatforms) || !kit.targetPlatforms.length) { sendError(res, 400, 'Pick at least one target platform'); return; }
+    kit.completed = true;
+    kit.completedAt = new Date().toISOString();
+  }
+  writeBrandKit(ROOT, kit);
   sendJSON(res, 200, { ok: true, brandKit: kit });
+}
+
+function handleBrandLogoGet(res) {
+  const kit = readBrandKit(ROOT);
+  const rel = kit && typeof kit.logo === 'string' ? kit.logo : '';
+  const abs = path.join(ROOT, rel);
+  if (!rel || !abs.startsWith(brandKitAssetsDir(ROOT) + path.sep) || !fs.existsSync(abs)) {
+    sendError(res, 404, 'No logo');
+    return;
+  }
+  const ext = path.extname(abs).toLowerCase();
+  const type = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[ext] || 'image/png';
+  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+  fs.createReadStream(abs).pipe(res);
+}
+
+/** Onboarding chat: one turn = one job on the workspace pseudo-slug; the page polls /api/job/:id. */
+async function handleBrandChatPost(req, res) {
+  let body;
+  try {
+    const raw = await readBody(req);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message) { sendError(res, 400, 'Missing message'); return; }
+  const { job, error } = startBrandChatTurn(ROOT, message);
+  if (error) { sendError(res, 409, error); return; }
+  sendJSON(res, 200, { ok: true, job });
 }
 
 /**
@@ -849,6 +895,21 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'PUT' && pathname === '/api/brand-kit/logo') {
       await handleBrandKitLogoPut(req, res);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/brand-kit/logo') {
+      handleBrandLogoGet(res);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/brand-chat') {
+      sendJSON(res, 200, getBrandHistory(ROOT));
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/brand-chat') {
+      await handleBrandChatPost(req, res);
       return;
     }
 

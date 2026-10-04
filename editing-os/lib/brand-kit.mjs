@@ -22,10 +22,25 @@ export function readBrandKit(root) {
   }
 }
 
+/**
+ * Writes the kit. Draft saves (manual edits, partial) and the agent's own
+ * file edits both land here or in the file directly, so `completed` — set only
+ * by the explicit "Finish" action — is what marks onboarding as done, not the
+ * file's existence.
+ */
 export function writeBrandKit(root, data) {
-  const payload = { ...data, onboardedAt: (data && data.onboardedAt) || new Date().toISOString() };
-  fs.writeFileSync(brandKitFile(root), JSON.stringify(payload, null, 2));
-  return payload;
+  fs.writeFileSync(brandKitFile(root), JSON.stringify(data, null, 2));
+  return data;
+}
+
+/** Shallow merge, one level deep for the colors / fonts maps. */
+export function mergeBrandKit(existing, patch) {
+  const base = existing || {};
+  const out = { ...base, ...patch };
+  for (const key of ['colors', 'fonts']) {
+    if (patch[key] && typeof patch[key] === 'object') out[key] = { ...(base[key] || {}), ...patch[key] };
+  }
+  return out;
 }
 
 export function brandKitAssetsDir(root) {
