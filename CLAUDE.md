@@ -19,6 +19,27 @@ numbers are backed by `formats/MESURES.md`. The clonable skeletons live in
 instantiates the project. A new reel starts with `reel-format`, then follows `PROCESS.md`
 as usual.
 
+## The look of a video: style × Brand Kit × format
+
+Three separate things, easy to confuse:
+
+- a **style** (`style-library/NN-slug/`, 12 of them) = a card library with its own layout and
+  motion; every color and font lives in its `tokens.css`. A creator can copy one as **my
+  style** (`my-styles/<id>/`, base style + versioned token overrides, no card duplicated);
+- the **Brand Kit** (`brand-kit.json`, written by the onboarding page `/onboarding.html`)
+  = the creator's colors, fonts, logos per format;
+- a **format** (`formats/`) = the reel's geometry.
+
+Each style has a `brand-map.json` saying which of ITS tokens play which brand role
+(primary/secondary/accent/background/text, heading/body/mono fonts); `editing-os/lib/looks.mjs`
+turns style + brand into a `:root` override (plus rgba tints, `r, g, b` triplets and hex
+literals derived from the same colors). Library previews run the real cards through the server
+with that override (`?style=<id>&brand=1`, toggle "Your brand / Original"). A project **pins**
+its look in `meta.json.look` and a frozen `look.css` (`node scripts/apply-look.mjs <slug>`, or
+the **Look** panel on the project page): editing a style or the Brand Kit later never changes a
+delivered video silently, the panel flags "re-apply" instead. A new style needs a
+`brand-map.json`, otherwise it keeps its own palette.
+
 ## The reference process
 
 **`PROCESS.md` is the complete recipe for a reel** (validated on Aug 17 across 17

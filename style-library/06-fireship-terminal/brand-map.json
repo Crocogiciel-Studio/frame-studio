@@ -1,0 +1,41 @@
+{
+  "_doc": "Which of this style's tokens play each Brand Kit role. { var, lighten } mixes the brand color toward white (>0) or black (<0). Read by editing-os/lib/looks.mjs.",
+  "colors": {
+    "primary": [
+      "--accent"
+    ],
+    "secondary": [
+      "--flame",
+      {
+        "var": "--flame-2",
+        "lighten": 0.3
+      }
+    ],
+    "background": [
+      "--canvas",
+      {
+        "var": "--panel",
+        "lighten": 0.06
+      },
+      {
+        "var": "--panel-edge",
+        "lighten": 0.14
+      }
+    ],
+    "text": [
+      "--text",
+      "--cream"
+    ]
+  },
+  "fonts": {
+    "heading": [
+      "--font-display"
+    ],
+    "body": [
+      "--font-body"
+    ],
+    "mono": [
+      "--font-mono"
+    ]
+  }
+}

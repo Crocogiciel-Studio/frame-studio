@@ -17,6 +17,11 @@ import { writeBrief } from './lib/brief.mjs';
 import { applyEdits } from './lib/patch-html.mjs';
 import { open as openStudio, close as closeStudio, list as listStudios } from './lib/studio.mjs';
 import { startJob, getJob, listJobs, listActions, stopJob } from './lib/jobs.mjs';
+import { startChatTurn, getHistory as getChatHistory, startBrandChatTurn, getBrandHistory } from './lib/chat.mjs';
+import { readBrandKit, writeBrandKit, mergeBrandKit, brandKitAssetsDir, normalizeLogos, LOGO_FORMATS } from './lib/brand-kit.mjs';
+import { PLATFORM_PRESETS } from './lib/platforms.mjs';
+import { handleLooksRoute, transformCardRequest } from './lib/looks-routes.mjs';
+import { applyLookToHtml } from './lib/looks.mjs';
 import { buildActivity } from './lib/git.mjs';
 import { buildAgentsState } from './lib/agents.mjs';
 
@@ -167,9 +172,16 @@ function serveStatic(req, res, urlPath) {
  * bar doesn't respond and you can't step frame by frame. (That's exactly why
  * CLAUDE.md forbids python http.server for previewing a render.)
  */
-function serveWorkspace(req, res, urlPath) {
+function serveWorkspace(req, res, urlPath, params) {
   const rel = decodeURIComponent(urlPath.replace(/^\/workspace\/?/, ''));
   if (!rel) { sendError(res, 400, 'Bad path'); return; }
+  // A library card previewed under a look (?style=&brand=1): same file, brand applied
+  const looked = params && transformCardRequest(ROOT, rel, params, applyLookToHtml);
+  if (looked) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(looked);
+    return;
+  }
   const abs = path.join(ROOT, rel);
   // confined to the workspace, no matter what
   if (!abs.startsWith(ROOT + path.sep)) { sendError(res, 403, 'Forbidden'); return; }
@@ -575,6 +587,206 @@ async function handleEdit(req, res) {
 }
 
 /**
+ * Brand Kit: a one-time, workspace-level record (colors, fonts, personal
+ * style, inspirations, target platforms) written by the onboarding wizard
+ * (public/onboarding.html) and read as defaults when creating a project.
+ * GET returns { onboarded:false } when brand-kit.json doesn't exist yet — the
+ * SPA uses that to redirect to the wizard on first load.
+ */
+function handleBrandKitGet(res) {
+  const kit = readBrandKit(ROOT);
+  if (!kit) { sendJSON(res, 200, { onboarded: false }); return; }
+  const { logo: _legacy, ...rest } = kit;
+  sendJSON(res, 200, { ...rest, logos: normalizeLogos(kit), onboarded: !!kit.completed });
+}
+
+const HEX = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * POST merges a PARTIAL kit into brand-kit.json: the onboarding page autosaves
+ * manual edits field by field while the chat agent edits the same file, so
+ * nothing here may demand a complete kit. Completeness is only checked when
+ * the page sends `completed: true` (the Finish button).
+ */
+async function handleBrandKitPost(req, res) {
+  let body;
+  try {
+    const raw = await readBody(req, 64 * 1024);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+
+  const patch = {};
+  if (body.colors && typeof body.colors === 'object') {
+    patch.colors = {};
+    for (const [k, v] of Object.entries(body.colors)) {
+      if (typeof v === 'string' && (HEX.test(v) || v === '')) patch.colors[k] = v;
+    }
+  }
+  if (body.fonts && typeof body.fonts === 'object') {
+    patch.fonts = {};
+    for (const [k, v] of Object.entries(body.fonts)) {
+      if (typeof v === 'string') patch.fonts[k] = v.trim();
+    }
+  }
+  if (typeof body.personalStyle === 'string') patch.personalStyle = body.personalStyle.trim();
+  if (Array.isArray(body.inspirations)) {
+    patch.inspirations = body.inspirations.filter((s) => typeof s === 'string' && s.trim()).map((s) => s.trim());
+  }
+  if (typeof body.defaultStyleId === 'string' || body.defaultStyleId === null) patch.defaultStyleId = body.defaultStyleId || null;
+  if (Array.isArray(body.targetPlatforms)) {
+    const known = new Set(PLATFORM_PRESETS.map((p) => p.id));
+    patch.targetPlatforms = body.targetPlatforms.filter((id) => known.has(id));
+  }
+
+  const existing = readBrandKit(ROOT);
+  // Logos: the page may relabel, retag or remove entries, never invent files.
+  // The patch is matched by id against what is on disk; absence means removal.
+  if (Array.isArray(body.logos)) {
+    const have = new Map(normalizeLogos(existing).map((l) => [l.id, l]));
+    const next = [];
+    for (const l of body.logos) {
+      const cur = l && have.get(l.id);
+      if (!cur) continue;
+      next.push({
+        ...cur,
+        label: typeof l.label === 'string' ? l.label.trim().slice(0, 60) : cur.label,
+        formats: Array.isArray(l.formats) ? l.formats.filter((f) => LOGO_FORMATS.includes(f)) : cur.formats,
+      });
+      have.delete(l.id);
+    }
+    for (const gone of have.values()) {
+      try { fs.unlinkSync(path.join(ROOT, gone.file)); } catch { /* already gone */ }
+    }
+    patch.logos = next;
+  }
+
+  const kit = mergeBrandKit(existing, patch);
+  if (Array.isArray(body.logos)) delete kit.logo; // migrated into logos[]
+  if (body.completed === true) {
+    if (!kit.colors || !HEX.test(kit.colors.primary || '')) { sendError(res, 400, 'Set a primary color first'); return; }
+    if (!kit.fonts || !kit.fonts.heading) { sendError(res, 400, 'Set a heading font first'); return; }
+    if (!Array.isArray(kit.targetPlatforms) || !kit.targetPlatforms.length) { sendError(res, 400, 'Pick at least one target platform'); return; }
+    kit.completed = true;
+    kit.completedAt = new Date().toISOString();
+  }
+  writeBrandKit(ROOT, kit);
+  sendJSON(res, 200, { ok: true, brandKit: kit });
+}
+
+function sendLogoFile(res, logo) {
+  const abs = logo ? path.join(ROOT, logo.file) : '';
+  if (!logo || !abs.startsWith(brandKitAssetsDir(ROOT) + path.sep) || !fs.existsSync(abs)) {
+    sendError(res, 404, 'No logo');
+    return;
+  }
+  const ext = path.extname(abs).toLowerCase();
+  const type = { '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' }[ext] || 'image/png';
+  res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
+  fs.createReadStream(abs).pipe(res);
+}
+
+/** GET /api/brand-kit/logo/<id>, or /api/brand-kit/logo for the first one. */
+function handleBrandLogoGet(res, id) {
+  const logos = normalizeLogos(readBrandKit(ROOT));
+  sendLogoFile(res, id ? logos.find((l) => l.id === id) : logos[0]);
+}
+
+/** Onboarding chat: one turn = one job on the workspace pseudo-slug; the page polls /api/job/:id. */
+async function handleBrandChatPost(req, res) {
+  let body;
+  try {
+    const raw = await readBody(req);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message) { sendError(res, 400, 'Missing message'); return; }
+  const { job, error } = startBrandChatTurn(ROOT, message);
+  if (error) { sendError(res, 409, error); return; }
+  sendJSON(res, 200, { ok: true, job });
+}
+
+/**
+ * Adds one logo: a raw streaming PUT body, not multipart — consistent with
+ * this codebase's "node builtins only" ethos (see the rush-video upload for
+ * the same primitive). The content-type picks the extension, ?name= seeds the
+ * label. Each upload is a new entry, tagged for every format until the user
+ * narrows it down.
+ */
+async function handleBrandKitLogoPut(req, res, url) {
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  const ext = ct.includes('svg') ? '.svg'
+    : ct.includes('webp') ? '.webp'
+    : ct.includes('jpeg') || ct.includes('jpg') ? '.jpg'
+    : '.png';
+  const id = 'logo-' + Date.now().toString(36);
+  const dir = path.join(brandKitAssetsDir(ROOT), 'logos');
+  fs.mkdirSync(dir, { recursive: true });
+  const abs = path.join(dir, id + ext);
+  const tmp = abs + '.part';
+
+  try {
+    await new Promise((resolve, reject) => {
+      const out = fs.createWriteStream(tmp);
+      req.on('error', reject);
+      out.on('error', reject);
+      out.on('finish', resolve);
+      req.pipe(out);
+    });
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch { /* best effort */ }
+    sendError(res, 500, e && e.message ? e.message : 'upload failed');
+    return;
+  }
+  fs.renameSync(tmp, abs);
+
+  const name = String(url.searchParams.get('name') || '').replace(/\.[^.]*$/, '').trim().slice(0, 60);
+  const existing = readBrandKit(ROOT) || {};
+  const logos = normalizeLogos(existing);
+  logos.push({ id, file: 'brand-kit/logos/' + path.basename(abs), label: name || 'Logo', formats: [...LOGO_FORMATS] });
+  const kit = { ...existing, logos };
+  delete kit.logo;
+  writeBrandKit(ROOT, kit);
+  sendJSON(res, 200, { ok: true, id, logos, brandKit: kit });
+}
+
+/**
+ * Chat: a turn is modeled as a job (lib/chat.mjs), reusing jobs.mjs's
+ * spawn/stream/poll machinery — GET /api/job/:id?since= (already wired below)
+ * polls a chat turn exactly like a pipeline action.
+ */
+async function handleChatPost(req, res, slug) {
+  let body;
+  try {
+    const raw = await readBody(req);
+    body = raw ? JSON.parse(raw) : {};
+  } catch {
+    sendError(res, 400, 'Invalid JSON body');
+    return;
+  }
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  if (!message) { sendError(res, 400, 'Missing message'); return; }
+  if (!projDirFor(slug)) { sendError(res, 404, 'Unknown project'); return; }
+
+  const { job, error } = startChatTurn(ROOT, slug, message, () => {
+    snapshot = null; // a turn may have edited files or triggered a render
+  });
+  if (error) { sendError(res, 409, error); return; }
+  sendJSON(res, 200, { ok: true, job });
+}
+
+function handleChatGet(res, slug) {
+  const dir = projDirFor(slug);
+  if (!dir) { sendError(res, 404, 'Unknown project'); return; }
+  sendJSON(res, 200, getChatHistory(dir));
+}
+
+/**
  * A project's HyperFrames Studio. The hub doesn't rebuild it: it opens it,
  * finds it and closes it. See lib/studio.mjs for the why.
  */
@@ -715,6 +927,64 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === 'GET' && pathname === '/api/brand-kit') {
+      handleBrandKitGet(res);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/brand-kit') {
+      await handleBrandKitPost(req, res);
+      return;
+    }
+
+    if (req.method === 'PUT' && pathname === '/api/brand-kit/logo') {
+      await handleBrandKitLogoPut(req, res, url);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/brand-kit/logo') {
+      handleBrandLogoGet(res, null);
+      return;
+    }
+
+    if (pathname.startsWith('/api/my-styles') || pathname.startsWith('/api/look')) {
+      if (await handleLooksRoute({ req, res, pathname, url, root: ROOT, readBody, sendJSON, sendError })) return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/api/brand-kit/logo/')) {
+      handleBrandLogoGet(res, decodeURIComponent(pathname.slice('/api/brand-kit/logo/'.length)));
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/brand-chat') {
+      sendJSON(res, 200, getBrandHistory(ROOT));
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/brand-chat') {
+      await handleBrandChatPost(req, res);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/platforms') {
+      sendJSON(res, 200, { platforms: PLATFORM_PRESETS });
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/api/chat/')) {
+      const slug = decodeURIComponent(pathname.slice('/api/chat/'.length));
+      if (!slug || slug.includes('/')) { sendError(res, 400, 'Bad slug'); return; }
+      handleChatGet(res, slug);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname.startsWith('/api/chat/')) {
+      const slug = decodeURIComponent(pathname.slice('/api/chat/'.length));
+      if (!slug || slug.includes('/')) { sendError(res, 400, 'Bad slug'); return; }
+      await handleChatPost(req, res, slug);
+      return;
+    }
+
     if (req.method === 'GET' && pathname.startsWith('/api/job/')) {
       const id = decodeURIComponent(pathname.slice('/api/job/'.length));
       const job = getJob(id, Number(url.searchParams.get('since')) || 0);
@@ -782,7 +1052,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && pathname.startsWith('/workspace/')) {
-      serveWorkspace(req, res, pathname);
+      serveWorkspace(req, res, pathname, url.searchParams);
       return;
     }
 

@@ -963,6 +963,116 @@
   }
 
   // =====================================================================
+  // Chat — talks to the pipeline through a headless CLI session
+  // =====================================================================
+  // A chat turn is a job (lib/chat.mjs → lib/jobs.mjs), so this reuses the
+  // same /api/job/:id?since= polling contract as runAction/pollJob above —
+  // separate timer/cursor variables so a running pipeline action and a
+  // running chat turn (mutually exclusive on the server, same project) never
+  // fight over jobTimer/jobSince.
+  var chatTimer = null;
+  var chatSince = 0;
+  var chatBusy = false;
+
+  function chatPanelHTML() {
+    return '<div class="panel" id="chat-panel">' +
+      '<div class="panel-head"><h2>Chat</h2>' +
+      '<span class="hint">tell it what to do — it can run the agents for you</span></div>' +
+      '<div class="chat-log" id="chat-log"></div>' +
+      '<div class="chat-pending" id="chat-pending" hidden></div>' +
+      '<form class="chat-form" id="chat-form">' +
+        '<input type="text" id="chat-input" placeholder="e.g. coupe les silences" autocomplete="off" />' +
+        '<button type="submit" class="btn btn-sm btn-primary" id="chat-send">Send</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  function chatBubbleHTML(turn) {
+    var cls = turn.role === 'user' ? 'me' : 'agent';
+    return '<div class="chat-msg ' + cls + '"><div class="chat-bubble">' +
+      mdLite(turn.text || '') + '</div></div>';
+  }
+
+  function renderChatLog(turns) {
+    var log = document.getElementById('chat-log');
+    if (!log) return;
+    log.innerHTML = turns.length
+      ? turns.map(chatBubbleHTML).join('')
+      : '<div class="chat-empty">No conversation yet on this project.</div>';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function setChatBusy(on) {
+    chatBusy = on;
+    var send = document.getElementById('chat-send');
+    var input = document.getElementById('chat-input');
+    var pending = document.getElementById('chat-pending');
+    if (send) send.disabled = on;
+    if (input) input.disabled = on;
+    if (pending) pending.hidden = !on;
+  }
+
+  function wireChat(slug) {
+    var form = document.getElementById('chat-form');
+    if (!form) return;
+    api('/api/chat/' + encodeURIComponent(slug)).then(function (h) {
+      renderChatLog(h.turns || []);
+    }).catch(function () { renderChatLog([]); });
+
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      if (chatBusy) return;
+      var input = document.getElementById('chat-input');
+      var message = (input.value || '').trim();
+      if (!message) return;
+      input.value = '';
+      setChatBusy(true);
+      var pending = document.getElementById('chat-pending');
+      // optimistic echo: the real history (with the agent's reply) lands once
+      // the turn's job finishes and we re-fetch
+      var log = document.getElementById('chat-log');
+      if (log) {
+        if (log.querySelector('.chat-empty')) log.innerHTML = '';
+        log.insertAdjacentHTML('beforeend', chatBubbleHTML({ role: 'user', text: message }));
+        log.scrollTop = log.scrollHeight;
+      }
+      if (pending) pending.textContent = 'thinking…';
+      postJSON('/api/chat/' + encodeURIComponent(slug), { message: message }).then(function (r) {
+        chatSince = 0;
+        pollChatJob(slug, r.job.id);
+      }).catch(function (e) {
+        setChatBusy(false);
+        toast(e.message || 'chat turn refused');
+      });
+    };
+  }
+
+  function pollChatJob(slug, id) {
+    clearTimeout(chatTimer);
+    api('/api/job/' + encodeURIComponent(id) + '?since=' + chatSince).then(function (job) {
+      chatSince = job.lineCount;
+      var pending = document.getElementById('chat-pending');
+      if (pending && job.status === 'running') {
+        pending.textContent = 'thinking… (' + job.stepLabel + ')';
+      }
+      if (job.status === 'running') {
+        chatTimer = setTimeout(function () { pollChatJob(slug, id); }, 900);
+        return;
+      }
+      setChatBusy(false);
+      // the turn is done: re-fetch the persisted history for the agent's reply
+      api('/api/chat/' + encodeURIComponent(slug)).then(function (h) {
+        renderChatLog(h.turns || []);
+      });
+      if (job.status !== 'done') toast('Chat turn ' + job.status);
+      // the turn may have edited files or rendered: the project page is stale
+      msState = null;
+    }).catch(function () {
+      setChatBusy(false);
+    });
+  }
+
+  // =====================================================================
   // Review feedback
   // =====================================================================
   function feedbackPanelHTML(p) {
@@ -1023,6 +1133,8 @@
     setActiveNav("mission");
     summaryStrip.hidden = true;
     clearTimeout(jobTimer);
+    clearTimeout(chatTimer);
+    setChatBusy(false);
     if (detailSlug !== slug) { currentDeliverable = null; detailSlug = slug; }
     h('<div class="loading">Loading project&#8230;</div>');
     var actions = ACTIONS
@@ -1211,6 +1323,8 @@
       deliverablesHTML(p) +
       heroHTML(p) +
 
+      lookPanelHTML() +
+      chatPanelHTML() +
       actionsPanelHTML((p.deliverables || []).length > 1 ? deliverableOf(p, currentDeliverable).id : null) +
       feedbackPanelHTML(p) +
 
@@ -1254,6 +1368,8 @@
     });
 
     wireActions(p.slug, p);
+    wireLook(p.slug);
+    wireChat(p.slug);
     fillFeedbackText(p);
 
     var pruneBtn = document.getElementById("prune-btn");
@@ -1390,23 +1506,28 @@
     setActiveNav("libraries");
     summaryStrip.hidden = true;
     h('<div class="loading">Loading libraries&#8230;</div>');
-    api("/api/libraries").then(function (lib) {
+    Promise.all([
+      api("/api/libraries"),
+      FIXTURE ? Promise.resolve({}) : api("/api/my-styles").catch(function () { return {}; }),
+      getBrandKit()
+    ]).then(function (res) {
+      var lib = res[0], mine = res[1].styles || [], kit = res[2];
+      var brandOn = !!kit && brandPreviewOn();
       var banner = lib.registryStale
         ? '<div class="lib-banner"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--red)"></span>' +
           "Style registry.json is older than a style.json. Run the registry generator to refresh.</div>"
         : "";
 
-      // The house style is not one reference among others: it's the one you
-      // edit with. The others are there for inspiration. Mixing them in a flat
-      // list erases that difference.
-      var HOUSE = "maison";
+      // One list. The default style (set from a style's page, stored in the Brand
+      // Kit) is tagged; my styles — versioned copies with my own edits — come first.
+      var DEFAULT = (kit && kit.defaultStyleId) || "";
 
-      function styleRow(s, house) {
-        return '<a class="style-row link' + (house ? " house" : "") + '" href="#/style/' +
+      function styleRow(s) {
+        return '<a class="style-row link' + (s.id === DEFAULT ? " house" : "") + '" href="#/style/' +
           encodeURIComponent(s.id) + '">' +
           '<div class="style-num tnum">' + esc(pad2(s.number)) + "</div>" +
           '<div><div class="style-name">' + esc(s.name) +
-            (house ? ' <span class="house-tag">your style guide</span>' : "") + "</div>" +
+            (s.id === DEFAULT ? ' <span class="house-tag">your default</span>' : "") + "</div>" +
             '<div class="style-id">' + esc(s.id) + "</div></div>" +
           '<div><span class="style-status ' + esc(s.status) + '">' + esc(s.status || "unknown") + "</span></div>" +
           '<div class="tnum">' + esc(s.cardCount) + " cards</div>" +
@@ -1414,13 +1535,28 @@
           '<div class="fonts">' + fontsHTML(s.fonts) + "</div>" +
           "</a>";
       }
-
-      var houseList = lib.styles.filter(function (s) { return s.id === HOUSE; });
-      var refList   = lib.styles.filter(function (s) { return s.id !== HOUSE; });
-      var houseRows = houseList.map(function (s) { return styleRow(s, true); }).join("");
-      var rows      = refList.map(function (s) { return styleRow(s, false); }).join("");
+      function myRow(m) {
+        var base = lib.styles.filter(function (x) { return x.id === m.extends; })[0] || {};
+        return '<a class="style-row link' + ("my:" + m.id === DEFAULT ? " house" : "") + '" href="#/my-style/' + encodeURIComponent(m.id) + '">' +
+          '<div class="style-num tnum">v' + esc(m.current) + "</div>" +
+          '<div><div class="style-name">' + esc(m.name) + "</div>" +
+            '<div class="style-id">based on ' + esc(base.name || m.extends) + "</div></div>" +
+          '<div><span class="style-status ready">mine</span></div>' +
+          '<div class="tnum">' + esc(m.versions.length) + " version" + (m.versions.length === 1 ? "" : "s") + "</div>" +
+          '<div class="swatches">' + swatches(base.palette) + "</div>" +
+          '<div class="fonts">' + fontsHTML(base.fonts) + "</div></a>";
+      }
+      var rows      = lib.styles.map(styleRow).join("");
       var HEAD_ROW  = '<div class="style-row head"><span>#</span><span>Name</span>' +
         '<span>State</span><span>Cards</span><span>Palette</span><span>Fonts</span></div>';
+      var minePanel = '<div class="panel house-panel"><div class="panel-head"><h2>My styles</h2>' +
+        '<span class="hint">your editable, versioned copies &#183; open any style below and “Duplicate as my style”</span></div>' +
+        (mine.length ? HEAD_ROW + mine.map(myRow).join("")
+          : '<div class="empty" style="padding:18px">None yet. Open a style below and choose <b>Duplicate as my style</b> to get a copy you can edit and version.</div>') +
+        "</div>";
+      var brandBar = '<div class="brand-bar">' + brandSwitchHTML(kit, brandOn) +
+        '<span class="hint">' + (kit ? "Style pages preview the cards with " + (brandOn ? "your Brand Kit colors and fonts." : "their original palettes.")
+          : "") + "</span></div>";
 
       var byType = lib.assets && lib.assets.byType ? lib.assets.byType : {};
       var assetCards = Object.keys(byType).sort(function (a, b) { return byType[b] - byType[a]; }).map(function (t) {
@@ -1458,20 +1594,18 @@
           '<a class="rev-btn" href="/workspace/style-library/_all-styles.html" target="_blank">All styles</a>' +
         '</div></div>' +
         banner +
+        brandBar +
         fmtPanel +
-        (houseRows
-          ? '<div class="panel house-panel"><div class="panel-head"><h2>Your style guide</h2>' +
-              '<span class="hint">the one you edit with</span></div>' +
-              HEAD_ROW + houseRows + "</div>"
-          : "") +
-        '<div class="panel"><div class="panel-head"><h2>References</h2>' +
-          '<span class="hint tnum">' + esc(refList.length) + " styles &#183; " + esc(lib.cardCount) + " cards</span></div>" +
+        minePanel +
+        '<div class="panel"><div class="panel-head"><h2>Styles</h2>' +
+          '<span class="hint tnum">' + esc(lib.styles.length) + " styles &#183; " + esc(lib.cardCount) + " cards</span></div>" +
           HEAD_ROW + rows +
         "</div>" +
         '<div class="view-head" style="margin-top:26px"><div><div class="view-title" style="font-size:16px">Assets</div>' +
         '<div class="view-sub tnum">' + esc(lib.assets ? lib.assets.assetCount : 0) + " cached files" + "</div></div></div>" +
         '<div class="asset-cards">' + (assetCards || '<div class="empty">No assets registered.</div>') + "</div>"
       );
+      wireBrandSwitch(renderLibraries);
     }).catch(showError);
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -1545,11 +1679,22 @@
   // Each card is a self-contained composition: we mount it as-is in a scaled
   // iframe, and play its timeline on a loop. It's the real card running, not a
   // capture — so what you see is what you'll get.
-  function renderStyle(id) {
+  // `custom` = { id, meta, version } when the page is one of MY styles: same cards
+  // (the base style's), run through that style's overrides. `extras` carries the
+  // editor panels of that page.
+  function renderStyle(id, custom, extras) {
     setActiveNav("libraries");
     summaryStrip.hidden = true;
+    extras = extras || {};
+    var lookId = custom ? "my:" + custom.id : id;
     h('<div class="loading">Loading style&#8230;</div>');
-    api("/api/style/" + encodeURIComponent(id)).then(function (st) {
+    Promise.all([
+      api("/api/style/" + encodeURIComponent(id)),
+      getBrandKit(),
+      (FIXTURE || custom) ? Promise.resolve(null) : api("/api/look-audit/" + encodeURIComponent(id)).catch(function () { return null; })
+    ]).then(function (res) {
+      var st = res[0], kit = res[1], audit = res[2];
+      var brandOn = !!kit && brandPreviewOn();
       // grouped by intent, and each group collapses: a style can have 130
       // cards, unfolding everything at once makes searching impossible
       var groups = {};
@@ -1564,7 +1709,7 @@
       });
 
       function cardHTML(c) {
-        var src = "/workspace/" + c.path.split("/").map(encodeURIComponent).join("/");
+        var src = cardSrc(c.path, lookId, custom ? custom.version : null, brandOn);
         // A variant is a generated spin on a base card. They're half the
         // library and look alike by construction: you can set them aside
         // visually without deleting anything.
@@ -1599,17 +1744,46 @@
         "</details>";
       }).join("");
 
+      var coverage = "";
+      if (brandOn && audit && audit.hasMap) {
+        coverage = '<div class="view-sub" style="margin-top:6px">Brand coverage: ' + (audit.total - audit.offBrand) + " of " + audit.total +
+          " cards recolor fully" + (audit.offBrand ? "; " + audit.offBrand + " keep a few fixed colors (system dots, alerts, syntax…)" : "") + ".</div>";
+      } else if (brandOn && audit && !audit.hasMap) {
+        coverage = '<div class="view-sub" style="margin-top:6px">This style has no brand map yet: it keeps its own palette.</div>';
+      }
       h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
-        '<div class="view-head"><div><div class="view-title">' + esc(st.name) + "</div>" +
-        '<div class="view-sub">' + esc(st.summary || "") + "</div></div>" +
+        (extras.banner || "") +
+        '<div class="view-head"><div><div class="view-title">' + esc(custom ? custom.meta.name : st.name) + "</div>" +
+        '<div class="view-sub">' + (custom ? "My style, based on " + esc(st.name) + ". " : "") + esc(st.summary || "") + "</div>" + coverage + "</div>" +
         '<div class="head-actions">' +
+          brandSwitchHTML(kit, brandOn) +
+          (custom ? "" : '<button type="button" class="rev-btn" id="st-fork">Duplicate as my style</button>' +
+            '<button type="button" class="rev-btn" id="st-default">Set as default</button>') +
           '<button type="button" class="rev-btn" id="grp-vars" aria-pressed="false">Hide variants</button>' +
           '<button type="button" class="rev-btn" id="grp-all">Open all</button>' +
           '<span class="hint tnum">' + esc(st.cardCount) + " cards</span>" +
           (st.missing ? '<span class="hint" style="color:var(--err)">' + esc(st.missing) + " missing</span>" : "") +
         "</div></div>" +
+        (extras.editor || "") +
         '<div class="swatches big">' + swatches(st.palette) + "</div>" +
         sections);
+
+      wireBrandSwitch(function () { renderStyle(id, custom, extras); });
+      if (extras.wireEditor) extras.wireEditor();
+      var forkBtn = document.getElementById("st-fork");
+      if (forkBtn) forkBtn.onclick = function () {
+        forkBtn.disabled = true;
+        postJSON("/api/my-styles", { from: id, name: "My " + st.name }).then(function (r) {
+          toast("Created “" + r.style.name + "”");
+          location.hash = "#/my-style/" + encodeURIComponent(r.style.id);
+        }).catch(function (e) { toast("Failed: " + (e.message || "")); forkBtn.disabled = false; });
+      };
+      var defBtn = document.getElementById("st-default");
+      if (defBtn) defBtn.onclick = function () {
+        postJSON("/api/brand-kit", { defaultStyleId: id }).then(function () {
+          brandKitCache = null; toast(st.name + " is now your default style");
+        }).catch(function (e) { toast("Failed: " + (e.message || "")); });
+      };
 
       // on arrival: only the open groups. The others wait to be unfolded —
       // that's the whole point of having them collapsed.
@@ -1648,6 +1822,331 @@
       h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
         '<div class="error-box">Style not found: <code>' + esc(id) + "</code><br>" + esc(e.message || "") + "</div>");
     });
+  }
+
+  // =====================================================================
+  // Looks: style x Brand Kit x format
+  //
+  // A project's look is pinned in its meta.json (and frozen in look.css).
+  // Library previews run the real cards through the server with the Brand
+  // Kit applied (?style=&brand=1), so what you see is what the project gets.
+  // =====================================================================
+  var brandKitCache = null;
+  function getBrandKit() {
+    if (FIXTURE) return Promise.resolve(null);
+    if (!brandKitCache) {
+      brandKitCache = api("/api/brand-kit").then(function (k) { return k && k.colors ? k : null; })
+        .catch(function () { return null; });
+    }
+    return brandKitCache;
+  }
+  function brandPreviewOn() {
+    try { var v = localStorage.getItem("fs.brandPreview"); return v === null ? true : v === "1"; } catch (e) { return true; }
+  }
+  function setBrandPreview(on) {
+    try { localStorage.setItem("fs.brandPreview", on ? "1" : "0"); } catch (e) { /* private mode */ }
+  }
+  // lookId: a base style id ("maison") or "my:<id>"; version only for "my:".
+  function cardSrc(wsPath, lookId, version, brandOn) {
+    var src = "/workspace/" + wsPath.split("/").map(encodeURIComponent).join("/");
+    var isMine = lookId.indexOf("my:") === 0;
+    if (!isMine && !brandOn) return src;           // untouched original card
+    return src + "?style=" + encodeURIComponent(lookId) + (brandOn ? "&brand=1" : "") +
+      (isMine && version ? "&v=" + version : "");
+  }
+  // The most telling card of a style: full-frame, landscape, not a variant.
+  var LOOK_PREFER = ["thesis", "section", "stat", "quote", "overview"];
+  function pickLookCard(cards) {
+    var ok = (cards || []).filter(function (c) {
+      return c.exists !== false && c.path.indexOf("/variants/") === -1 && (!c.w || !c.h || c.w >= c.h);
+    });
+    for (var i = 0; i < LOOK_PREFER.length; i++) {
+      var hit = ok.filter(function (c) { return c.purpose === LOOK_PREFER[i]; })[0];
+      if (hit) return hit;
+    }
+    return ok[0] || null;
+  }
+  function brandSwitchHTML(kit, on) {
+    if (!kit) {
+      return '<span class="brand-sw none">No Brand Kit yet &#183; <a class="link" href="/onboarding.html">set it up</a></span>';
+    }
+    return '<span class="brand-sw" role="group" aria-label="Preview palette">' +
+      '<button type="button" data-brand="1" class="' + (on ? "on" : "") + '">Your brand</button>' +
+      '<button type="button" data-brand="0" class="' + (on ? "" : "on") + '">Original</button></span>';
+  }
+  function wireBrandSwitch(redraw) {
+    Array.prototype.forEach.call(document.querySelectorAll(".brand-sw button"), function (b) {
+      b.onclick = function () { setBrandPreview(b.getAttribute("data-brand") === "1"); redraw(); };
+    });
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " " +
+      d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // --- One of my styles ---------------------------------------------------
+  function renderMyStyle(id, viewVersion) {
+    setActiveNav("libraries");
+    summaryStrip.hidden = true;
+    h('<div class="loading">Loading style&#8230;</div>');
+    var q = viewVersion ? "?v=" + viewVersion : "";
+    Promise.all([api("/api/my-styles/" + encodeURIComponent(id) + q), getBrandKit()]).then(function (res) {
+      var my = res[0], kit = res[1], meta = my.style;
+      var viewing = my.viewing;
+      var vars = {};
+      Object.keys(my.vars || {}).forEach(function (k) { vars[k] = my.vars[k]; });
+
+      function colorRow(c) {
+        var role = c.brandRole
+          ? '<span class="tk-role" title="When Brand is on, your Brand Kit’s ' + esc(c.brandRole) + ' replaces this token">Brand &#183; ' + esc(c.brandRole) + "</span>" : "";
+        return '<div class="tk" data-var="' + esc(c.var) + '" data-base="' + esc(c.baseValue) + '">' +
+          '<input type="color" value="' + esc(c.value) + '">' +
+          '<div class="tk-name">' + esc(c.var.replace(/^--/, "")) + role + "</div>" +
+          '<input type="text" class="tk-hex" value="' + esc(c.value) + '" maxlength="7" spellcheck="false">' +
+          '<button type="button" class="tk-reset" title="Back to ' + esc(c.baseValue) + '"' + (c.value.toLowerCase() === c.baseValue.toLowerCase() ? " hidden" : "") + '>&#8630;</button></div>';
+      }
+      function fontRow(f) {
+        var role = f.brandRole ? '<span class="tk-role" title="Replaced by your Brand Kit font when Brand is on">Brand &#183; ' + esc(f.brandRole) + "</span>" : "";
+        return '<div class="tk font" data-var="' + esc(f.var) + '" data-base="' + esc(f.baseValue) + '">' +
+          '<div class="tk-name">' + esc(f.var.replace(/^--/, "")) + role + "</div>" +
+          '<input type="text" class="tk-font" value="' + esc(f.value) + '" spellcheck="false">' +
+          '<button type="button" class="tk-reset"' + (f.value === f.baseValue ? " hidden" : "") + ' title="Back to original">&#8630;</button></div>';
+      }
+      var versions = meta.versions.slice().reverse().map(function (v) {
+        var isCur = v.v === meta.current, isView = v.v === viewing;
+        return '<div class="ver' + (isView ? " viewing" : "") + '"><span class="ver-n tnum">v' + v.v + "</span>" +
+          '<span class="ver-note">' + esc(v.note || "") + "</span>" +
+          '<span class="hint tnum">' + esc(fmtDate(v.createdAt)) + "</span>" +
+          (isCur ? '<span class="style-status ready">current</span>' : '<button type="button" class="rev-btn" data-use="' + v.v + '">Make current</button>') +
+          (isView ? "" : '<a class="rev-btn" href="#/my-style/' + encodeURIComponent(id) + "/v/" + v.v + '">View</a>') + "</div>";
+      }).join("");
+
+      var banner = viewing !== meta.current
+        ? '<div class="lib-banner">Viewing v' + viewing + " — the current version is v" + meta.current +
+          '. <a class="link" href="#/my-style/' + encodeURIComponent(id) + '">Back to current</a></div>' : "";
+
+      // Cards are the base style's, run through the look (overrides of THIS version).
+      renderStyle(meta.extends, { id: id, meta: meta, version: viewing }, {
+        banner: banner,
+        editor:
+          '<div class="panel" id="my-editor"><div class="panel-head"><h2>Edit this style</h2>' +
+          '<span class="hint">based on ' + esc(meta.extends) + " &#183; v" + viewing + "</span></div>" +
+          '<div class="look-edit"><div class="look-edit-col"><h3>Colors</h3>' + my.colors.map(colorRow).join("") + "</div>" +
+          '<div class="look-edit-col"><h3>Fonts</h3>' + my.fonts.map(fontRow).join("") +
+          '<div class="hint" style="margin-top:10px">Tokens tagged <b>Brand</b> follow your Brand Kit when a project applies it; edit them to define this style’s own look without the brand.</div></div></div>' +
+          '<div class="look-save"><input type="text" id="ver-note" placeholder="What changed? (optional)" maxlength="120">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="ver-save" disabled>Save as v' + (Math.max.apply(null, meta.versions.map(function (x) { return x.v; })) + 1) + "</button></div></div>" +
+          '<div class="panel"><div class="panel-head"><h2>Versions</h2><span class="hint">projects pin a version: saving a new one never changes a delivered video</span></div>' +
+          '<div class="ver-list">' + versions + "</div></div>",
+        wireEditor: function () {
+          var saveBtn = document.getElementById("ver-save");
+          function dirty() { saveBtn.disabled = false; }
+          function setVar(row, val) {
+            var name = row.getAttribute("data-var"), base = row.getAttribute("data-base");
+            if (val === base) delete vars[name]; else vars[name] = val;
+            row.querySelector(".tk-reset").hidden = val === base;
+            dirty();
+          }
+          Array.prototype.forEach.call(document.querySelectorAll("#my-editor .tk"), function (row) {
+            var base = row.getAttribute("data-base");
+            var color = row.querySelector('input[type="color"]'), hex = row.querySelector(".tk-hex"), font = row.querySelector(".tk-font");
+            if (color) {
+              color.oninput = function () { hex.value = color.value.toUpperCase(); setVar(row, hex.value); };
+              hex.oninput = function () {
+                var v = hex.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+                if (/^#[0-9a-fA-F]{6}$/.test(v)) { color.value = v; setVar(row, v.toUpperCase()); }
+              };
+            }
+            if (font) font.oninput = function () { if (font.value.trim()) setVar(row, font.value.trim()); };
+            row.querySelector(".tk-reset").onclick = function () {
+              if (color) { color.value = base; hex.value = base; }
+              if (font) font.value = base;
+              setVar(row, base);
+            };
+          });
+          saveBtn.onclick = function () {
+            saveBtn.disabled = true;
+            postJSON("/api/my-styles/" + encodeURIComponent(id) + "/versions", {
+              vars: vars, note: document.getElementById("ver-note").value
+            }).then(function (r) { toast("Saved as v" + r.version); location.hash = "#/my-style/" + encodeURIComponent(id); renderMyStyle(id); })
+              .catch(function (e) { toast("Save failed: " + (e.message || "")); saveBtn.disabled = false; });
+          };
+          Array.prototype.forEach.call(document.querySelectorAll("[data-use]"), function (b) {
+            b.onclick = function () {
+              postJSON("/api/my-styles/" + encodeURIComponent(id) + "/current", { v: Number(b.getAttribute("data-use")) })
+                .then(function () { toast("v" + b.getAttribute("data-use") + " is now current"); renderMyStyle(id); })
+                .catch(function (e) { toast("Failed: " + (e.message || "")); });
+            };
+          });
+        }
+      });
+    }).catch(function (e) {
+      h('<a class="back-link" href="#/libraries">&#8592; Libraries</a>' +
+        '<div class="error-box">Style not found: <code>' + esc(id) + "</code><br>" + esc(e.message || "") + "</div>");
+    });
+  }
+
+  // --- The look of a project: panel + picker ------------------------------
+  function lookPanelHTML() {
+    return '<div class="panel" id="look-panel"><div class="panel-head"><h2>Look</h2>' +
+      '<span class="hint">which style, which brand, which format this video is built on</span></div>' +
+      '<div class="look-body" id="look-body"><div class="loading">Loading&#8230;</div></div></div>';
+  }
+
+  function wireLook(slug) {
+    if (FIXTURE) { var fb = document.getElementById("look-body"); if (fb) fb.innerHTML = '<div class="empty">Not available in fixture mode.</div>'; return; }
+    Promise.all([
+      api("/api/look/" + encodeURIComponent(slug)),
+      api("/api/libraries"), api("/api/my-styles"), getBrandKit()
+    ]).then(function (r) {
+      drawLook(slug, { st: r[0], lib: r[1], mine: (r[2].styles || []), kit: r[3] });
+    }).catch(function (e) {
+      var b = document.getElementById("look-body");
+      if (b) b.innerHTML = '<div class="empty">Look unavailable: ' + esc(e.message || "") + "</div>";
+    });
+  }
+
+  function styleName(ctx, id) {
+    if (id && id.indexOf("my:") === 0) {
+      var m = ctx.mine.filter(function (s) { return "my:" + s.id === id; })[0];
+      return m ? m.name : id.slice(3);
+    }
+    var s = (ctx.lib.styles || []).filter(function (x) { return x.id === id; })[0];
+    return s ? s.name : id;
+  }
+  function formatName(ctx, id) {
+    var f = (ctx.lib.formats || []).filter(function (x) { return x.id === id; })[0];
+    return f ? f.number + " · " + f.name : (id || "—");
+  }
+
+  function drawLook(slug, ctx) {
+    var body = document.getElementById("look-body");
+    if (!body) return;
+    var st = ctx.st, cur = st.look;
+    var baseOf = function (id) { return id.indexOf("my:") === 0 ? ((ctx.mine.filter(function (s) { return "my:" + s.id === id; })[0] || {}).extends) : id; };
+
+    if (!cur) {
+      var inf = st.inferred;
+      body.innerHTML = '<div class="look-empty">' +
+        "<p><b>No look is pinned on this project.</b> " +
+        (inf ? "Its scaffold was built on <b>" + esc(styleName(ctx, inf.style)) + "</b>" + (inf.format ? " (" + esc(formatName(ctx, inf.format)) + ")" : "") +
+          ", but nothing records it: a later change to the style or your Brand Kit could alter this video without notice."
+          : "Nothing says which style this video is built on.") + "</p>" +
+        '<div class="look-actions">' +
+          (inf ? '<button type="button" class="btn btn-primary btn-sm" id="look-pin">Pin ' + esc(styleName(ctx, inf.style)) + (ctx.kit ? " + my brand" : "") + "</button>" : "") +
+          '<button type="button" class="btn btn-sm" id="look-change">Choose a look&#8230;</button></div></div>';
+      var pin = document.getElementById("look-pin");
+      if (pin) pin.onclick = function () {
+        pin.disabled = true;
+        postJSON("/api/look/" + encodeURIComponent(slug), { style: inf.style, format: inf.format, brand: !!ctx.kit })
+          .then(function () { toast("Look pinned"); wireLook(slug); }).catch(function (e) { toast("Failed: " + (e.message || "")); pin.disabled = false; });
+      };
+      document.getElementById("look-change").onclick = function () { openLookPicker(slug, ctx, inf); };
+      return;
+    }
+
+    var stale = [];
+    if (st.stale && st.stale.brand) stale.push("Your Brand Kit changed since this look was applied.");
+    if (st.stale && st.stale.style) stale.push("This custom style has a newer version.");
+    var lookId = cur.style, ver = cur.styleVersion;
+    body.innerHTML = '<div class="look-grid">' +
+      '<div class="cardp-thumb" id="look-thumb"></div>' +
+      '<div class="look-info">' +
+        '<div class="look-row"><span class="k">Style</span><span class="v"><a class="link" href="' +
+          (lookId.indexOf("my:") === 0 ? "#/my-style/" + encodeURIComponent(lookId.slice(3)) : "#/style/" + encodeURIComponent(lookId)) + '">' +
+          esc(styleName(ctx, lookId)) + "</a>" + (ver ? ' <span class="hint tnum">v' + ver + "</span>" : "") + "</span></div>" +
+        '<div class="look-row"><span class="k">Brand Kit</span><span class="v">' +
+          (cur.brand ? '<span class="style-status ready">applied</span>' : '<span class="style-status">off — original palette</span>') + "</span></div>" +
+        '<div class="look-row"><span class="k">Format</span><span class="v">' + esc(formatName(ctx, cur.format)) + "</span></div>" +
+        '<div class="look-row"><span class="k">Applied</span><span class="v hint tnum">' + esc(fmtDate(cur.appliedAt)) + " &#183; <span class=\"file\">look.css</span></span></div>" +
+        stale.map(function (s) { return '<div class="look-stale">' + esc(s) + "</div>"; }).join("") +
+        '<div class="look-actions">' +
+          (stale.length ? '<button type="button" class="btn btn-primary btn-sm" id="look-reapply">Re-apply</button>' : "") +
+          '<button type="button" class="btn btn-sm" id="look-change">Change look&#8230;</button></div>' +
+      "</div></div>";
+
+    var thumb = document.getElementById("look-thumb");
+    api("/api/style/" + encodeURIComponent(baseOf(lookId) || lookId)).then(function (sd) {
+      var card = pickLookCard(sd.cards);
+      if (!card) return;
+      thumb.setAttribute("data-src", cardSrc(card.path, lookId, ver, cur.brand));
+      mountThumb(thumb);
+    }).catch(function () { /* no preview */ });
+
+    var re = document.getElementById("look-reapply");
+    if (re) re.onclick = function () {
+      re.disabled = true;
+      postJSON("/api/look/" + encodeURIComponent(slug), { style: lookId, format: cur.format, brand: cur.brand })
+        .then(function () { toast("Look re-applied"); wireLook(slug); }).catch(function (e) { toast("Failed: " + (e.message || "")); re.disabled = false; });
+    };
+    document.getElementById("look-change").onclick = function () { openLookPicker(slug, ctx, cur); };
+  }
+
+  function openLookPicker(slug, ctx, current) {
+    var all = [];
+    ctx.mine.forEach(function (m) { all.push({ id: "my:" + m.id, name: m.name, base: m.extends, sub: "my style · v" + m.current, version: m.current }); });
+    (ctx.lib.styles || []).forEach(function (s) { all.push({ id: s.id, name: s.name, base: s.id, sub: s.cardCount + " cards" }); });
+    var fmts = ctx.lib.formats || [];
+    var sel = { style: current && current.style ? current.style : (ctx.st.defaultStyle || all[all.length - 1].id),
+                format: current && current.format ? current.format : (fmts[0] ? fmts[0].id : null),
+                brand: current && typeof current.brand === "boolean" ? current.brand : !!ctx.kit };
+    var back = document.createElement("div");
+    back.className = "player-back";
+    back.innerHTML = '<div class="player-box look-pick" role="dialog" aria-label="Choose a look">' +
+      '<div class="player-head"><div class="player-title">Choose a look</div><div class="player-acts">' +
+        '<button type="button" class="rev-btn" data-close="1">Cancel</button></div></div>' +
+      '<div class="lp-body">' +
+        '<h3>Format</h3><div class="lp-fmts">' + (fmts.length ? fmts.map(function (f) {
+          return '<button type="button" class="lp-chip" data-fmt="' + esc(f.id) + '">' + esc(f.number + " · " + f.name) + "</button>";
+        }).join("") : '<span class="hint">No formats found.</span>') + "</div>" +
+        '<h3>Style</h3><div class="lp-styles">' + all.map(function (s) {
+          return '<button type="button" class="lp-style" data-style="' + esc(s.id) + '"><div class="cardp-thumb lp-thumb" data-s="' + esc(s.id) + '"></div>' +
+            '<div class="lp-name">' + esc(s.name) + '</div><div class="hint">' + esc(s.sub) + "</div></button>";
+        }).join("") + "</div>" +
+        '<label class="lp-brand"><input type="checkbox" id="lp-brand"' + (sel.brand ? " checked" : "") + (ctx.kit ? "" : " disabled") + "> Apply my Brand Kit" +
+          (ctx.kit ? "" : ' <span class="hint">(none yet — <a class="link" href="/onboarding.html">set it up</a>)</span>') + "</label>" +
+      "</div>" +
+      '<div class="lp-foot"><button type="button" class="btn btn-primary" id="lp-apply">Apply to this project</button></div></div>';
+    document.body.appendChild(back);
+    function close() { back.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    back.addEventListener("click", function (e) { if (e.target === back || e.target.getAttribute("data-close")) close(); });
+
+    function mark() {
+      Array.prototype.forEach.call(back.querySelectorAll(".lp-style"), function (b) { b.classList.toggle("on", b.getAttribute("data-style") === sel.style); });
+      Array.prototype.forEach.call(back.querySelectorAll("[data-fmt]"), function (b) { b.classList.toggle("on", b.getAttribute("data-fmt") === sel.format); });
+    }
+    mark();
+    Array.prototype.forEach.call(back.querySelectorAll(".lp-style"), function (b) { b.onclick = function () { sel.style = b.getAttribute("data-style"); mark(); }; });
+    Array.prototype.forEach.call(back.querySelectorAll("[data-fmt]"), function (b) { b.onclick = function () { sel.format = b.getAttribute("data-fmt"); mark(); }; });
+    var brandBox = back.querySelector("#lp-brand");
+    function brandOn() { return !!(ctx.kit && brandBox.checked); }
+    function mountAll() {
+      all.forEach(function (s) {
+        var th = back.querySelector('.lp-thumb[data-s="' + s.id.replace(/"/g, "") + '"]');
+        if (!th) return;
+        api("/api/style/" + encodeURIComponent(s.base)).then(function (sd) {
+          var card = pickLookCard(sd.cards);
+          if (!card) return;
+          th.innerHTML = ""; delete th.dataset.mounted; th.classList.remove("live");
+          th.setAttribute("data-src", cardSrc(card.path, s.id, s.version, brandOn()));
+          mountThumb(th);
+          var fr = th.querySelector("iframe");   // 1920-wide card, scaled to this thumbnail's width
+          if (fr) fr.style.transform = "scale(" + (th.clientWidth / 1920) + ")";
+        }).catch(function () { /* no preview */ });
+      });
+    }
+    brandBox.onchange = mountAll;
+    mountAll();
+
+    back.querySelector("#lp-apply").onclick = function () {
+      var btn = this; btn.disabled = true;
+      postJSON("/api/look/" + encodeURIComponent(slug), { style: sel.style, format: sel.format, brand: brandOn() })
+        .then(function () { close(); toast("Look applied"); wireLook(slug); })
+        .catch(function (e) { toast("Failed: " + (e.message || "")); btn.disabled = false; });
+    };
   }
 
   // --- Card large ------------------------------------------------------------
@@ -1968,6 +2467,9 @@
       renderStudio();
     } else if (hash === "#/libraries") {
       renderLibraries();
+    } else if (hash.indexOf("#/my-style/") === 0) {
+      var ms = decodeURIComponent(hash.slice("#/my-style/".length)).split("/v/");
+      renderMyStyle(ms[0], ms[1] ? Number(ms[1]) : null);
     } else if (hash.indexOf("#/style/") === 0) {
       renderStyle(decodeURIComponent(hash.slice("#/style/".length)));
     } else if (hash.indexOf("#/format/") === 0) {
@@ -2052,7 +2554,17 @@
   window.addEventListener("hashchange", route);
   document.getElementById("scan-status").textContent = FIXTURE ? "fixture snapshot" : "editing workspace";
   if (FIXTURE) document.getElementById("fixture-flag").hidden = false;
-  route();
+
+  // First-run redirect: no Brand Kit yet -> the onboarding wizard, once.
+  // Fixture mode never redirects (it's a standalone UI preview, no server).
+  if (FIXTURE) {
+    route();
+  } else {
+    api("/api/brand-kit").then(function (kit) {
+      if (!kit || kit.onboarded === false) { window.location.href = "/onboarding.html"; return; }
+      route();
+    }).catch(function () { route(); });
+  }
 
   // Global topbar dot poll (30s), the only app-wide agents poll.
   pollStudioDot();
