@@ -5,6 +5,11 @@ import { z } from "zod";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
+// Each instance's choices (FRAME_AGENT, FRAME_WORKSPACE, keys) live in the repo's .env.
+// Variables already set in the shell win.
+const envFile = join(REPO_ROOT, ".env");
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+
 /** Where this instance keeps its signature and projects. One per creator, never shared. */
 export function workspaceRoot(): string {
   return resolve(process.env.FRAME_WORKSPACE ?? join(REPO_ROOT, "workspace"));
