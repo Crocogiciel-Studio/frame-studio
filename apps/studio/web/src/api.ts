@@ -1,0 +1,83 @@
+export type AgentEvent =
+  | { type: "session"; id: string }
+  | { type: "text"; text: string }
+  | { type: "tool"; id: string; name: string; input: string }
+  | { type: "tool_result"; id: string; output: string; isError: boolean }
+  | { type: "done"; ok: boolean }
+  | { type: "error"; message: string };
+
+export type ChatEntry = { at: string } & ({ role: "user"; text: string } | { role: "agent"; event: AgentEvent });
+
+export interface ProjectMeta {
+  slug: string;
+  title: string;
+  idea: string;
+  createdAt: string;
+}
+
+export interface Check {
+  id: string;
+  ok: boolean;
+  detail: string;
+}
+
+export interface ProjectState {
+  meta: ProjectMeta;
+  rushes: { name: string; size: number; url: string }[];
+  versions: { name: string; video: string | null; report: { ok: boolean; checks: Check[] } | null }[];
+  storyboard: unknown;
+  busy: boolean;
+}
+
+export interface Status {
+  backend: "claude" | "codex" | null;
+  error: string | null;
+  signature: boolean;
+}
+
+async function json<T>(res: Response): Promise<T> {
+  const body = (await res.json()) as T & { error?: string };
+  if (!res.ok) throw new Error(body.error ?? `HTTP ${res.status}`);
+  return body;
+}
+
+export const api = {
+  status: () => fetch("/api/status").then((r) => json<Status>(r)),
+  projects: () => fetch("/api/projects").then((r) => json<ProjectMeta[]>(r)),
+  createProject: (title: string) =>
+    fetch("/api/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title }) }).then((r) => json<ProjectMeta>(r)),
+  project: (slug: string) => fetch(`/api/projects/${slug}`).then((r) => json<ProjectState>(r)),
+  chat: (slug: string) => fetch(`/api/projects/${slug}/chat`).then((r) => json<ChatEntry[]>(r)),
+  stop: (slug: string) => fetch(`/api/projects/${slug}/stop`, { method: "POST" }),
+  uploadRush: (slug: string, file: File) =>
+    fetch(`/api/projects/${slug}/rushes`, { method: "POST", headers: { "x-filename": encodeURIComponent(file.name) }, body: file }).then((r) => json<{ name: string }>(r)),
+};
+
+/** Sends a message and calls `onEvent` for each agent event streamed back (SSE over POST). */
+export async function sendMessage(slug: string, message: string, onEvent: (e: AgentEvent) => void): Promise<void> {
+  const res = await fetch(`/api/projects/${slug}/chat`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ message }),
+  });
+  if (!res.ok || !res.body) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ?? `HTTP ${res.status}`);
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer += value;
+    let cut: number;
+    while ((cut = buffer.indexOf("\n\n")) >= 0) {
+      const frame = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      const event = frame.match(/^event: (.*)$/m)?.[1];
+      const data = frame.match(/^data: (.*)$/m)?.[1];
+      if (event === "agent" && data) onEvent(JSON.parse(data) as AgentEvent);
+      if (event === "end") return;
+    }
+  }
+}

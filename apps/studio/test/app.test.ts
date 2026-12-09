@@ -1,0 +1,110 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { TurnOptions } from "@frame/agent";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../server/app.js";
+import { buildPrompt, readChat } from "../server/chat.js";
+
+let ws: string;
+let turns: TurnOptions[];
+let app: ReturnType<typeof createApp>;
+
+beforeEach(() => {
+  ws = mkdtempSync(join(tmpdir(), "studio-"));
+  turns = [];
+  app = createApp({
+    workspace: ws,
+    repoRoot: "/repo",
+    backend: () => "claude",
+    runTurn: async (opts) => {
+      turns.push(opts);
+      opts.onEvent({ type: "session", id: "s-1" });
+      opts.onEvent({ type: "text", text: "Je regarde tes rushes." });
+      opts.onEvent({ type: "done", ok: true });
+      return { sessionId: "s-1", ok: true };
+    },
+  });
+});
+afterEach(() => rmSync(ws, { recursive: true, force: true }));
+
+async function newProject(title = "Mondiaux d'apnée") {
+  const res = await app.request("/api/projects", { method: "POST", body: JSON.stringify({ title }), headers: { "content-type": "application/json" } });
+  return (await res.json()) as { slug: string };
+}
+
+describe("projects", () => {
+  it("creates and lists a project", async () => {
+    const { slug } = await newProject();
+    expect(slug).toBe("mondiaux-d-apnee");
+    const list = (await (await app.request("/api/projects")).json()) as { slug: string }[];
+    expect(list.map((p) => p.slug)).toEqual([slug]);
+  });
+
+  it("refuses a project without a title", async () => {
+    const res = await app.request("/api/projects", { method: "POST", body: "{}" });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("rushes", () => {
+  it("stores an uploaded video and lists it", async () => {
+    const { slug } = await newProject();
+    const res = await app.request(`/api/projects/${slug}/rushes`, { method: "POST", body: "fake-mp4", headers: { "x-filename": "prise%201.mp4" } });
+    expect(res.status).toBe(201);
+    const state = (await (await app.request(`/api/projects/${slug}`)).json()) as { rushes: { name: string; url: string }[] };
+    expect(state.rushes[0]!.name).toBe("prise 1.mp4");
+
+    const media = await app.request(state.rushes[0]!.url, { headers: { range: "bytes=0-3" } });
+    expect(media.status).toBe(206);
+    expect(await media.text()).toBe("fake");
+  });
+
+  it("refuses a file that is not a video", async () => {
+    const { slug } = await newProject();
+    const res = await app.request(`/api/projects/${slug}/rushes`, { method: "POST", body: "x", headers: { "x-filename": "notes.txt" } });
+    expect(res.status).toBe(415);
+  });
+
+  it("never serves a file outside the project", async () => {
+    const { slug } = await newProject();
+    writeFileSync(join(ws, "secret.txt"), "nope");
+    const res = await app.request(`/media/${slug}/..%2F..%2Fsecret.txt`);
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("chat", () => {
+  it("streams the agent turn and keeps the history on disk", async () => {
+    const { slug } = await newProject();
+    const res = await app.request(`/api/projects/${slug}/chat`, { method: "POST", body: JSON.stringify({ message: "Monte un reel" }) });
+    const body = await res.text();
+    expect(body).toContain("Je regarde tes rushes.");
+    expect(body).toContain("event: end");
+
+    const chat = readChat(join(ws, "projects", slug, "chat.jsonl"));
+    expect(chat[0]).toMatchObject({ role: "user", text: "Monte un reel" });
+    expect(chat.at(-1)).toMatchObject({ role: "agent", event: { type: "done", ok: true } });
+    expect(JSON.parse(readFileSync(join(ws, "projects", slug, "agent.json"), "utf8"))).toEqual({ backend: "claude", sessionId: "s-1" });
+  });
+
+  it("resumes the session on the next message, from the repo root", async () => {
+    const { slug } = await newProject();
+    const send = async (message: string) => (await app.request(`/api/projects/${slug}/chat`, { method: "POST", body: JSON.stringify({ message }) })).text();
+    await send("un");
+    await send("deux");
+    expect(turns[0]!.sessionId).toBeUndefined();
+    expect(turns[1]!.sessionId).toBe("s-1");
+    expect(turns[1]!.cwd).toBe("/repo");
+    expect(turns[0]!.prompt).toContain("Tu es le monteur");
+    expect(turns[1]!.prompt).not.toContain("Tu es le monteur");
+  });
+});
+
+describe("buildPrompt", () => {
+  it("asks for a signature before any edit when there is none", () => {
+    const p = buildPrompt({ slug: "a", projectDir: "/w/a", message: "go", first: true, hasSignature: false });
+    expect(p).toContain("skill `signature`");
+    expect(p.endsWith("go")).toBe(true);
+  });
+});
