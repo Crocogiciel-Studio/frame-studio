@@ -2,43 +2,52 @@
 
 ## Stack
 
-- Node pour les scripts et le dashboard, modules natifs uniquement côté `editing-os/`.
-- HyperFrames : vidéo native HTML, animée avec GSAP, rendue par Chrome headless puis FFmpeg.
-- FFmpeg et ffprobe : coupes, concat, loudness, `silencedetect`, vignettes.
-- whisper.cpp : transcription locale mot à mot, modèle téléchargé dans `models/`.
-- Python : `scripts/autoverify.py` et `scripts/master.py`.
-- Playwright : captures de sites pour le b-roll.
-- Libraries: pas de framework front ni de base de données ; n'en ajouter aucun sans décision.
+- TypeScript sur Node, monorepo pnpm : `packages/engine`, `packages/agent`, `apps/studio`.
+- HyperFrames : vidéo native HTML animée avec GSAP, rendue par Chrome headless puis FFmpeg.
+- FFmpeg et ffprobe : coupes, concat, loudness, `silencedetect`, détection de plans, vignettes.
+- whisper.cpp : transcription locale mot à mot, modèles téléchargés dans `models/`.
+- yt-dlp : récupération des reels de référence.
+- App : serveur Hono lié à `127.0.0.1`, interface React construite par Vite.
+- Libraries: zod pour tout schéma sur disque ; pas de base de données, pas de framework d'état côté web.
 
 ## Config
 
-- Les clés optionnelles se déclarent dans `.env.example` et se lisent depuis `.env`, ignoré par git.
+- Variables optionnelles déclarées dans `.env.example` : `FRAME_AGENT`, `FRAME_WORKSPACE`, clés de b-roll.
 
 ## Decisions
 
-- Le transcript mot à mot pilote tout : coupes, beats et b-roll se calent sur ses timestamps.
-- Le filesystem est la seule source de vérité, chaque projet vit dans `video-projects/<slug>/`.
-- La transcription est locale (whisper.cpp) ; ElevenLabs Scribe n'est qu'un repli au même schéma JSON.
-- Le code hérité n'est pas une base : on conserve les outils et les skills, pas son implémentation.
+- L'agent décide, le moteur exécute : toute opération vidéo est une commande `bin/frame` testée qui sort du JSON.
+- Un seul agent par instance, Claude Code ou Codex, choisi par `FRAME_AGENT` ou détecté.
+- L'agent tourne en CLI headless, un tour par message, la session reprise via le CLI.
+- L'agent tourne toujours depuis la racine du repo, pour charger `skills/` et le guide.
+- Les skills vivent dans `skills/`, liés vers `.claude/skills` et `.agents/skills`.
+- Le filesystem est la seule source de vérité : `workspace/` contient la signature et les projets.
+- Le storyboard n'est validé que par le bouton de l'app ; une empreinte invalide toute modification ultérieure.
+- Les versions sont en ajout seul : `versions/v<n>/` n'est jamais réécrit.
+- La transcription passe par l'interface `Transcriber` ; Parakeet pourra s'y brancher.
 
 ## Constraints
 
-- Lancer la CLI HyperFrames depuis le dossier du projet, elle résout `assets/` et `renders/` relativement.
-- Une composition respecte le render contract de `CLAUDE.md` : timeline GSAP en pause, déterminisme, médias muets.
-- Aucun rendu n'est livré sans passer `scripts/autoverify.py`.
+- Une EDL se joue dans l'ordre du tableau, jamais triée par temps source.
+- Aucune vidéo ne quitte la machine ; seul yt-dlp télécharge des références.
+- Pas de `<!DOCTYPE>` dans une sous-composition ; l'`index.html` racine en exige un.
 
 ## Gotchas
 
-- Un `<!DOCTYPE html>` en tête de composition fait disparaître toutes les sous-compositions, sans erreur.
-- Une EDL peut revenir en arrière dans la source : ne jamais la trier par temps source.
-- Whisper fusionne une phrase dite deux fois sur un transcript global : détecter les reprises par fenêtres de 8 à 14 s.
-- Le concat FFmpeg peut décaler le flux vidéo et donner un premier frame noir ; `scripts/master.py` le recale.
-- Les flash frames se nettoient en passe finale, sur toutes les EDL, en boucle.
+- Whisper étire les mots sur les pauses : la passe d'alignement de `transcribe` les recale.
+- Whisper fusionne une phrase dite deux fois sur un transcript global : chercher les reprises par fenêtres de 8 à 14 s.
+- Le concat FFmpeg peut décaler le flux vidéo et donner un premier frame noir ; `frame master` le recale.
+- Toute police d'une composition a besoin d'un `@font-face`, sinon `hyperframes lint` échoue.
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  Rush --> Whisper[whisper.cpp] --> Transcript --> EDL --> FFmpeg --> Clean[clean.mp4]
-  Clean --> HyperFrames --> Render --> Autoverify --> Master
+  UI[apps/studio] --> Agent[Claude Code ou Codex]
+  Agent --> Frame[bin/frame]
+  Frame --> FFmpeg
+  Frame --> Whisper[whisper.cpp]
+  Frame --> HyperFrames
+  Frame --> Workspace[workspace/]
+  UI --> Workspace
 ```

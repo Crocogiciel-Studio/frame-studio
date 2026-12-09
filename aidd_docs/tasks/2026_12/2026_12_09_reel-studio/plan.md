@@ -1,6 +1,6 @@
 ---
 objective: "Un créateur colle ses références, dépose ses rushes, valide un storyboard et exporte un reel 9:16 publiable monté par Claude Code ou Codex depuis une app locale."
-status: pending
+status: implemented
 ---
 
 # Plan: Frame Studio, monteur de reels piloté par agent

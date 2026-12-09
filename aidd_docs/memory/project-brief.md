@@ -4,7 +4,7 @@
 
 - Logiciel de montage vidéo piloté par un coding agent, à partir de rushes face caméra.
 - L'agent cadre la structure du montage et appelle les outils : transcription, coupes FFmpeg, motion design HyperFrames.
-- Le code hérité est jetable ; on garde les librairies et les skills de montage de `.claude/skills/`.
+- Repart de zéro sur un ancien pipeline : seuls les skills, les connaissances et les bibliothèques ont été gardés.
 
 ## Users
 
@@ -13,12 +13,12 @@
 
 ## Main journey
 
-1. Déposer un rush dans un projet.
-2. Transcrire mot à mot en local avec whisper.cpp.
-3. Couper les silences puis les erreurs et les reprises, chaque coupe validée par l'humain.
-4. Vérifier le rendu en le re-transcrivant.
-5. Ajouter motion graphics et b-roll calés sur les timestamps des mots.
-6. Rendre et masteriser à -14 LUFS.
+1. Créer sa signature : charte, émotions, reels de référence.
+2. Déposer ses rushes et raconter son idée dans le chat.
+3. Valider le storyboard proposé par l'agent.
+4. L'agent monte en alternant montage et contrôles, puis livre une version.
+5. Commenter la version sur la vidéo, l'agent livre la suivante.
+6. Exporter le reel en 9:16, masterisé à -14 LUFS.
 
 ## Domain language
 
@@ -28,7 +28,9 @@
 | EDL | liste des segments gardés d'une source, dans l'ordre du montage |
 | Beat | animation ancrée sur un mot du transcript via `data-anchor` |
 | Composition | fichier HTML HyperFrames rendu en vidéo |
-| Deliverable | une vidéo finale ; un rush en produit plusieurs |
+| Signature | règles et charte de montage propres à un créateur |
+| Storyboard | plan du reel en séquences, validé par le créateur |
+| Version | rendu livré et contrôlé d'un projet, jamais réécrit |
 | Master | rendu final normalisé en loudness |
 | Reprise | phrase réenregistrée pendant le tournage, on garde la meilleure prise |
 
@@ -36,22 +38,20 @@
 
 | Feature | Entry |
 | --- | --- |
-| Couper les silences | skill `cut-silences` |
-| Couper erreurs et reprises | skill `cut-mistakes` |
-| Prouver que les coupes ont pris | skill `verify-cuts` |
-| Storyboard d'animations | skill `design-beats` |
-| Cartes de motion graphics | skill `motion-graphics` |
-| B-roll, logos, captures | skill `insert-broll` |
-| Choix du format de reel | skill `reel-format` |
+| Monter un reel de bout en bout | skill `reel` |
+| Créer sa signature de montage | skill `signature`, page Signature |
+| Appliquer des retours | skill `apply-feedback` |
+| Étapes spécialisées appelées par `reel` | skills `cut-silences`, `cut-mistakes`, `verify-cuts`, `design-beats`, `motion-graphics`, `insert-broll`, `reel-format` |
 
 ## Business rules
 
 - Le logiciel tourne avec Claude Code ou avec Codex, l'un ou l'autre, jamais les deux à la fois.
 - Toute décision de montage est calée sur les timestamps du transcript, jamais sur un seuil de volume seul.
-- Une coupe destructive est proposée avec son contexte et attend une validation humaine.
+- Aucun montage ne démarre sans storyboard validé par le créateur dans l'app.
+- Aucun montage sans signature de montage.
 - Tout tourne en local : aucune clé d'API n'est requise.
 
 ## Out of scope
 
 - Ouvrir l'outil à d'autres utilisateurs que le couple.
-- Kiro et AI-DLC : abandonnés.
+- La musique et la publication directe : ajoutées ensuite dans Instagram.

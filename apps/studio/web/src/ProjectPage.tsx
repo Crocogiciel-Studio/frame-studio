@@ -141,6 +141,11 @@ export function ProjectPage({ slug }: { slug: string }) {
                   <button className="link" onClick={() => setSelected(v.name)} disabled={!v.video}>
                     {v.name}
                   </button>
+                  {v.video && v.report?.ok && (
+                    <a className="export" href={v.video} download={`${slug}-${v.name}.mp4`}>
+                      Exporter
+                    </a>
+                  )}
                   {v.report ? (
                     <span className={`badge ${v.report.ok ? "ok" : "ko"}`}>{v.report.ok ? "contrôles OK" : "contrôles en échec"}</span>
                   ) : (

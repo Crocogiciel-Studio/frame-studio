@@ -608,3 +608,10 @@ main {
   justify-content: flex-end;
   gap: 8px;
 }
+.export {
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
