@@ -27,7 +27,7 @@ bin/frame transcribe rush.mp4 --lang fr   # word-level JSON (Scribe schema), whi
 bin/frame silence-edl rush.mp4 -o work/silence-edl.json
 bin/frame cut work/edl.json -o work/clean.mp4
 bin/frame retime transcript.json work/edl.json -o work/clean.json
-bin/frame sheet clean.mp4 -o work/sheet.png    # look at it: the only check that sees the image
+bin/frame sheet clean.mp4 -o work/sheet.png    # look at it; `times` gives each cell's timecode, row by row
 bin/frame frames clean.mp4 -t 1.2,4.8 -o work/frames
 bin/frame verify render.mp4 --size 1080x1920 --transcript render.json --loudness -14
 bin/frame comp-check <hyperframes-project>
