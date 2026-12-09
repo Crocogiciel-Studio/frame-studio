@@ -29,6 +29,7 @@ bin/frame cut work/edl.json -o work/clean.mp4
 bin/frame retime transcript.json work/edl.json -o work/clean.json
 bin/frame sheet clean.mp4 -o work/sheet.png    # look at it; `times` gives each cell's timecode, row by row
 bin/frame frames clean.mp4 -t 1.2,4.8 -o work/frames
+bin/frame listen clean.mp4 --transcript clean.json   # you cannot hear: loudness, hits, music beds + spectrogram
 bin/frame verify render.mp4 --size 1080x1920 --transcript render.json --loudness -14
 bin/frame comp-check <hyperframes-project>
 bin/frame master render.mp4 -o final.mp4
@@ -54,6 +55,12 @@ bin/frame compose <slug>                           # edit.json → work/comp/
 bin/frame render <slug> --quality draft|standard   # → work/render.mp4
 bin/frame deliver <slug> --sentinels a,b           # → versions/v<n>/ with report.json
 ```
+
+## Shell commands in a headless turn
+
+Nobody can approve a prompt during an app turn: a command outside the allowed list fails.
+Call `bin/frame` and the media tools directly; prefer `bin/frame` JSON over ad-hoc parsing;
+write scratch files under the project's `work/`, not elsewhere.
 
 ## The signature
 

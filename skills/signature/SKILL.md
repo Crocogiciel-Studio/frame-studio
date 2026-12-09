@@ -31,7 +31,8 @@ bin/frame ref add "<link or file>" --note "<what they like, their words>"
 
 It downloads the reel (yt-dlp) or copies the file, and writes in
 `workspace/signature/references/<id>/`: `video.mp4`, `sheet.png` (contact sheet), and
-`reference.json` with the cutting rhythm (`cutsPerMinute`, `medianShot`).
+`reference.json` with the cutting rhythm (`cutsPerMinute`, `medianShot`; bursts of scene
+changes closer than 0.5 s, like a glitch, count as one cut).
 
 If the link fails, the command says so: ask the creator to download the video and drop the
 file in the chat or the Signature page, then run `ref add` on the file.
@@ -41,10 +42,18 @@ Then, for each reference:
 1. **Look at `sheet.png`.** Caption style (position, size, case, colour, word-by-word or
    by line), text cards, zooms and reframes, b-roll, colour grade, framing of the face.
 2. `bin/frame frames <video> -t <times> -o <dir>` on the moments the note points to, and look.
-3. `bin/frame transcribe <video>` for the hook: what is said in the first 3 seconds, and how.
-4. Turn what you saw into **concrete, checkable rules** tied to the note. Not "dynamic", but
+3. `bin/frame transcribe <video> -o <dir>/transcript.json --lang fr` for the hook: what is said
+   in the first 3 seconds, and how.
+4. **Listen.** You cannot hear, so read the sound:
+   `bin/frame listen <video> -o <dir>/listen.png --transcript <dir>/transcript.json`, then look
+   at the spectrogram. Music shows as sustained horizontal bands, sound effects as short vertical
+   strokes, a dramatic silence as a dark gap. `hitsOutsideSpeech` lists sharp sounds between
+   words (likely sfx), `soundWithoutSpeech` the spans where only music or effects play,
+   `loudnessPerSecond` the drops and build-ups. Rules on sound come from this, never from a guess.
+   Say plainly what you could not tell (e.g. the kind of music).
+5. Turn what you saw and read into **concrete, checkable rules** tied to the note. Not "dynamic", but
    "a cut or a zoom at least every 2 s (reference: 34 cuts/min)".
-5. Propose the rules and ask, for each: garder, modifier, ou rejeter. Only kept rules are written.
+6. Propose the rules and ask, for each: garder, modifier, ou rejeter. Only kept rules are written.
 
 ## signature.md
 

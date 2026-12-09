@@ -52,7 +52,7 @@ export function runTurn(opts: TurnOptions): Promise<{ sessionId: string | null; 
   const claudeSession = opts.backend === "claude" ? opts.sessionId ?? randomUUID() : undefined;
   const args =
     opts.backend === "claude"
-      ? claudeArgs(opts.prompt, { id: claudeSession!, resume: Boolean(opts.sessionId) })
+      ? claudeArgs(opts.prompt, { id: claudeSession!, resume: Boolean(opts.sessionId) }, opts.cwd)
       : codexArgs(opts.prompt, opts.cwd, { id: opts.sessionId });
   const parse: LineParser = opts.backend === "claude" ? parseClaudeLine : parseCodexLine;
 

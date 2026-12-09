@@ -115,6 +115,8 @@ Start only when `storyboard.json` says `"validated"`.
    bin/frame sheet work/render.mp4 -o work/render-sheet.png
    bin/frame frames work/render.mp4 -t <each text, zoom and b-roll start + 0.3> -o work/frames
    ```
+   `bin/frame listen work/render.mp4 --transcript work/clean.json` and look at the
+   spectrogram: no clipped word at a cut, no sound gap, levels even.
    Look at every image: face never covered, captions readable and under the face, texts
    inside the safe zone, zooms landing on the word, b-roll relevant. For richer motion
    (cards, kinetic type), enrich `work/comp/` with the `motion-graphics` and `hyperframes`

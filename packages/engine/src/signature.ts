@@ -45,7 +45,22 @@ export async function detectCuts(path: string, threshold = 0.3): Promise<number[
   return [...r.stderr.matchAll(/pts_time:([\d.]+)/g)].map((m) => Number(m[1]));
 }
 
-export function rhythmOf(cuts: number[], duration: number) {
+/**
+ * Scene changes closer than `gap` are one edit: a glitch or a flash transition
+ * fires the detector on every frame (measured: 126 "cuts"/min on a reel with ~10).
+ */
+export function collapseCuts(cuts: number[], gap = 0.5): number[] {
+  const out: number[] = [];
+  let last = -Infinity;
+  for (const t of cuts) {
+    if (t - last >= gap) out.push(t);
+    last = t;
+  }
+  return out;
+}
+
+export function rhythmOf(rawCuts: number[], duration: number) {
+  const cuts = collapseCuts(rawCuts);
   const bounds = [0, ...cuts, duration];
   const shots = bounds.slice(1).map((t, i) => t - bounds[i]!).filter((d) => d > 0.05).sort((a, b) => a - b);
   const median = shots.length ? shots[Math.floor(shots.length / 2)]! : duration;

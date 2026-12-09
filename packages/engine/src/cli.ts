@@ -20,6 +20,7 @@ import { Edl, Transcript, type Segment } from "./schema.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
 import { addReference, hasSignature, listReferences, readTokens, signaturePaths } from "./signature.js";
+import { listen, listenDefaultOut } from "./listen.js";
 import { compositionIssues, verify } from "./verify.js";
 
 const HELP = `frame <commande> [options]
@@ -44,6 +45,8 @@ const HELP = `frame <commande> [options]
   comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
   master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
 
+  listen <media> [-o listen.png] [--transcript t.json]
+                                           ce qu'on entend : volume, impacts, silences, son sans parole, spectrogramme
   ref add <url|fichier> [--note "ce que j'aime"]
                                            reel de référence : vidéo, planche, rythme des coupes
   ref list                                 références de la signature
@@ -197,6 +200,12 @@ async function main(argv: string[]): Promise<number> {
       const doctype = compositionIssues(files);
       out({ ok: doctype.length === 0, doctype });
       return doctype.length === 0 ? 0 : 1;
+    }
+    case "listen": {
+      const media = p(need(pos[0], "média"));
+      const t = o.transcript ? Transcript.parse(readJson(o.transcript)) : undefined;
+      out(await listen(media, o.output ? p(o.output) : listenDefaultOut(media), t));
+      return 0;
     }
     case "ref": {
       if (pos[0] === "list") {

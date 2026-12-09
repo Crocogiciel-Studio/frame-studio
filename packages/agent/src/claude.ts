@@ -1,22 +1,31 @@
+import { tmpdir } from "node:os";
 import { clip, safeJson, type AgentEvent } from "./events.js";
 
-// Tools the editor may use without asking: file edits, the frame engine, the
-// HyperFrames CLI and media probes. No blanket shell: anything else is refused.
-export const CLAUDE_ALLOWED_TOOLS = [
-  "Read", "Write", "Edit", "Glob", "Grep", "Skill", "WebSearch", "WebFetch", "TodoWrite",
-  "Bash(bin/frame:*)", "Bash(./bin/frame:*)",
-  "Bash(pnpm exec hyperframes:*)", "Bash(npx hyperframes:*)",
-  "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(yt-dlp:*)",
-  "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)", "Bash(cat:*)", "Bash(node:*)",
-];
+// Tools the editor may use without asking: file edits, the frame engine (by
+// relative or absolute path), the HyperFrames CLI, media tools and the text
+// utilities agents chain them with. A headless turn has nobody to approve a
+// prompt, so a command missing here fails silently for the creator. No rm.
+export function claudeAllowedTools(repoRoot: string): string[] {
+  return [
+    "Read", "Write", "Edit", "Glob", "Grep", "Skill", "WebSearch", "WebFetch", "TodoWrite",
+    "Bash(bin/frame:*)", "Bash(./bin/frame:*)", `Bash(${repoRoot}/bin/frame:*)`,
+    "Bash(pnpm exec hyperframes:*)", "Bash(npx hyperframes:*)",
+    "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(yt-dlp:*)",
+    "Bash(cd:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)", "Bash(cat:*)",
+    "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(sort:*)", "Bash(grep:*)", "Bash(jq:*)",
+    "Bash(node:*)", "Bash(python3:*)",
+  ];
+}
 
-export function claudeArgs(prompt: string, session: { id: string; resume: boolean }): string[] {
+export function claudeArgs(prompt: string, session: { id: string; resume: boolean }, repoRoot: string): string[] {
   return [
     "-p", prompt,
     "--output-format", "stream-json",
     "--verbose",
     "--permission-mode", "acceptEdits",
-    "--allowedTools", CLAUDE_ALLOWED_TOOLS.join(","),
+    "--allowedTools", claudeAllowedTools(repoRoot).join(","),
+    // Agents like to scratch in /tmp; without this every write there asks for approval.
+    "--add-dir", tmpdir(),
     ...(session.resume ? ["--resume", session.id] : ["--session-id", session.id]),
   ];
 }
@@ -61,6 +70,11 @@ export function parseClaudeLine(line: string): AgentEvent[] {
     case "result": {
       const ok = msg.subtype === "success" && !msg.is_error;
       const events: AgentEvent[] = [];
+      const denied = (msg.permission_denials as { tool_input?: { command?: string } }[] | undefined) ?? [];
+      if (denied.length) {
+        const cmds = denied.map((d) => d.tool_input?.command ?? "?").map((c) => `\`${c.slice(0, 120)}\``);
+        events.push({ type: "error", message: `Commande refusée faute d'autorisation : ${cmds.join(", ")}` });
+      }
       if (!ok) events.push({ type: "error", message: String(msg.result ?? msg.subtype ?? "échec du tour") });
       events.push({ type: "done", ok });
       return events;
