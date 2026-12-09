@@ -1,5 +1,5 @@
 ---
-status: implemented
+status: done
 ---
 
 # Instruction: Runtime agent Claude Code / Codex

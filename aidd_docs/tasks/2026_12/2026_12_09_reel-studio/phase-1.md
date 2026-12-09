@@ -1,5 +1,5 @@
 ---
-status: implemented
+status: done
 ---
 
 # Instruction: Nettoyage et nouvelle structure
@@ -34,15 +34,8 @@ status: implemented
 │   └── assets/ ✅
 ├── packages/ ✅
 ├── apps/ ✅
-├── workspace/ ✅
-│   └── README.md ✅
-├── editing-os/ ❌
-├── formats/ ❌
-├── style-library/ ❌
-├── style-templates/ ❌
-├── asset-library/ ❌
-├── MOTION_PHILOSOPHY.md ❌
-└── PROCESS.md ❌
+└── workspace/ ✅
+    └── README.md ✅
 ```
 
 ## Test Scope

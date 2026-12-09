@@ -1,5 +1,5 @@
 ---
-status: implemented
+status: done
 ---
 
 # Instruction: Moteur : CLI `frame` déterministe
@@ -28,7 +28,6 @@ status: implemented
 │       │   └── doctor.ts ✅
 │       └── test/ ✅
 ├── skills/ ✏️
-└── scripts/ ❌
 ```
 
 ## Test Scope
