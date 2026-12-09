@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type DragEvent } from "react";
 import { api, type ProjectState } from "./api";
 import { Chat } from "./Chat";
+import { FeedbackPlayer } from "./FeedbackPlayer";
 import { StoryboardView } from "./StoryboardView";
 import { useChat } from "./useChat";
 
@@ -74,6 +75,7 @@ export function ProjectPage({ slug }: { slug: string }) {
   const latest = state.versions.at(-1);
   const current = state.versions.find((v) => v.name === selected) ?? latest;
   const rushUrl = state.rushes.find((r) => r.url === selected)?.url;
+  const previous = current ? state.versions[state.versions.indexOf(current) - 1] : undefined;
   const src = rushUrl ?? current?.video ?? state.rushes[0]?.url;
 
   return (
@@ -114,6 +116,15 @@ export function ProjectPage({ slug }: { slug: string }) {
               await refresh();
               void chat.send("J'ai validé le storyboard. Tu peux monter.");
             }}
+          />
+        ) : current?.video && !rushUrl ? (
+          <FeedbackPlayer
+            key={current.name}
+            slug={slug}
+            version={current.name}
+            src={current.video}
+            previous={previous?.video ? { name: previous.name, src: previous.video } : undefined}
+            onApply={(message) => void chat.send(message)}
           />
         ) : (
           <div className="preview">{src ? <video key={src} src={src} controls playsInline /> : <div className="placeholder">La preview apparaîtra ici</div>}</div>

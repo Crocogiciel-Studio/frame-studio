@@ -513,3 +513,98 @@ main {
   font-weight: 800;
   color: var(--accent);
 }
+
+/* Feedback */
+.feedback {
+  padding: 16px 20px;
+  background: #000;
+}
+.players {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.players figure {
+  margin: 0;
+  text-align: center;
+}
+.players figcaption {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+.frame {
+  position: relative;
+}
+.frame video {
+  display: block;
+  aspect-ratio: 9 / 16;
+  height: min(56vh, 600px);
+  border-radius: 10px;
+  background: #050506;
+}
+.compare .frame video,
+.compare video {
+  height: min(44vh, 480px);
+  aspect-ratio: 9 / 16;
+  border-radius: 10px;
+}
+/* Leaves the native controls clickable at the bottom. */
+.zone-layer {
+  position: absolute;
+  inset: 0 0 48px 0;
+  cursor: crosshair;
+}
+.zone {
+  position: absolute;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius: 4px;
+}
+.timeline {
+  position: relative;
+  height: 14px;
+  margin: 10px 0;
+  background: var(--surface-2);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.marker {
+  position: absolute;
+  top: 2px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+.marker.sent {
+  background: var(--muted);
+}
+.comment-bar {
+  display: flex;
+  gap: 8px;
+}
+.comment-bar .rec {
+  color: var(--danger);
+}
+.comments {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  font-size: 0.88rem;
+}
+.comments li {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 8px;
+  padding: 4px 0;
+}
+.comments li.sent {
+  opacity: 0.55;
+}
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

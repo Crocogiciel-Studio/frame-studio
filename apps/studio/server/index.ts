@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { detectBackend, runTurn, type Backend } from "@frame/agent";
-import { REPO_ROOT, workspaceRoot } from "@frame/engine";
+import { REPO_ROOT, transcribeFile, whisperCpp, workspaceRoot } from "@frame/engine";
 import { createApp } from "./app.js";
 
 const port = Number(process.env.PORT ?? 4300);
@@ -20,6 +20,11 @@ const app = createApp({
   repoRoot: REPO_ROOT,
   backend: () => (backend ??= detectBackend()),
   runTurn,
+  transcribeVoice: async (path) => {
+    const engine = whisperCpp(join(REPO_ROOT, "models"));
+    if (!engine.available()) throw new Error("whisper-cli n'est pas installé (brew install whisper-cpp)");
+    return (await transcribeFile(path, engine, { language: "fr", align: false })).text;
+  },
 });
 app.use("/*", serveStatic({ root: webDist, rewriteRequestPath: (p) => (p === "/" ? "/index.html" : p) }));
 

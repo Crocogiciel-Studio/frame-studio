@@ -21,6 +21,22 @@ export interface Check {
   detail: string;
 }
 
+export interface Zone {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface Comment {
+  id: string;
+  time: number;
+  zone?: Zone;
+  text: string;
+  audio?: string;
+  status: "pending" | "sent";
+}
+
 export interface Storyboard {
   status: "draft" | "validated";
   title: string;
@@ -85,6 +101,15 @@ export const api = {
       body: file,
     }).then((r) => json<Reference>(r)),
   validateStoryboard: (slug: string) => fetch(`/api/projects/${slug}/storyboard/validate`, { method: "POST" }).then((r) => json<unknown>(r)),
+  comments: (slug: string, v: string) => fetch(`/api/projects/${slug}/versions/${v}/comments`).then((r) => json<Comment[]>(r)),
+  addComment: (slug: string, v: string, c: { time: number; zone?: Zone; text: string }) =>
+    fetch(`/api/projects/${slug}/versions/${v}/comments`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(c) }).then((r) => json<Comment>(r)),
+  addVoice: (slug: string, v: string, time: number, zone: Zone | undefined, audio: Blob) => {
+    const q = new URLSearchParams({ time: String(time), ...(zone ? { zone: JSON.stringify(zone) } : {}) });
+    return fetch(`/api/projects/${slug}/versions/${v}/voice?${q}`, { method: "POST", body: audio }).then((r) => json<Comment>(r));
+  },
+  removeComment: (slug: string, v: string, id: string) => fetch(`/api/projects/${slug}/versions/${v}/comments/${id}`, { method: "DELETE" }).then((r) => json<unknown>(r)),
+  takeBatch: (slug: string, v: string) => fetch(`/api/projects/${slug}/versions/${v}/batch`, { method: "POST" }).then((r) => json<{ message: string; count: number }>(r)),
   uploadRush: (slug: string, file: File) =>
     fetch(`/api/projects/${slug}/rushes`, { method: "POST", headers: { "x-filename": encodeURIComponent(file.name) }, body: file }).then((r) => json<{ name: string }>(r)),
 };

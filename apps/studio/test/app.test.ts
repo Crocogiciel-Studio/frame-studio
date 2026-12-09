@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { TurnOptions } from "@frame/agent";
@@ -24,6 +24,7 @@ beforeEach(() => {
       opts.onEvent({ type: "done", ok: true });
       return { sessionId: "s-1", ok: true };
     },
+    transcribeVoice: async () => "le texte est trop haut",
   });
 });
 afterEach(() => rmSync(ws, { recursive: true, force: true }));
@@ -145,5 +146,34 @@ describe("storyboard validation", () => {
     expect(((await ok.json()) as { status: string }).status).toBe("validated");
     const state = (await (await app.request(`/api/projects/${slug}`)).json()) as { storyboard: { status: string; thumbs: object } };
     expect(state.storyboard).toMatchObject({ status: "validated", thumbs: {} });
+  });
+});
+
+describe("comments", () => {
+  it("pins typed and voice comments on a version, then hands them over as one batch", async () => {
+    const { slug } = await newProject();
+    mkdirSync(join(ws, "projects", slug, "versions", "v1"), { recursive: true });
+    const base = `/api/projects/${slug}/versions/v1`;
+
+    const typed = await app.request(`${base}/comments`, { method: "POST", body: JSON.stringify({ time: 4.2, zone: { x: 0.1, y: 0.1, w: 0.8, h: 0.2 }, text: "trop long" }) });
+    expect(typed.status).toBe(201);
+    const voice = await app.request(`${base}/voice?time=1.5`, { method: "POST", body: "fake-webm" });
+    expect(((await voice.json()) as { text: string }).text).toBe("le texte est trop haut");
+
+    const list = (await (await app.request(`${base}/comments`)).json()) as { time: number }[];
+    expect(list.map((c) => c.time)).toEqual([1.5, 4.2]);
+
+    const batch = (await (await app.request(`${base}/batch`, { method: "POST" })).json()) as { message: string; count: number };
+    expect(batch.count).toBe(2);
+    expect(batch.message).toContain("zone haut-centre");
+    expect(batch.message).toContain("apply-feedback");
+    const again = await app.request(`${base}/batch`, { method: "POST" });
+    expect(again.status).toBe(409);
+  });
+
+  it("refuses a comment on an unknown version", async () => {
+    const { slug } = await newProject();
+    const res = await app.request(`/api/projects/${slug}/versions/v9/comments`, { method: "POST", body: JSON.stringify({ time: 1, text: "x" }) });
+    expect(res.status).toBe(404);
   });
 });

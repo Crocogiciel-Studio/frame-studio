@@ -13,3 +13,4 @@ export * from "./storyboard.js";
 export * from "./captions.js";
 export * from "./compose.js";
 export * from "./deliver.js";
+export * from "./comments.js";
