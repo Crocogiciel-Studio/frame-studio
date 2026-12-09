@@ -60,8 +60,11 @@ bin/frame kit <slug>                               # → export/capcut/ to finis
 ## Shell commands in a headless turn
 
 Nobody can approve a prompt during an app turn: a command outside the allowed list fails.
-Call `bin/frame` and the media tools directly; prefer `bin/frame` JSON over ad-hoc parsing;
-write scratch files under the project's `work/`, not elsewhere.
+
+- **Never `cd`.** Claude Code always asks before a `cd` followed by a write, allowlist or
+  not. Run everything from the repo root: `bin/frame sheet workspace/projects/<slug>/rushes/a.mov -o workspace/projects/<slug>/work/sheets/a.png`.
+- Call `bin/frame` and the media tools directly; prefer `bin/frame` JSON over ad-hoc parsing.
+- Write scratch files under the project's `work/`, not elsewhere.
 
 ## The signature
 

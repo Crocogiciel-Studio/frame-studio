@@ -44,8 +44,13 @@ export function writeSession(dir: string, backend: Backend, sessionId: string): 
  * Every turn carries where the project lives, so a resumed or a fresh session
  * acts on the right folder. The first turn also states the job.
  */
+// Claude Code always asks before a `cd` followed by a write, whatever the
+// allowlist, and nobody can answer during an app turn. Said on every turn,
+// because a resumed session forgets the first message's rules first.
+const NO_CD = "Règle : jamais de `cd`. Lance tout depuis la racine du repo, avec `bin/frame` et des chemins complets.";
+
 export function buildPrompt(opts: { slug: string; projectDir: string; message: string; first: boolean; hasSignature: boolean }): string {
-  const lines = [`[Frame Studio · projet ${opts.slug} · dossier ${opts.projectDir}]`];
+  const lines = [`[Frame Studio · projet ${opts.slug} · dossier ${opts.projectDir}]`, NO_CD];
   if (opts.first) {
     lines.push(
       "Tu es le monteur de Frame Studio. Suis knowledge/working-guide.md et le skill `reel`.",
@@ -60,7 +65,7 @@ export function buildPrompt(opts: { slug: string; projectDir: string; message: s
 }
 
 export function buildSignaturePrompt(opts: { dir: string; message: string; first: boolean }): string {
-  const lines = [`[Frame Studio · signature · dossier ${opts.dir}]`];
+  const lines = [`[Frame Studio · signature · dossier ${opts.dir}]`, NO_CD];
   if (opts.first) {
     lines.push(
       "Tu construis la signature de montage du créateur avec le skill `signature`. Suis knowledge/working-guide.md.",
