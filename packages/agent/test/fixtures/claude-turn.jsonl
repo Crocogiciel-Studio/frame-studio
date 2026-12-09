@@ -1,0 +1,9 @@
+{"type": "system", "subtype": "init", "session_id": "72ef7241-67e6-49ea-968b-7e5ef5133cd9", "cwd": "/tmp"}
+{"type": "system", "subtype": "commands_changed"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_01YSePMf8mEn5kXTLtPhARto", "name": "Bash", "input": {"command": "echo bonjour", "description": "Print bonjour"}, "caller": {"type": "direct"}}]}, "session_id": "72ef7241-67e6-49ea-968b-7e5ef5133cd9"}
+{"type": "rate_limit_event", "subtype": null}
+{"type": "system", "subtype": "commands_changed"}
+{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_01YSePMf8mEn5kXTLtPhARto", "type": "tool_result", "content": "bonjour", "is_error": false}]}, "session_id": "72ef7241-67e6-49ea-968b-7e5ef5133cd9"}
+{"type": "system", "subtype": "commands_changed"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "ok"}]}, "session_id": "72ef7241-67e6-49ea-968b-7e5ef5133cd9"}
+{"type": "result", "subtype": "success", "is_error": false, "result": "ok", "session_id": "72ef7241-67e6-49ea-968b-7e5ef5133cd9"}

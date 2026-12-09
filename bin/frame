@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# The `frame` engine CLI. Agents call this directly: JSON on stdout, nothing else.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export INIT_CWD="${INIT_CWD:-$PWD}"
+exec "$ROOT/packages/engine/node_modules/.bin/tsx" "$ROOT/packages/engine/src/cli.ts" "$@"
