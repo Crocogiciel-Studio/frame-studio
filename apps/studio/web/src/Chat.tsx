@@ -62,7 +62,11 @@ export function Chat(props: { entries: ChatEntry[]; busy: boolean; onSend: (text
   const end = useRef<HTMLDivElement>(null);
   const blocks = toBlocks(props.entries);
 
-  useEffect(() => end.current?.scrollIntoView({ block: "end" }), [props.entries.length, props.busy]);
+  // Braces matter: recent Chrome returns a Promise from scrollIntoView, and React
+  // would take it for a cleanup function and crash calling it.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [props.entries.length, props.busy]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
