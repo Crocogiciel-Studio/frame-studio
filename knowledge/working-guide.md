@@ -41,6 +41,20 @@ start, end, type: "word" | "spacing", speaker_id }], audio_duration_secs }`.
 
 Do not use `hyperframes transcribe`, openai-whisper or faster-whisper.
 
+## Making a reel
+
+The `reel` skill is the whole job: study → storyboard (validated by the creator in the app,
+never by you) → speech edit → `edit.json` → `bin/frame compose` → render → `bin/frame
+deliver`. Structure rules: `knowledge/viral-rules.md`.
+
+```bash
+bin/frame storyboard check|thumbs <slug>
+bin/frame storyboard edl <slug> -o work/edl.json   # refuses an unvalidated plan
+bin/frame compose <slug>                           # edit.json → work/comp/
+bin/frame render <slug> --quality draft|standard   # → work/render.mp4
+bin/frame deliver <slug> --sentinels a,b           # → versions/v<n>/ with report.json
+```
+
 ## The signature
 
 `workspace/signature/signature.md` (rules) and `tokens.json` (colours, fonts, logo) are the
@@ -69,7 +83,9 @@ Invoke the `hyperframes` skill before writing a composition.
 8. Animate a wrapper `<div>`, never `width`/`height`/`top`/`left` of a `<video>`.
 9. Sub-compositions use `<template>` + `data-composition-src`.
 10. Deterministic: no `Date.now()`, no unseeded `Math.random()`, no render-time fetch.
-11. **No `<!DOCTYPE html>` at the top of a composition**: every sub-composition vanishes, silently.
+11. **No `<!DOCTYPE html>` at the top of a sub-composition** (`compositions/*.html`): it vanishes
+    from the render, silently. The root `index.html` keeps its DOCTYPE: `hyperframes lint`
+    requires it. `bin/frame comp-check` enforces both.
 
 Run the HyperFrames CLI from inside the HyperFrames project folder.
 

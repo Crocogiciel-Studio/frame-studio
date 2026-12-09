@@ -21,11 +21,22 @@ export interface Check {
   detail: string;
 }
 
+export interface Storyboard {
+  status: "draft" | "validated";
+  title: string;
+  hook: { says: string; text: string };
+  targetDuration: number;
+  sequences: { id: string; purpose: string; rush: string; start: number; end: number; says: string; text?: string; visual?: string }[];
+  thumbs: Record<string, string>;
+  /** Validated by the creator and unchanged since. */
+  validated: boolean;
+}
+
 export interface ProjectState {
   meta: ProjectMeta;
   rushes: { name: string; size: number; url: string }[];
   versions: { name: string; video: string | null; report: { ok: boolean; checks: Check[] } | null }[];
-  storyboard: unknown;
+  storyboard: Storyboard | null;
   busy: boolean;
 }
 
@@ -73,6 +84,7 @@ export const api = {
       headers: { "x-filename": encodeURIComponent(file.name), "x-note": encodeURIComponent(note) },
       body: file,
     }).then((r) => json<Reference>(r)),
+  validateStoryboard: (slug: string) => fetch(`/api/projects/${slug}/storyboard/validate`, { method: "POST" }).then((r) => json<unknown>(r)),
   uploadRush: (slug: string, file: File) =>
     fetch(`/api/projects/${slug}/rushes`, { method: "POST", headers: { "x-filename": encodeURIComponent(file.name) }, body: file }).then((r) => json<{ name: string }>(r)),
 };

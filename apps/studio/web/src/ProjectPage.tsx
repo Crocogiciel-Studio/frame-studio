@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type DragEvent } from "react";
 import { api, type ProjectState } from "./api";
 import { Chat } from "./Chat";
+import { StoryboardView } from "./StoryboardView";
 import { useChat } from "./useChat";
 
 const CHECK_LABELS: Record<string, string> = {
@@ -20,6 +21,7 @@ export function ProjectPage({ slug }: { slug: string }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
+  const [tab, setTab] = useState<"preview" | "storyboard">("preview");
 
   const refresh = useCallback(async () => {
     try {
@@ -34,6 +36,12 @@ export function ProjectPage({ slug }: { slug: string }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // A plan waiting for validation is what the creator needs to see first.
+  const awaitingValidation = Boolean(state?.storyboard && !state.storyboard.validated);
+  useEffect(() => {
+    if (awaitingValidation) setTab("storyboard");
+  }, [awaitingValidation]);
 
   // While the agent works, new versions land on disk: poll for them.
   useEffect(() => {
@@ -88,7 +96,28 @@ export function ProjectPage({ slug }: { slug: string }) {
       </section>
 
       <section className="right">
-        <div className="preview">{src ? <video key={src} src={src} controls playsInline /> : <div className="placeholder">La preview apparaîtra ici</div>}</div>
+        {state.storyboard && (
+          <div className="tabs">
+            <button className={tab === "preview" ? "tab active" : "tab"} onClick={() => setTab("preview")}>
+              Vidéo
+            </button>
+            <button className={tab === "storyboard" ? "tab active" : "tab"} onClick={() => setTab("storyboard")}>
+              Storyboard {!state.storyboard.validated && <span className="dot warn" />}
+            </button>
+          </div>
+        )}
+        {tab === "storyboard" && state.storyboard ? (
+          <StoryboardView
+            storyboard={state.storyboard}
+            onValidate={async () => {
+              await api.validateStoryboard(slug);
+              await refresh();
+              void chat.send("J'ai validé le storyboard. Tu peux monter.");
+            }}
+          />
+        ) : (
+          <div className="preview">{src ? <video key={src} src={src} controls playsInline /> : <div className="placeholder">La preview apparaîtra ici</div>}</div>
+        )}
 
         <div className="panel" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
           <h3>Versions</h3>

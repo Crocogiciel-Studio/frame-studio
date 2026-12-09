@@ -9,13 +9,17 @@ import {
   addReference,
   createProject,
   hasSignature,
+  isValidated,
   listProjects,
   listReferences,
   listVersions,
   projectPaths,
   readProject,
+  readStoryboard,
   readTokens,
   Report,
+  validateStoryboard,
+  type Storyboard,
   signaturePaths,
 } from "@frame/engine";
 import { Hono, type Context } from "hono";
@@ -37,7 +41,11 @@ function safeSlug(slug: string): boolean {
 }
 
 function readJsonIfAny(path: string): unknown {
-  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+  try {
+    return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function projectState(workspace: string, slug: string) {
@@ -53,11 +61,26 @@ export function projectState(workspace: string, slug: string) {
     const video = existsSync(join(dir, "video.mp4")) ? `/media/${slug}/versions/${name}/video.mp4` : null;
     return { name, video, report: report ? Report.parse(report) : null };
   });
+  const thumbsDir = join(paths.work, "storyboard");
+  const thumbs = existsSync(thumbsDir)
+    ? Object.fromEntries(
+        readdirSync(thumbsDir).flatMap((id) => {
+          const png = existsSync(join(thumbsDir, id)) && statSync(join(thumbsDir, id)).isDirectory() ? readdirSync(join(thumbsDir, id)).find((f) => f.endsWith(".png")) : undefined;
+          return png ? [[id, `/media/${slug}/work/storyboard/${id}/${png}`]] : [];
+        }),
+      )
+    : {};
+  let storyboard: Storyboard | null = null;
+  try {
+    storyboard = readStoryboard(slug, workspace);
+  } catch {
+    // A storyboard the agent is still writing may not parse yet.
+  }
   return {
     meta: readProject(slug, workspace),
     rushes,
     versions,
-    storyboard: readJsonIfAny(paths.storyboard),
+    storyboard: storyboard ? { ...storyboard, thumbs, validated: isValidated(storyboard) } : null,
   };
 }
 
@@ -98,6 +121,17 @@ export function createApp(deps: AppDeps) {
     const slug = c.req.param("slug");
     if (!safeSlug(slug) || !existsSync(projectPaths(slug, deps.workspace).meta)) return c.json({ error: "projet inconnu" }, 404);
     return c.json({ ...projectState(deps.workspace, slug), busy: running.has(slug) });
+  });
+
+  // Only the creator validates a storyboard: this route is the app's button, never the agent.
+  app.post("/api/projects/:slug/storyboard/validate", (c) => {
+    const slug = c.req.param("slug");
+    if (!safeSlug(slug) || !existsSync(projectPaths(slug, deps.workspace).meta)) return c.json({ error: "projet inconnu" }, 404);
+    try {
+      return c.json(validateStoryboard(slug, deps.workspace));
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 409);
+    }
   });
 
   app.post("/api/projects/:slug/rushes", async (c) => {

@@ -56,9 +56,14 @@ async function blackBars(path: string): Promise<string | null> {
   return cw >= w - 8 && ch >= h - 8 ? null : `${cw}x${ch} sur ${w}x${h}`;
 }
 
-/** A <!DOCTYPE> on a composition makes every sub-composition vanish from the render, silently. */
+/**
+ * A <!DOCTYPE> on a sub-composition makes it vanish from the render, silently.
+ * The root `index.html` is the exception: HyperFrames lint requires it there.
+ */
 export function compositionIssues(files: { path: string; head: string }[]): string[] {
-  return files.filter((f) => f.head.trimStart().toLowerCase().startsWith("<!doctype")).map((f) => f.path);
+  return files
+    .filter((f) => !/(^|\/)index\.html$/.test(f.path) && f.head.trimStart().toLowerCase().startsWith("<!doctype"))
+    .map((f) => f.path);
 }
 
 export async function verify(path: string, opts: VerifyOptions = {}): Promise<Report> {

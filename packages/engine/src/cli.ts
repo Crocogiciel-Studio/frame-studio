@@ -11,7 +11,11 @@ import { dropFlashFrames, edlDuration, edlFfmpegArgs, keepAroundSilences, mergeS
 import { execOk } from "./exec.js";
 import { detectSilences, probe } from "./ffmpeg.js";
 import { master } from "./master.js";
-import { createProject, listProjects, nextVersion, REPO_ROOT } from "./project.js";
+import { createProject, listProjects, nextVersion, projectPaths, REPO_ROOT } from "./project.js";
+import { isValidated, readStoryboard, storyboardEdl, storyboardThumbs, tighten } from "./storyboard.js";
+import { groupCaptions } from "./captions.js";
+import { buildComposition } from "./compose.js";
+import { deliver, renderComposition } from "./deliver.js";
 import { Edl, Transcript, type Segment } from "./schema.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
@@ -44,6 +48,18 @@ const HELP = `frame <commande> [options]
                                            reel de référence : vidéo, planche, rythme des coupes
   ref list                                 références de la signature
   signature                                état de la signature (règles, tokens, références)
+
+  storyboard check <slug>                  valide le schéma de storyboard.json
+  storyboard thumbs <slug>                 une vignette par séquence (work/storyboard/)
+  storyboard edl <slug> -o edl.json        séquences du storyboard validé, silences rabotés
+  tighten <edl.json> -o out.json [--breath 0.25]
+                                           rabote les silences dans chaque segment, sans réordonner
+  captions <transcript.json> [--max-words 3] [--emphasis a,b]
+                                           groupes de sous-titres
+  compose <slug>                           edit.json → projet HyperFrames dans work/comp/
+  render <slug> [--quality standard]       lint + rendu de work/comp/ → work/render.mp4
+  deliver <slug> [--video work/render.mp4] [--sentinels a,b] [--mute 0-6]
+                                           version suivante : master, planche, transcript, contrôles
 `;
 
 // pnpm runs us from packages/engine; resolve user paths against where they typed.
@@ -81,6 +97,10 @@ async function main(argv: string[]): Promise<number> {
       loudness: { type: "string" },
       mute: { type: "string" },
       note: { type: "string", default: "" },
+      "max-words": { type: "string" },
+      emphasis: { type: "string" },
+      quality: { type: "string", default: "standard" },
+      video: { type: "string" },
     },
   });
   const need = (v: string | undefined, what: string): string => {
@@ -192,6 +212,60 @@ async function main(argv: string[]): Promise<number> {
       const sp = signaturePaths();
       out({ ...sp, exists: hasSignature(), tokens: readTokens(), references: listReferences().map((r) => r.id) });
       return 0;
+    }
+    case "storyboard": {
+      const slug = need(pos[1], "slug");
+      if (pos[0] === "check") {
+        const sb = readStoryboard(slug);
+        if (!sb) throw new Error("storyboard.json introuvable");
+        out({ ok: true, status: sb.status, validated: isValidated(sb), sequences: sb.sequences.length, duration: edlDuration(storyboardEdl(sb, projectPaths(slug).rushes)) });
+        return 0;
+      }
+      if (pos[0] === "thumbs") {
+        out(await storyboardThumbs(slug));
+        return 0;
+      }
+      if (pos[0] === "edl") {
+        const sb = readStoryboard(slug);
+        if (!sb) throw new Error("storyboard.json introuvable");
+        if (!isValidated(sb)) throw new Error("le storyboard n'est pas validé (ou a changé depuis) : le créateur le valide dans l'app avant tout montage");
+        const segments = dropFlashFrames(await tighten(storyboardEdl(sb, projectPaths(slug).rushes), Number(o.breath)));
+        writeJson(need(o.output, "-o"), { segments });
+        out({ output: p(o.output!), segments: segments.length, duration: edlDuration(segments) });
+        return 0;
+      }
+      throw new Error(`storyboard check|thumbs|edl <slug>\n\n${HELP}`);
+    }
+    case "tighten": {
+      const edl = Edl.parse(readJson(need(pos[0], "edl")));
+      const segments = await tighten(edl.segments.map((s) => ({ ...s, source: p(s.source) })), Number(o.breath));
+      writeJson(need(o.output, "-o"), { segments });
+      out({ output: p(o.output!), segments: segments.length, duration: edlDuration(segments) });
+      return 0;
+    }
+    case "captions": {
+      const t = Transcript.parse(readJson(need(pos[0], "transcript")));
+      out(groupCaptions(t.words, { maxWords: o["max-words"] ? Number(o["max-words"]) : undefined, emphasis: o.emphasis?.split(",") }));
+      return 0;
+    }
+    case "compose":
+      out(await buildComposition(need(pos[0], "slug")));
+      return 0;
+    case "render":
+      out(await renderComposition(need(pos[0], "slug"), { quality: o.quality as "draft" | "standard" | "high" }));
+      return 0;
+    case "deliver": {
+      const slug = need(pos[0], "slug");
+      const video = o.video ? p(o.video) : join(projectPaths(slug).work, "render.mp4");
+      const r = await deliver(slug, video, {
+        sentinels: o.sentinels?.split(",").map((s) => s.trim()).filter(Boolean),
+        muteZones: o.mute?.split(",").map((z) => {
+          const [start, end] = z.split("-").map(Number);
+          return { start: start!, end: end! };
+        }),
+      });
+      out(r);
+      return r.report.ok ? 0 : 1;
     }
     case "master":
       out(await master(p(need(pos[0], "source")), p(need(o.output, "-o"))));

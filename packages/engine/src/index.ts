@@ -9,3 +9,7 @@ export * from "./doctor.js";
 export { transcribeFile, type Transcriber } from "./transcribe/index.js";
 export { whisperCpp } from "./transcribe/whisper-cpp.js";
 export * from "./signature.js";
+export * from "./storyboard.js";
+export * from "./captions.js";
+export * from "./compose.js";
+export * from "./deliver.js";

@@ -433,3 +433,83 @@ main {
 .empty button {
   margin-top: 8px;
 }
+
+/* Storyboard */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px 0;
+}
+.tab {
+  background: none;
+  color: var(--muted);
+  border-radius: 8px 8px 0 0;
+  padding: 8px 14px;
+  font-weight: 500;
+}
+.tab.active {
+  background: var(--surface);
+  color: var(--text);
+}
+.dot.warn {
+  background: var(--warn);
+  margin-left: 6px;
+}
+.storyboard {
+  padding: 16px 20px;
+  background: var(--surface);
+}
+.sb-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.sb-head p {
+  margin: 2px 0 0;
+}
+.hook {
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+.hook em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--accent);
+  margin-left: 6px;
+}
+.sequences {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sequences li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+}
+.sequences img,
+.thumb-ph {
+  width: 96px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.sequences p {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+}
+.purpose {
+  text-transform: uppercase;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+.on-screen {
+  font-weight: 800;
+  color: var(--accent);
+}

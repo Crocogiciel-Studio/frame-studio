@@ -130,3 +130,20 @@ describe("signature", () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe("storyboard validation", () => {
+  it("is the creator's button: it validates a draft and refuses when there is none", async () => {
+    const { slug } = await newProject();
+    const none = await app.request(`/api/projects/${slug}/storyboard/validate`, { method: "POST" });
+    expect(none.status).toBe(409);
+
+    writeFileSync(
+      join(ws, "projects", slug, "storyboard.json"),
+      JSON.stringify({ status: "draft", title: "t", hook: { says: "a", text: "A" }, targetDuration: 30, sequences: [{ id: "s1", purpose: "hook", rush: "r.mp4", start: 0, end: 2, says: "a" }] }),
+    );
+    const ok = await app.request(`/api/projects/${slug}/storyboard/validate`, { method: "POST" });
+    expect(((await ok.json()) as { status: string }).status).toBe("validated");
+    const state = (await (await app.request(`/api/projects/${slug}`)).json()) as { storyboard: { status: string; thumbs: object } };
+    expect(state.storyboard).toMatchObject({ status: "validated", thumbs: {} });
+  });
+});
