@@ -112,6 +112,35 @@ export function SignaturePage() {
             ))}
           </ul>
 
+          <h3>Ce que le montage ajoute</h3>
+          {sig && (
+            <div className="prefs">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={sig.tokens.prefs.captions}
+                  onChange={async (e) => {
+                    await api.setPrefs({ captions: e.target.checked });
+                    await refresh();
+                  }}
+                />
+                Sous-titres incrustés
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={sig.tokens.prefs.texts}
+                  onChange={async (e) => {
+                    await api.setPrefs({ texts: e.target.checked });
+                    await refresh();
+                  }}
+                />
+                Textes à l'écran (hook, titres)
+              </label>
+              <p className="muted">Décoche ce que tu préfères ajouter toi-même dans Edits ou CapCut. Les animations restent.</p>
+            </div>
+          )}
+
           <h3>Charte</h3>
           {sig && Object.keys(sig.tokens.colors).length > 0 ? (
             <div className="swatches">

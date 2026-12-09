@@ -81,15 +81,31 @@ export async function storyboardThumbs(slug: string, root?: string): Promise<Rec
 }
 
 /** The storyboard's sequences, in order, as an EDL over the rushes. */
+// Word timestamps mark where whisper heard the word, not where it stops ringing:
+// French endings ("-ent", "-é", breathy finals) trail off below the threshold.
+// Measured on a creator's first reel: words clipped at nearly every cut.
+export const HANDLE_IN = 0.1;
+export const HANDLE_OUT = 0.25;
+
+/** The storyboard's sequences, in order, as an EDL over the rushes, with handles around the words. */
 export function storyboardEdl(sb: Storyboard, rushesDir: string): Segment[] {
-  return sb.sequences.map((s) => ({ source: resolve(rushesDir, s.rush), start: s.start, end: s.end, note: s.id }));
+  return sb.sequences.map((s) => ({
+    source: resolve(rushesDir, s.rush),
+    start: Math.max(0, s.start - HANDLE_IN),
+    end: s.end + HANDLE_OUT,
+    note: s.id,
+  }));
 }
+
+/** A piece shorter than this after a cut reads as a jump, and the flash-frame pass would drop its words. */
+const MIN_PIECE = 0.6;
 
 /**
  * Shaves the dead air inside each kept segment, leaving `breath` seconds around
- * each cut. Splits segments but never reorders them.
+ * each cut. Splits segments but never reorders them, and never leaves a piece
+ * too short to keep.
  */
-export function tightenSegments(segments: Segment[], silencesBySource: Map<string, Range[]>, breath = 0.25): Segment[] {
+export function tightenSegments(segments: Segment[], silencesBySource: Map<string, Range[]>, breath = 0.4): Segment[] {
   const out: Segment[] = [];
   for (const seg of segments) {
     let cursor = seg.start;
@@ -100,6 +116,9 @@ export function tightenSegments(segments: Segment[], silencesBySource: Map<strin
       if (s.end - s.start <= breath) continue;
       const cutStart = Math.max(seg.start, s.start + (s.start <= seg.start ? 0 : breath / 2));
       const cutEnd = Math.min(seg.end, s.end - (s.end >= seg.end ? 0 : breath / 2));
+      const before = cutStart - cursor;
+      const after = seg.end - cutEnd;
+      if ((before > 0 && before < MIN_PIECE) || (after > 0 && after < MIN_PIECE)) continue;
       if (cutStart > cursor) out.push({ ...seg, start: cursor, end: cutStart });
       cursor = Math.max(cursor, cutEnd);
     }
@@ -108,8 +127,9 @@ export function tightenSegments(segments: Segment[], silencesBySource: Map<strin
   return mergeSegments(out.filter((s) => s.end - s.start > 0.05), 0.05);
 }
 
-export async function tighten(segments: Segment[], breath = 0.25): Promise<Segment[]> {
+export async function tighten(segments: Segment[], breath = 0.4): Promise<Segment[]> {
   const silences = new Map<string, Range[]>();
-  for (const source of new Set(segments.map((s) => s.source))) silences.set(source, await detectSilences(source));
+  // -42 dB / 0.35 s: only real pauses, never the quiet tail of a word.
+  for (const source of new Set(segments.map((s) => s.source))) silences.set(source, await detectSilences(source, -42, 0.35));
   return tightenSegments(segments, silences, breath);
 }

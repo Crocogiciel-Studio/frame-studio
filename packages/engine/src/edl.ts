@@ -5,7 +5,7 @@ import { withSpacing } from "./transcribe/align.js";
  * Keep everything except the middle of each silence, leaving `breath` seconds of
  * air in total around each cut (half on each side) so speech never sounds glued.
  */
-export function keepAroundSilences(duration: number, silences: Range[], breath = 0.25): Range[] {
+export function keepAroundSilences(duration: number, silences: Range[], breath = 0.4): Range[] {
   const keep: Range[] = [];
   let cursor = 0;
   for (const s of [...silences].sort((a, b) => a.start - b.start)) {

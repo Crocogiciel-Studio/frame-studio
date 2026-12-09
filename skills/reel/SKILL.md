@@ -89,7 +89,10 @@ Start only when `storyboard.json` says `"validated"`.
    bin/frame verify work/clean.mp4 --transcript work/clean.json
    bin/frame sheet work/clean.mp4 -o work/clean-sheet.png
    ```
-   **Check:** `verify` has no `dead-air` or `repeats` failure; every sequence's last words are
+   **Check:** listen to every cut through the transcript of `clean.mp4`: no word clipped at
+   either end (the first and last word of each sequence must be whole in `clean.json`). A
+   clipped word costs more than a slow cut: widen the sequence. `verify` has no `dead-air` or
+   `repeats` failure; every sequence's last words are
    in `clean.json` (pass them as `--sentinels`); look at the sheet: no notes-reading, no flash
    frame. Fix the EDL (word edges, drop a take) and redo until clean.
 
@@ -103,6 +106,9 @@ Start only when `storyboard.json` says `"validated"`.
      "broll": [{ "start": 12.0, "end": 14.5, "src": "work/broll/fond-marin.mp4", "mode": "full" }]
    }
    ```
+   Read `prefs` in `workspace/signature/tokens.json` first: with `captions: false` or
+   `texts: false` the creator adds those themselves (Edits, CapCut) — leave them out and put
+   the effort into the cut and the animations. `compose` drops them anyway.
    Times are on the **edited** timeline (`clean.json`). `framing` puts the face in the upper
    half: look at a frame to set `x`. A visual change every 1.5–3 s (zoom, text, b-roll, cut);
    punch-ins on emphasis words, never across a cut. Captions and emphasis follow the
@@ -132,6 +138,13 @@ Start only when `storyboard.json` says `"validated"`.
 
 5. **Hand over.** In the chat: the version, its duration, the checks, and 2–3 lines on the
    choices you made. Then: « Regarde-la dans l'app ; tu peux commenter directement sur la vidéo. »
+
+## Handing over to CapCut
+
+When the creator wants to finish in CapCut (adjust cuts, add their own text):
+`bin/frame kit <slug>` → `export/capcut/` with the numbered shots, the same shots with 1 s
+margins, `animations.mov` (alpha, laid on top), `montage.edl` and a LISEZMOI. The app has a
+button for it.
 
 ## Changing an edit
 

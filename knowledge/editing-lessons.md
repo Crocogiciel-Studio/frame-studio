@@ -67,3 +67,12 @@ take). You have to go back over it at the end, in a loop — removing one flash 
 isolate another — and over **all** the EDLs, including the ones built by another script.
 Eleven flash frames survived the first approach.
 
+
+## Cuts too tight lose words — a creator's first reel, Dec 9
+
+The first reel cut on whisper's word edges with 0.25 s of breath at -36 dB: words were
+clipped at nearly every cut. Word timestamps mark where the word was heard, not where it
+stops ringing; French endings trail off under the threshold. Now: 0.1 s / 0.25 s handles
+around every storyboard sequence, silences detected at -42 dB for at least 0.35 s, 0.4 s of
+breath, and no cut that would leave a piece under 0.6 s. A slightly slow cut is invisible;
+a clipped word is not.

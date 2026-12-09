@@ -23,6 +23,7 @@ export function ProjectPage({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const [tab, setTab] = useState<"preview" | "storyboard">("preview");
+  const [kit, setKit] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -165,6 +166,27 @@ export function ProjectPage({ slug }: { slug: string }) {
               ))}
             </ul>
           )}
+
+          <h3>Continuer dans CapCut</h3>
+          <button
+            className="secondary"
+            disabled={kit === "…"}
+            onClick={async () => {
+              setKit("…");
+              try {
+                const k = await api.exportKit(slug);
+                setKit(
+                  `${k.clips} plans exportés dans ${k.dir}` +
+                    (k.animations ? ", avec les animations." : k.animationsError ? ` (animations non rendues : ${k.animationsError})` : "."),
+                );
+              } catch (e) {
+                setKit((e as Error).message);
+              }
+            }}
+          >
+            {kit === "…" ? "Préparation du kit…" : "Exporter le kit CapCut"}
+          </button>
+          {kit && kit !== "…" && <p className="muted">{kit}</p>}
 
           <h3>Rushes</h3>
           <ul className="rushes">

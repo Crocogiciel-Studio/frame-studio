@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { execOk, which } from "../src/exec.js";
-import { addReference, hasSignature, listReferences, readTokens, rhythmOf } from "../src/signature.js";
+import { addReference, hasSignature, listReferences, readTokens, rhythmOf, writePrefs } from "../src/signature.js";
 
 describe("rhythmOf", () => {
   it("measures cut pace and median shot", () => {
@@ -53,7 +53,9 @@ describe("signature state", () => {
   it("has no signature until signature.md exists, and empty tokens by default", () => {
     const empty = mkdtempSync(join(tmpdir(), "sig-empty-"));
     expect(hasSignature(empty)).toBe(false);
-    expect(readTokens(empty)).toEqual({ colors: {}, fonts: {} });
+    expect(readTokens(empty)).toEqual({ colors: {}, fonts: {}, prefs: { captions: true, texts: true } });
+    expect(writePrefs({ captions: false }, empty).prefs).toEqual({ captions: false, texts: true });
+    expect(readTokens(empty).prefs.captions).toBe(false);
     rmSync(empty, { recursive: true });
   });
 });

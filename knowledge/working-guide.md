@@ -54,6 +54,7 @@ bin/frame storyboard edl <slug> -o work/edl.json   # refuses an unvalidated plan
 bin/frame compose <slug>                           # edit.json → work/comp/
 bin/frame render <slug> --quality draft|standard   # → work/render.mp4
 bin/frame deliver <slug> --sentinels a,b           # → versions/v<n>/ with report.json
+bin/frame kit <slug>                               # → export/capcut/ to finish in CapCut
 ```
 
 ## Shell commands in a headless turn
@@ -66,7 +67,8 @@ write scratch files under the project's `work/`, not elsewhere.
 
 `workspace/signature/signature.md` (rules) and `tokens.json` (colours, fonts, logo) are the
 creator's style. Build them with the `signature` skill; apply them to every reel. No signature,
-no edit.
+no edit. `tokens.json` → `prefs.captions` / `prefs.texts`: false means the creator adds them
+themselves; never burn them in.
 
 ## Rules that never bend
 

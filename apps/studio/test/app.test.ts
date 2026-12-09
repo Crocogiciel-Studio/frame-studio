@@ -177,3 +177,19 @@ describe("comments", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("prefs and kit", () => {
+  it("stores the creator's caption and text preferences", async () => {
+    const res = await app.request("/api/signature/prefs", { method: "POST", body: JSON.stringify({ captions: false, texts: "nope" }) });
+    expect(await res.json()).toEqual({ captions: false, texts: true });
+    const sig = (await (await app.request("/api/signature")).json()) as { tokens: { prefs: { captions: boolean } } };
+    expect(sig.tokens.prefs.captions).toBe(false);
+  });
+
+  it("explains that a kit needs a speech edit first", async () => {
+    const { slug } = await newProject();
+    const res = await app.request(`/api/projects/${slug}/kit`, { method: "POST" });
+    expect(res.status).toBe(422);
+    expect(((await res.json()) as { error: string }).error).toMatch(/montage parole/);
+  });
+});

@@ -22,6 +22,11 @@ export const Tokens = z.object({
   colors: z.object({ primary: z.string(), accent: z.string(), text: z.string(), background: z.string() }).partial().default({}),
   fonts: z.object({ title: z.string(), body: z.string(), captions: z.string() }).partial().default({}),
   logo: z.string().optional(),
+  /**
+   * What the creator wants burned in. Some add captions and text themselves
+   * (Edits, CapCut) and only want the cut and the animations.
+   */
+  prefs: z.object({ captions: z.boolean().default(true), texts: z.boolean().default(true) }).default({}),
 });
 export type Tokens = z.infer<typeof Tokens>;
 
@@ -123,6 +128,14 @@ export function listReferences(root = workspaceRoot()): ReferenceMeta[] {
 export function readTokens(root = workspaceRoot()): Tokens {
   const path = signaturePaths(root).tokens;
   return Tokens.parse(existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {});
+}
+
+export function writePrefs(prefs: Partial<Tokens["prefs"]>, root = workspaceRoot()): Tokens {
+  const current = readTokens(root);
+  const next = Tokens.parse({ ...current, prefs: { ...current.prefs, ...prefs } });
+  mkdirSync(signaturePaths(root).dir, { recursive: true });
+  writeFileSync(signaturePaths(root).tokens, JSON.stringify(next, null, 2) + "\n");
+  return next;
 }
 
 export function hasSignature(root = workspaceRoot()): boolean {

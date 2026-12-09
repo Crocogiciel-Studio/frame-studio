@@ -65,10 +65,15 @@ export interface Reference {
   sheet: string;
 }
 
+export interface Prefs {
+  captions: boolean;
+  texts: boolean;
+}
+
 export interface Signature {
   exists: boolean;
   rules: string;
-  tokens: { colors: Record<string, string>; fonts: Record<string, string>; logo?: string };
+  tokens: { colors: Record<string, string>; fonts: Record<string, string>; logo?: string; prefs: Prefs };
   references: Reference[];
   busy: boolean;
 }
@@ -110,6 +115,10 @@ export const api = {
   },
   removeComment: (slug: string, v: string, id: string) => fetch(`/api/projects/${slug}/versions/${v}/comments/${id}`, { method: "DELETE" }).then((r) => json<unknown>(r)),
   takeBatch: (slug: string, v: string) => fetch(`/api/projects/${slug}/versions/${v}/batch`, { method: "POST" }).then((r) => json<{ message: string; count: number }>(r)),
+  setPrefs: (prefs: Partial<Prefs>) =>
+    fetch("/api/signature/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(prefs) }).then((r) => json<Prefs>(r)),
+  exportKit: (slug: string) =>
+    fetch(`/api/projects/${slug}/kit`, { method: "POST" }).then((r) => json<{ dir: string; clips: number; animations: string | null; animationsError: string | null }>(r)),
   uploadRush: (slug: string, file: File) =>
     fetch(`/api/projects/${slug}/rushes`, { method: "POST", headers: { "x-filename": encodeURIComponent(file.name) }, body: file }).then((r) => json<{ name: string }>(r)),
 };

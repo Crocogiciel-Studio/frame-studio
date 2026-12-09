@@ -68,6 +68,11 @@ export interface ComposeContext {
   fontFaces: string;
   /** b-roll src as written in the plan → path inside the composition. */
   broll: Map<string, string>;
+  /**
+   * Animations only, on a transparent background: the layer a creator lays over
+   * their own cut in CapCut. No speaker video, no sound, no punch-in zooms.
+   */
+  overlay?: boolean;
 }
 
 export function composeHtml(plan: EditPlan, ctx: ComposeContext): string {
@@ -78,10 +83,11 @@ export function composeHtml(plan: EditPlan, ctx: ComposeContext): string {
       .map((f) => (f === "sans-serif" ? f : JSON.stringify(f)))
       .join(", ");
   const D = n(ctx.duration);
-  const caps = plan.captions.enabled ? sequential(ctx.captions) : [];
-  const texts = sequential(plan.texts);
+  // The creator's preferences win over the plan: no captions or texts they did not ask for.
+  const caps = plan.captions.enabled && ctx.tokens.prefs.captions ? sequential(ctx.captions) : [];
+  const texts = ctx.tokens.prefs.texts ? sequential(plan.texts) : [];
   const broll = sequential(plan.broll);
-  const zooms = sequential(plan.zooms);
+  const zooms = ctx.overlay ? [] : sequential(plan.zooms);
 
   const capDivs = caps
     .map(
@@ -136,7 +142,7 @@ export function composeHtml(plan: EditPlan, ctx: ComposeContext): string {
     <style>
 ${ctx.fontFaces}
       html, body { margin: 0; background: #000; }
-      #reel { position: absolute; inset: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: ${c.background}; }
+      #reel { position: absolute; inset: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: ${ctx.overlay ? "transparent" : c.background}; }
       #reel .stage { position: absolute; inset: 0; overflow: hidden; }
       #reel .vwrap { position: absolute; inset: 0; transform-origin: ${n(plan.framing.x * 100)}% ${n(plan.framing.y * 100)}%; }
       #reel .vwrap video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: ${n(plan.framing.x * 100)}% ${n(plan.framing.y * 100)}%; }
@@ -153,23 +159,26 @@ ${ctx.fontFaces}
       #reel .cap .w { display: inline-block; opacity: .55; }
       #reel .cap .w.em { opacity: 1; }
       #reel .txt { position: absolute; left: 80px; right: 160px; z-index: 9; text-align: center; font-family: ${font("title")}; }
-      #reel .txt span { display: inline-block; padding: 14px 28px; border-radius: 22px; font-weight: 900; line-height: 1.05; }
-      #reel .txt.hook { top: 260px; left: 70px; right: 70px; }
-      #reel .txt.hook span { font-size: 86px; background: ${c.accent}; color: ${c.primary}; box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+      #reel .txt span {
+        display: inline-block; font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; color: ${c.text};
+        text-shadow: 0 6px 24px rgba(0,0,0,.55), 0 2px 4px rgba(0,0,0,.6);
+      }
+      #reel .txt.hook { top: 250px; left: 70px; right: 70px; }
+      #reel .txt.hook span { font-size: 96px; color: ${c.accent}; }
       #reel .txt.title { top: 300px; }
-      #reel .txt.title span { font-size: 64px; background: ${c.primary}; color: ${c.text}; }
+      #reel .txt.title span { font-size: 70px; }
       #reel .txt.label { top: 420px; }
-      #reel .txt.label span { font-size: 48px; background: rgba(0,0,0,.6); color: ${c.text}; }
+      #reel .txt.label span { font-size: 50px; font-weight: 800; }
     </style>
   </head>
   <body>
     <div id="reel" data-composition-id="reel" data-start="0" data-width="${W}" data-height="${H}" data-fps="30">
-      <div class="stage">
+${ctx.overlay ? "" : `      <div class="stage">
         <div class="vwrap" id="vwrap">
           <video id="vmain" src="assets/video.mp4" data-start="0" data-duration="${D}" data-media-start="0" data-track-index="0" muted playsinline></video>
         </div>
       </div>
-      <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="${D}" data-track-index="1"></audio>
+      <audio id="voice" src="assets/voice.m4a" data-start="0" data-duration="${D}" data-track-index="1"></audio>`}
 ${brollEls}
 ${capDivs}
 ${textDivs}
@@ -212,7 +221,7 @@ function fontFaces(fontsDirs: string[], outDir: string): string {
  * Builds `work/comp/` — a HyperFrames project — from the project's `edit.json`,
  * the edited video, its transcript and the signature tokens.
  */
-export async function buildComposition(slug: string, root?: string): Promise<{ dir: string; duration: number; captions: number }> {
+export async function buildComposition(slug: string, root?: string, opts: { overlay?: boolean } = {}): Promise<{ dir: string; duration: number; captions: number }> {
   const paths = projectPaths(slug, root);
   const planPath = join(paths.dir, "edit.json");
   if (!existsSync(planPath)) throw new Error(`edit.json manquant dans ${paths.dir}`);
@@ -222,11 +231,11 @@ export async function buildComposition(slug: string, root?: string): Promise<{ d
   const transcript = Transcript.parse(JSON.parse(readFileSync(resolve(paths.dir, plan.transcript), "utf8")));
   const captions = groupCaptions(transcript.words, { maxWords: plan.captions.maxWords, emphasis: plan.captions.emphasis });
 
-  const dir = join(paths.work, "comp");
+  const dir = join(paths.work, opts.overlay ? "comp-overlay" : "comp");
   const assets = join(dir, "assets");
   mkdirSync(assets, { recursive: true });
-  copyFileSync(video, join(assets, "video.mp4"));
-  await execOk("ffmpeg", ["-y", "-v", "error", "-i", video, "-vn", "-c:a", "aac", "-b:a", "256k", join(assets, "voice.m4a")]);
+  if (!opts.overlay) copyFileSync(video, join(assets, "video.mp4"));
+  if (!opts.overlay) await execOk("ffmpeg", ["-y", "-v", "error", "-i", video, "-vn", "-c:a", "aac", "-b:a", "256k", join(assets, "voice.m4a")]);
 
   const broll = new Map<string, string>();
   plan.broll.forEach((b, i) => {
@@ -243,6 +252,7 @@ export async function buildComposition(slug: string, root?: string): Promise<{ d
     tokens: readTokens(root),
     fontFaces: fontFaces([DEFAULT_FONTS, join(sig.dir, "fonts")], join(assets, "fonts")),
     broll,
+    overlay: opts.overlay,
   });
   writeFileSync(join(dir, "index.html"), html);
   if (!existsSync(join(dir, "hyperframes.json"))) writeFileSync(join(dir, "hyperframes.json"), JSON.stringify(HYPERFRAMES_JSON, null, 2) + "\n");

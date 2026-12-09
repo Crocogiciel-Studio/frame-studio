@@ -20,6 +20,7 @@ import { Edl, Transcript, type Segment } from "./schema.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
 import { addReference, hasSignature, listReferences, readTokens, signaturePaths } from "./signature.js";
+import { exportKit } from "./kit.js";
 import { listen, listenDefaultOut } from "./listen.js";
 import { compositionIssues, verify } from "./verify.js";
 
@@ -31,8 +32,8 @@ const HELP = `frame <commande> [options]
   version <slug>                           réserve la version suivante (v1, v2…)
   probe <media>                            durée, taille, fps, flux
   transcribe <media> [-o out.json] [--lang fr] [--model large-v3-turbo] [--prompt "..."] [--no-align]
-  silences <media> [--db -36] [--min 0.25]
-  silence-edl <media> -o edl.json [--breath 0.25]
+  silences <media> [--db -42] [--min 0.35]
+  silence-edl <media> -o edl.json [--breath 0.4]
                                            EDL qui retire le milieu de chaque silence
   cut <edl.json> -o out.mp4 [--crf 18]     rend une EDL (ordre conservé, jamais trié)
   retime <transcript.json> <edl.json> -o out.json
@@ -45,6 +46,7 @@ const HELP = `frame <commande> [options]
   comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
   master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
 
+  kit <slug> [--no-animations]            kit CapCut : plans numérotés, plans avec marges, animations transparentes, EDL
   listen <media> [-o listen.png] [--transcript t.json]
                                            ce qu'on entend : volume, impacts, silences, son sans parole, spectrogramme
   ref add <url|fichier> [--note "ce que j'aime"]
@@ -55,7 +57,7 @@ const HELP = `frame <commande> [options]
   storyboard check <slug>                  valide le schéma de storyboard.json
   storyboard thumbs <slug>                 une vignette par séquence (work/storyboard/)
   storyboard edl <slug> -o edl.json        séquences du storyboard validé, silences rabotés
-  tighten <edl.json> -o out.json [--breath 0.25]
+  tighten <edl.json> -o out.json [--breath 0.4]
                                            rabote les silences dans chaque segment, sans réordonner
   captions <transcript.json> [--max-words 3] [--emphasis a,b]
                                            groupes de sous-titres
@@ -86,9 +88,9 @@ async function main(argv: string[]): Promise<number> {
       model: { type: "string" },
       prompt: { type: "string" },
       "no-align": { type: "boolean", default: false },
-      db: { type: "string", default: "-36" },
-      min: { type: "string", default: "0.25" },
-      breath: { type: "string", default: "0.25" },
+      db: { type: "string", default: "-42" },
+      min: { type: "string", default: "0.35" },
+      breath: { type: "string", default: "0.4" },
       crf: { type: "string", default: "18" },
       times: { type: "string", short: "t" },
       cols: { type: "string" },
@@ -104,6 +106,7 @@ async function main(argv: string[]): Promise<number> {
       emphasis: { type: "string" },
       quality: { type: "string", default: "standard" },
       video: { type: "string" },
+      "no-animations": { type: "boolean", default: false },
     },
   });
   const need = (v: string | undefined, what: string): string => {
@@ -201,6 +204,9 @@ async function main(argv: string[]): Promise<number> {
       out({ ok: doctype.length === 0, doctype });
       return doctype.length === 0 ? 0 : 1;
     }
+    case "kit":
+      out(await exportKit(need(pos[0], "slug"), { animations: !o["no-animations"] }));
+      return 0;
     case "listen": {
       const media = p(need(pos[0], "média"));
       const t = o.transcript ? Transcript.parse(readJson(o.transcript)) : undefined;

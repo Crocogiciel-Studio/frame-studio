@@ -42,13 +42,13 @@ describe.skipIf(!hasFfmpeg)("media pipeline", () => {
 
   it("cuts them and lands on the EDL duration", async () => {
     const { duration } = await probe(rush);
-    const keep = keepAroundSilences(duration, await detectSilences(rush));
+    const keep = keepAroundSilences(duration, await detectSilences(rush, -42, 0.35));
     const segments = keep.map((r) => ({ source: rush, ...r }));
     const out = join(dir, "cut.mp4");
     await execOk("ffmpeg", edlFfmpegArgs(segments, out));
     const info = await probe(out);
     expect(Math.abs(info.duration - edlDuration(segments))).toBeLessThan(0.1);
-    expect(info.duration).toBeLessThan(duration - 1.4);
+    expect(info.duration).toBeLessThan(duration - 1.1);
 
     const report = await verify(out, { size: { width: 360, height: 640 } });
     expect(report.checks.find((c) => c.id === "dead-air")!.ok).toBe(true);

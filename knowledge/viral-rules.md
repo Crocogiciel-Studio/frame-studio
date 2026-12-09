@@ -52,4 +52,5 @@ to beat, not laws.
 
 - Speech at −14 LUFS, true peak −1 dBTP (`bin/frame master`). Music is added by the creator
   in Instagram, not in the export.
-- No dead air: pauses kept short (≈0.25 s of breath around each cut).
+- No dead air, but no clipped word either: ≈0.4 s of breath around each cut, and handles
+  around every sequence (a creator's first reel had words cut at nearly every cut).

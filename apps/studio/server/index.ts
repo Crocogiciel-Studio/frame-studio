@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { spawn } from "node:child_process";
 import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { detectBackend, runTurn, type Backend } from "@frame/agent";
@@ -20,6 +21,9 @@ const app = createApp({
   repoRoot: REPO_ROOT,
   backend: () => (backend ??= detectBackend()),
   runTurn,
+  reveal: (dir) => {
+    if (process.platform === "darwin") spawn("open", [dir], { stdio: "ignore", detached: true }).unref();
+  },
   transcribeVoice: async (path) => {
     const engine = whisperCpp(join(REPO_ROOT, "models"));
     if (!engine.available()) throw new Error("whisper-cli n'est pas installé (brew install whisper-cpp)");

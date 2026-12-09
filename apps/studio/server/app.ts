@@ -8,6 +8,7 @@ import type { AgentEvent, Backend, TurnOptions } from "@frame/agent";
 import {
   addComment,
   addReference,
+  exportKit,
   createProject,
   hasSignature,
   isValidated,
@@ -23,6 +24,7 @@ import {
   takeBatch,
   Report,
   validateStoryboard,
+  writePrefs,
   type Storyboard,
   type Zone,
   signaturePaths,
@@ -41,6 +43,8 @@ export interface AppDeps {
   runTurn: (opts: TurnOptions) => Promise<{ sessionId: string | null; ok: boolean }>;
   /** Speech to text for voice comments. */
   transcribeVoice: (audioPath: string) => Promise<string>;
+  /** Shows a folder to the creator (Finder on macOS). */
+  reveal?: (dir: string) => void;
 }
 
 function safeSlug(slug: string): boolean {
@@ -190,6 +194,23 @@ export function createApp(deps: AppDeps) {
       return c.json(takeBatch(slug, v, deps.workspace));
     } catch (err) {
       return c.json({ error: (err as Error).message }, 409);
+    }
+  });
+
+  // The hand-off to CapCut: numbered shots, shots with margins, animations with alpha, an EDL.
+  app.post("/api/projects/:slug/kit", async (c) => {
+    const slug = c.req.param("slug");
+    if (!safeSlug(slug) || !existsSync(projectPaths(slug, deps.workspace).meta)) return c.json({ error: "projet inconnu" }, 404);
+    if (running.has(`kit:${slug}`)) return c.json({ error: "le kit est déjà en préparation" }, 409);
+    running.set(`kit:${slug}`, new AbortController());
+    try {
+      const kit = await exportKit(slug, { root: deps.workspace });
+      deps.reveal?.(kit.dir);
+      return c.json(kit);
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 422);
+    } finally {
+      running.delete(`kit:${slug}`);
     }
   });
 
@@ -345,6 +366,14 @@ export function createApp(deps: AppDeps) {
     } finally {
       rmSync(dirname(tmp), { recursive: true, force: true });
     }
+  });
+
+  app.post("/api/signature/prefs", async (c) => {
+    const body = (await c.req.json().catch(() => ({}))) as { captions?: unknown; texts?: unknown };
+    const prefs: { captions?: boolean; texts?: boolean } = {};
+    if (typeof body.captions === "boolean") prefs.captions = body.captions;
+    if (typeof body.texts === "boolean") prefs.texts = body.texts;
+    return c.json(writePrefs(prefs, deps.workspace).prefs);
   });
 
   app.get("/signature-media/*", (c) => {

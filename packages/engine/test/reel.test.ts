@@ -31,9 +31,14 @@ describe("tightenSegments", () => {
     const out = tightenSegments([{ source: "a", start: 8, end: 10 }, { source: "a", start: 2, end: 6 }], silences);
     expect(out).toEqual([
       { source: "a", start: 8, end: 10 },
-      { source: "a", start: 2, end: 3.125 },
-      { source: "a", start: 4.875, end: 6 },
+      { source: "a", start: 2, end: 3.2 },
+      { source: "a", start: 4.8, end: 6 },
     ]);
+  });
+
+  it("never leaves a piece too short to hold a word", () => {
+    const silences = new Map([["a", [{ start: 2.3, end: 4 }]]]);
+    expect(tightenSegments([{ source: "a", start: 2, end: 6 }], silences)).toEqual([{ source: "a", start: 2, end: 6 }]);
   });
 });
 
@@ -47,7 +52,7 @@ describe("composeHtml", () => {
   const html = composeHtml(plan, {
     duration: 4,
     captions: groupCaptions([w("Sans", 0, 0.3), w("respirer", 0.3, 0.8), w("<b>", 1, 1.2)]),
-    tokens: { colors: { accent: "#FF3366" }, fonts: {} },
+    tokens: { colors: { accent: "#FF3366" }, fonts: {}, prefs: { captions: true, texts: true } },
     fontFaces: "",
     broll: new Map(),
   });
@@ -58,6 +63,19 @@ describe("composeHtml", () => {
     expect(html).toContain('window.__timelines["reel"] = tl;');
     expect(html).toContain("gsap.timeline({ paused: true })");
     expect(html).toContain("tl.set({}, {}, 4);");
+  });
+
+  it("leaves out captions and texts the creator turned off", () => {
+    const bare = composeHtml(plan, {
+      duration: 4,
+      captions: groupCaptions([w("Sans", 0, 0.3)]),
+      tokens: { colors: {}, fonts: {}, prefs: { captions: false, texts: false } },
+      fontFaces: "",
+      broll: new Map(),
+    });
+    expect(bare).not.toContain('class="clip cap"');
+    expect(bare).not.toContain('class="clip txt');
+    expect(bare).toContain('tl.to("#vwrap", { scale: 1.15');
   });
 
   it("keeps the video muted with its audio on a sibling track", () => {
