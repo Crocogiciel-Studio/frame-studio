@@ -468,3 +468,15 @@ no media over 6 MB. `video-projects/` ships empty with its instructions, and the
 After any change to the replacement table, **re-read the produced files**: some French
 phrases slipped through a first version, because in JavaScript `\b` is an ASCII boundary
 and does not fire before an accented character.
+
+<!-- aidd_project_memory:start -->
+
+@aidd_docs/memory/architecture.md
+@aidd_docs/memory/codebase-map.md
+@aidd_docs/memory/coding-assertions.md
+@aidd_docs/memory/ecosystem.md
+@aidd_docs/memory/project-brief.md
+@aidd_docs/memory/testing.md
+@aidd_docs/memory/vcs.md
+
+<!-- aidd_project_memory:end -->
