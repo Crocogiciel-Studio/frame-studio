@@ -10,20 +10,27 @@ export function claudeAllowedTools(repoRoot: string): string[] {
     "Read", "Write", "Edit", "Glob", "Grep", "Skill", "WebSearch", "WebFetch", "TodoWrite",
     "Bash(bin/frame:*)", "Bash(./bin/frame:*)", `Bash(${repoRoot}/bin/frame:*)`,
     "Bash(pnpm exec hyperframes:*)", "Bash(npx hyperframes:*)",
-    "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(yt-dlp:*)",
+    "Bash(ffmpeg:*)", "Bash(ffprobe:*)", "Bash(yt-dlp:*)", "Bash(curl:*)",
     "Bash(cd:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)", "Bash(cat:*)",
     "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(sort:*)", "Bash(grep:*)", "Bash(jq:*)",
     "Bash(node:*)", "Bash(python3:*)",
   ];
 }
 
-export function claudeArgs(prompt: string, session: { id: string; resume: boolean }, repoRoot: string): string[] {
+/**
+ * `FRAME_AGENT_TRUST=full` lets the agent run any command without asking, for a
+ * creator who would rather not meet a refused command. Default: the allowlist.
+ */
+export function claudeArgs(prompt: string, session: { id: string; resume: boolean }, repoRoot: string, env: NodeJS.ProcessEnv = process.env): string[] {
+  const permissions =
+    env.FRAME_AGENT_TRUST === "full"
+      ? ["--permission-mode", "bypassPermissions"]
+      : ["--permission-mode", "acceptEdits", "--allowedTools", claudeAllowedTools(repoRoot).join(",")];
   return [
     "-p", prompt,
     "--output-format", "stream-json",
     "--verbose",
-    "--permission-mode", "acceptEdits",
-    "--allowedTools", claudeAllowedTools(repoRoot).join(","),
+    ...permissions,
     // Agents like to scratch in /tmp; without this every write there asks for approval.
     "--add-dir", tmpdir(),
     ...(session.resume ? ["--resume", session.id] : ["--session-id", session.id]),

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import { claudeArgs } from "../src/claude.js";
 import { detectBackend, runTurn, type AgentEvent, type Backend } from "../src/index.js";
 
 const FIX = join(dirname(fileURLToPath(import.meta.url)), "fixtures");
@@ -72,6 +73,18 @@ describe("runTurn", () => {
     const r = await p;
     expect(r.ok).toBe(false);
     expect(events).toContainEqual({ type: "error", message: "tour interrompu" });
+  });
+});
+
+describe("claude permissions", () => {
+  it("uses the allowlist by default and bypasses it only on FRAME_AGENT_TRUST=full", () => {
+    const strict = claudeArgs("x", { id: "s", resume: false }, "/repo", {});
+    expect(strict).toContain("acceptEdits");
+    expect(strict.join(" ")).toContain("Bash(curl:*)");
+    expect(strict.join(" ")).toContain("Bash(/repo/bin/frame:*)");
+    const full = claudeArgs("x", { id: "s", resume: false }, "/repo", { FRAME_AGENT_TRUST: "full" });
+    expect(full).toContain("bypassPermissions");
+    expect(full).not.toContain("--allowedTools");
   });
 });
 
