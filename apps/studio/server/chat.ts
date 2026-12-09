@@ -58,3 +58,15 @@ export function buildPrompt(opts: { slug: string; projectDir: string; message: s
   lines.push("", opts.message);
   return lines.join("\n");
 }
+
+export function buildSignaturePrompt(opts: { dir: string; message: string; first: boolean }): string {
+  const lines = [`[Frame Studio · signature · dossier ${opts.dir}]`];
+  if (opts.first) {
+    lines.push(
+      "Tu construis la signature de montage du créateur avec le skill `signature`. Suis knowledge/working-guide.md.",
+      "Tu parles en français, simplement : la personne n'est pas monteuse. Une question à la fois.",
+    );
+  }
+  lines.push("", opts.message);
+  return lines.join("\n");
+}

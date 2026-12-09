@@ -32,12 +32,20 @@ bin/frame frames clean.mp4 -t 1.2,4.8 -o work/frames
 bin/frame verify render.mp4 --size 1080x1920 --transcript render.json --loudness -14
 bin/frame comp-check <hyperframes-project>
 bin/frame master render.mp4 -o final.mp4
+bin/frame ref add "<link|file>" --note "what they like"   # a reference reel for the signature
+bin/frame signature                    # signature state: rules, tokens, references
 ```
 
 Transcripts follow the ElevenLabs Scribe schema: `{ language_code, text, words: [{ text,
 start, end, type: "word" | "spacing", speaker_id }], audio_duration_secs }`.
 
 Do not use `hyperframes transcribe`, openai-whisper or faster-whisper.
+
+## The signature
+
+`workspace/signature/signature.md` (rules) and `tokens.json` (colours, fonts, logo) are the
+creator's style. Build them with the `signature` skill; apply them to every reel. No signature,
+no edit.
 
 ## Rules that never bend
 

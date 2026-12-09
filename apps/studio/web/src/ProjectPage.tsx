@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type DragEvent } from "react";
-import { api, sendMessage, type ChatEntry, type ProjectState } from "./api";
+import { api, type ProjectState } from "./api";
 import { Chat } from "./Chat";
+import { useChat } from "./useChat";
 
 const CHECK_LABELS: Record<string, string> = {
   streams: "Image et son",
@@ -16,26 +17,23 @@ const CHECK_LABELS: Record<string, string> = {
 
 export function ProjectPage({ slug }: { slug: string }) {
   const [state, setState] = useState<ProjectState | null>(null);
-  const [entries, setEntries] = useState<ChatEntry[]>([]);
-  const [busy, setBusy] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
-      const s = await api.project(slug);
-      setState(s);
-      setBusy((b) => b || s.busy);
+      setState(await api.project(slug));
     } catch (e) {
       setError((e as Error).message);
     }
   }, [slug]);
+  const chat = useChat(`/api/projects/${slug}`, refresh);
+  const busy = chat.busy || Boolean(state?.busy);
 
   useEffect(() => {
     void refresh();
-    api.chat(slug).then(setEntries, () => {});
-  }, [slug, refresh]);
+  }, [refresh]);
 
   // While the agent works, new versions land on disk: poll for them.
   useEffect(() => {
@@ -43,20 +41,6 @@ export function ProjectPage({ slug }: { slug: string }) {
     const t = setInterval(() => void refresh(), 4000);
     return () => clearInterval(t);
   }, [busy, refresh]);
-
-  async function send(text: string) {
-    setError(null);
-    setBusy(true);
-    setEntries((e) => [...e, { at: new Date().toISOString(), role: "user", text }]);
-    try {
-      await sendMessage(slug, text, (event) => setEntries((e) => [...e, { at: new Date().toISOString(), role: "agent", event }]));
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-      void refresh();
-    }
-  }
 
   async function upload(files: FileList | File[]) {
     setError(null);
@@ -88,12 +72,18 @@ export function ProjectPage({ slug }: { slug: string }) {
     <div className="project">
       <section className="left">
         <h1>{state.meta.title}</h1>
-        {error && <div className="banner error">{error}</div>}
+        {(error ?? chat.error) && <div className="banner error">{error ?? chat.error}</div>}
         <Chat
-          entries={entries}
+          entries={chat.entries}
           busy={busy}
-          onSend={(t) => void send(t)}
-          onStop={() => void api.stop(slug)}
+          onSend={(t) => void chat.send(t)}
+          onStop={chat.stop}
+          empty={
+            <>
+              <p>Dépose tes rushes à droite, puis raconte ton idée :</p>
+              <p className="muted">« Je raconte mes mondiaux d'apnée, je veux un reel dynamique qui donne envie d'essayer. »</p>
+            </>
+          }
         />
       </section>
 

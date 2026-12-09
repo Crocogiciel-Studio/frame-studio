@@ -15,6 +15,7 @@ import { createProject, listProjects, nextVersion, REPO_ROOT } from "./project.j
 import { Edl, Transcript, type Segment } from "./schema.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
+import { addReference, hasSignature, listReferences, readTokens, signaturePaths } from "./signature.js";
 import { compositionIssues, verify } from "./verify.js";
 
 const HELP = `frame <commande> [options]
@@ -38,6 +39,11 @@ const HELP = `frame <commande> [options]
                                            contrôles : flux, premier frame, bandes noires, silences, répétitions
   comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
   master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
+
+  ref add <url|fichier> [--note "ce que j'aime"]
+                                           reel de référence : vidéo, planche, rythme des coupes
+  ref list                                 références de la signature
+  signature                                état de la signature (règles, tokens, références)
 `;
 
 // pnpm runs us from packages/engine; resolve user paths against where they typed.
@@ -74,6 +80,7 @@ async function main(argv: string[]): Promise<number> {
       "max-pause": { type: "string" },
       loudness: { type: "string" },
       mute: { type: "string" },
+      note: { type: "string", default: "" },
     },
   });
   const need = (v: string | undefined, what: string): string => {
@@ -170,6 +177,21 @@ async function main(argv: string[]): Promise<number> {
       const doctype = compositionIssues(files);
       out({ ok: doctype.length === 0, doctype });
       return doctype.length === 0 ? 0 : 1;
+    }
+    case "ref": {
+      if (pos[0] === "list") {
+        out(listReferences());
+        return 0;
+      }
+      if (pos[0] !== "add") throw new Error(`ref add | ref list\n\n${HELP}`);
+      const src = need(pos[1], "lien ou fichier");
+      out(await addReference(/^https?:/i.test(src) ? src : p(src), o.note!));
+      return 0;
+    }
+    case "signature": {
+      const sp = signaturePaths();
+      out({ ...sp, exists: hasSignature(), tokens: readTokens(), references: listReferences().map((r) => r.id) });
+      return 0;
     }
     case "master":
       out(await master(p(need(pos[0], "source")), p(need(o.output, "-o"))));

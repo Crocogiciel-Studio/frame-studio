@@ -29,6 +29,23 @@ export interface ProjectState {
   busy: boolean;
 }
 
+export interface Reference {
+  id: string;
+  source: string;
+  note: string;
+  duration: number;
+  rhythm: { cutsPerMinute: number; medianShot: number };
+  sheet: string;
+}
+
+export interface Signature {
+  exists: boolean;
+  rules: string;
+  tokens: { colors: Record<string, string>; fonts: Record<string, string>; logo?: string };
+  references: Reference[];
+  busy: boolean;
+}
+
 export interface Status {
   backend: "claude" | "codex" | null;
   error: string | null;
@@ -47,15 +64,22 @@ export const api = {
   createProject: (title: string) =>
     fetch("/api/projects", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ title }) }).then((r) => json<ProjectMeta>(r)),
   project: (slug: string) => fetch(`/api/projects/${slug}`).then((r) => json<ProjectState>(r)),
-  chat: (slug: string) => fetch(`/api/projects/${slug}/chat`).then((r) => json<ChatEntry[]>(r)),
-  stop: (slug: string) => fetch(`/api/projects/${slug}/stop`, { method: "POST" }),
+  signature: () => fetch("/api/signature").then((r) => json<Signature>(r)),
+  addReferenceLink: (url: string, note: string) =>
+    fetch("/api/signature/references", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url, note }) }).then((r) => json<Reference>(r)),
+  addReferenceFile: (file: File, note: string) =>
+    fetch("/api/signature/references/upload", {
+      method: "POST",
+      headers: { "x-filename": encodeURIComponent(file.name), "x-note": encodeURIComponent(note) },
+      body: file,
+    }).then((r) => json<Reference>(r)),
   uploadRush: (slug: string, file: File) =>
     fetch(`/api/projects/${slug}/rushes`, { method: "POST", headers: { "x-filename": encodeURIComponent(file.name) }, body: file }).then((r) => json<{ name: string }>(r)),
 };
 
 /** Sends a message and calls `onEvent` for each agent event streamed back (SSE over POST). */
-export async function sendMessage(slug: string, message: string, onEvent: (e: AgentEvent) => void): Promise<void> {
-  const res = await fetch(`/api/projects/${slug}/chat`, {
+export async function streamChat(url: string, message: string, onEvent: (e: AgentEvent) => void): Promise<void> {
+  const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ message }),

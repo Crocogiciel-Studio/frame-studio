@@ -108,3 +108,25 @@ describe("buildPrompt", () => {
     expect(p.endsWith("go")).toBe(true);
   });
 });
+
+describe("signature", () => {
+  it("starts empty and gates the project prompt", async () => {
+    const sig = (await (await app.request("/api/signature")).json()) as { exists: boolean; references: unknown[] };
+    expect(sig).toMatchObject({ exists: false, references: [] });
+    const { slug } = await newProject();
+    await (await app.request(`/api/projects/${slug}/chat`, { method: "POST", body: JSON.stringify({ message: "go" }) })).text();
+    expect(turns[0]!.prompt).toContain("skill `signature`");
+  });
+
+  it("has its own chat and session", async () => {
+    await (await app.request("/api/signature/chat", { method: "POST", body: JSON.stringify({ message: "on commence" }) })).text();
+    expect(turns[0]!.prompt).toContain("signature de montage");
+    const chat = (await (await app.request("/api/signature/chat")).json()) as unknown[];
+    expect(chat.length).toBeGreaterThan(1);
+  });
+
+  it("rejects a reference that is not a link", async () => {
+    const res = await app.request("/api/signature/references", { method: "POST", body: JSON.stringify({ url: "pas un lien" }) });
+    expect(res.status).toBe(400);
+  });
+});

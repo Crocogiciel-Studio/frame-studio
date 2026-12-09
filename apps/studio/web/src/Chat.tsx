@@ -57,7 +57,7 @@ function toBlocks(entries: ChatEntry[]): Block[] {
   return blocks;
 }
 
-export function Chat(props: { entries: ChatEntry[]; busy: boolean; onSend: (text: string) => void; onStop: () => void }) {
+export function Chat(props: { entries: ChatEntry[]; busy: boolean; onSend: (text: string) => void; onStop: () => void; empty?: ReactNode }) {
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
   const blocks = toBlocks(props.entries);
@@ -74,12 +74,7 @@ export function Chat(props: { entries: ChatEntry[]; busy: boolean; onSend: (text
   return (
     <div className="chat">
       <div className="messages">
-        {blocks.length === 0 && (
-          <div className="empty">
-            <p>Dépose tes rushes à droite, puis raconte ton idée :</p>
-            <p className="muted">« Je raconte mes mondiaux d'apnée, je veux un reel dynamique qui donne envie d'essayer. »</p>
-          </div>
-        )}
+        {blocks.length === 0 && <div className="empty">{props.empty}</div>}
         {blocks.map((b) =>
           b.kind === "tools" ? (
             <details key={b.key} className="tools">

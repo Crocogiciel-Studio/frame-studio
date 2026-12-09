@@ -369,3 +369,67 @@ main {
     border-right: 0;
   }
 }
+
+/* Signature */
+.topbar nav {
+  display: flex;
+  gap: 16px;
+}
+.banner a {
+  text-decoration: underline;
+}
+.ref-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ref-form button {
+  align-self: flex-start;
+}
+.references {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.references li {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.references img {
+  width: 120px;
+  border-radius: 6px;
+}
+.references p {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+}
+.swatches {
+  display: flex;
+  gap: 8px;
+}
+.swatches span {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.rules h4 {
+  margin: 14px 0 4px;
+  font-size: 0.9rem;
+}
+.rules p {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+}
+.rules .rule::before {
+  content: "• ";
+  color: var(--accent);
+}
+.empty button {
+  margin-top: 8px;
+}

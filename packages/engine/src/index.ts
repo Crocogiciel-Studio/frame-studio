@@ -8,3 +8,4 @@ export * from "./master.js";
 export * from "./doctor.js";
 export { transcribeFile, type Transcriber } from "./transcribe/index.js";
 export { whisperCpp } from "./transcribe/whisper-cpp.js";
+export * from "./signature.js";

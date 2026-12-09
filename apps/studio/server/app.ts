@@ -1,13 +1,26 @@
-import { createWriteStream, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { createWriteStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as NodeReadableStream } from "node:stream/web";
 import type { AgentEvent, Backend, TurnOptions } from "@frame/agent";
-import { createProject, listProjects, listVersions, projectPaths, readProject, Report } from "@frame/engine";
-import { Hono } from "hono";
+import {
+  addReference,
+  createProject,
+  hasSignature,
+  listProjects,
+  listReferences,
+  listVersions,
+  projectPaths,
+  readProject,
+  readTokens,
+  Report,
+  signaturePaths,
+} from "@frame/engine";
+import { Hono, type Context } from "hono";
 import { streamSSE } from "hono/streaming";
-import { appendChat, buildPrompt, readChat, readSession, writeSession } from "./chat.js";
+import { appendChat, buildPrompt, buildSignaturePrompt, readChat, readSession, writeSession } from "./chat.js";
 import { insideDir, serveFile } from "./media.js";
 
 const VIDEO_EXT = /\.(mp4|mov|m4v|webm|mkv)$/i;
@@ -48,6 +61,15 @@ export function projectState(workspace: string, slug: string) {
   };
 }
 
+interface ChatTarget {
+  /** One running turn per key. */
+  key: string;
+  /** Where the agent session file lives. */
+  dir: string;
+  chat: string;
+  prompt: (message: string, first: boolean) => string;
+}
+
 export function createApp(deps: AppDeps) {
   const app = new Hono();
   const running = new Map<string, AbortController>();
@@ -60,8 +82,7 @@ export function createApp(deps: AppDeps) {
     } catch (err) {
       error = (err as Error).message;
     }
-    const signature = existsSync(join(deps.workspace, "signature", "signature.md"));
-    return c.json({ backend, error, signature });
+    return c.json({ backend, error, signature: hasSignature(deps.workspace) });
   });
 
   app.get("/api/projects", (c) => c.json(listProjects(deps.workspace)));
@@ -105,16 +126,9 @@ export function createApp(deps: AppDeps) {
     return c.json(readChat(projectPaths(slug, deps.workspace).chat));
   });
 
-  app.post("/api/projects/:slug/stop", (c) => {
-    running.get(c.req.param("slug"))?.abort();
-    return c.json({ stopped: true });
-  });
-
-  app.post("/api/projects/:slug/chat", async (c) => {
-    const slug = c.req.param("slug");
-    const paths = safeSlug(slug) ? projectPaths(slug, deps.workspace) : null;
-    if (!paths || !existsSync(paths.meta)) return c.json({ error: "projet inconnu" }, 404);
-    if (running.has(slug)) return c.json({ error: "l'agent travaille déjà sur ce projet" }, 409);
+  /** Runs one agent turn for a chat target (a project, or the signature) and streams it. */
+  async function chatTurn(c: Context, target: ChatTarget) {
+    if (running.has(target.key)) return c.json({ error: "l'agent travaille déjà ici" }, 409);
     const { message } = (await c.req.json().catch(() => ({}))) as { message?: string };
     if (!message?.trim()) return c.json({ error: "message vide" }, 400);
 
@@ -125,17 +139,11 @@ export function createApp(deps: AppDeps) {
       return c.json({ error: (err as Error).message }, 503);
     }
     const ctrl = new AbortController();
-    running.set(slug, ctrl);
+    running.set(target.key, ctrl);
     const now = () => new Date().toISOString();
-    appendChat(paths.chat, { at: now(), role: "user", text: message });
-    const sessionId = readSession(paths.dir, backend);
-    const prompt = buildPrompt({
-      slug,
-      projectDir: paths.dir,
-      message,
-      first: !sessionId,
-      hasSignature: existsSync(join(deps.workspace, "signature", "signature.md")),
-    });
+    appendChat(target.chat, { at: now(), role: "user", text: message });
+    const sessionId = readSession(target.dir, backend);
+    const prompt = target.prompt(message, !sessionId);
 
     return streamSSE(c, async (stream) => {
       const queue: AgentEvent[] = [];
@@ -149,16 +157,16 @@ export function createApp(deps: AppDeps) {
           sessionId,
           signal: ctrl.signal,
           onEvent: (event) => {
-            appendChat(paths.chat, { at: now(), role: "agent", event });
+            appendChat(target.chat, { at: now(), role: "agent", event });
             queue.push(event);
             wake?.();
           },
         })
         .then((r) => {
-          if (r.sessionId) writeSession(paths.dir, backend, r.sessionId);
+          if (r.sessionId) writeSession(target.dir, backend, r.sessionId);
         })
         .finally(() => {
-          running.delete(slug);
+          running.delete(target.key);
           done = true;
           wake?.();
         });
@@ -173,6 +181,88 @@ export function createApp(deps: AppDeps) {
         wake = null;
       }
       await stream.writeSSE({ event: "end", data: "{}" }).catch(() => {});
+    });
+  }
+
+  app.post("/api/projects/:slug/stop", (c) => {
+    running.get(c.req.param("slug"))?.abort();
+    return c.json({ stopped: true });
+  });
+
+  app.post("/api/projects/:slug/chat", (c) => {
+    const slug = c.req.param("slug");
+    const paths = safeSlug(slug) ? projectPaths(slug, deps.workspace) : null;
+    if (!paths || !existsSync(paths.meta)) return c.json({ error: "projet inconnu" }, 404);
+    return chatTurn(c, {
+      key: slug,
+      dir: paths.dir,
+      chat: paths.chat,
+      prompt: (message, first) =>
+        buildPrompt({ slug, projectDir: paths.dir, message, first, hasSignature: hasSignature(deps.workspace) }),
+    });
+  });
+
+  // The signature has its own chat with the agent, outside any project.
+  const sig = signaturePaths(deps.workspace);
+  const SIGNATURE_KEY = "#signature";
+
+  app.get("/api/signature", (c) => {
+    const references = listReferences(deps.workspace).map((r) => ({ ...r, sheet: `/signature-media/references/${r.id}/sheet.png` }));
+    return c.json({
+      exists: hasSignature(deps.workspace),
+      rules: existsSync(sig.rules) ? readFileSync(sig.rules, "utf8") : "",
+      tokens: readTokens(deps.workspace),
+      references,
+      busy: running.has(SIGNATURE_KEY),
+    });
+  });
+
+  app.post("/api/signature/references", async (c) => {
+    const { url, note } = (await c.req.json().catch(() => ({}))) as { url?: string; note?: string };
+    if (!url || !/^https?:\/\//i.test(url)) return c.json({ error: "colle un lien http(s) vers le reel" }, 400);
+    try {
+      return c.json(await addReference(url, note ?? "", deps.workspace), 201);
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 422);
+    }
+  });
+
+  app.post("/api/signature/references/upload", async (c) => {
+    const name = basename(decodeURIComponent(c.req.header("x-filename") ?? ""));
+    if (!VIDEO_EXT.test(name)) return c.json({ error: "ce fichier n'est pas une vidéo" }, 415);
+    const body = c.req.raw.body;
+    if (!body) return c.json({ error: "fichier vide" }, 400);
+    const tmp = join(mkdtempSync(join(tmpdir(), "frame-ref-")), name);
+    try {
+      await pipeline(Readable.fromWeb(body as NodeReadableStream), createWriteStream(tmp));
+      return c.json(await addReference(tmp, decodeURIComponent(c.req.header("x-note") ?? ""), deps.workspace), 201);
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 422);
+    } finally {
+      rmSync(dirname(tmp), { recursive: true, force: true });
+    }
+  });
+
+  app.get("/signature-media/*", (c) => {
+    const rel = decodeURIComponent(c.req.path.slice("/signature-media/".length));
+    const file = insideDir(sig.dir, rel);
+    return file ? serveFile(file, c.req.header("range")) : c.text("not found", 404);
+  });
+
+  app.get("/api/signature/chat", (c) => c.json(readChat(sig.chat)));
+
+  app.post("/api/signature/stop", (c) => {
+    running.get(SIGNATURE_KEY)?.abort();
+    return c.json({ stopped: true });
+  });
+
+  app.post("/api/signature/chat", (c) => {
+    mkdirSync(sig.dir, { recursive: true });
+    return chatTurn(c, {
+      key: SIGNATURE_KEY,
+      dir: sig.dir,
+      chat: sig.chat,
+      prompt: (message, first) => buildSignaturePrompt({ dir: sig.dir, message, first }),
     });
   });
 
