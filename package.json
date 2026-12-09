@@ -1,19 +1,16 @@
 {
   "name": "frame-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "private": true,
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.3.4",
-  "description": "Modular agent pipeline that turns a raw talking-head recording into a polished, human-feeling edit: cut silences, cut mistakes, add tiered motion-graphic cards, b-roll. Built on HyperFrames.",
+  "description": "Local reel editor driven by a coding agent (Claude Code or Codex): rushes in, a publishable vertical reel out, edited to the creator's own signature.",
   "scripts": {
-    "transcribe": "node scripts/transcribe-whisper.mjs",
-    "transcribe:elevenlabs": "node scripts/transcribe-elevenlabs.mjs",
-    "validate-beats": "node scripts/validate-beat-sync.mjs",
-    "verify": "python3 scripts/autoverify.py",
-    "verif-montage": "python3 scripts/verif-montage.py",
-    "master": "python3 scripts/master.py",
-    "preflight": "node scripts/preflight.mjs",
-    "os": "node editing-os/server.mjs"
+    "frame": "bin/frame",
+    "studio": "pnpm --filter @frame/studio dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   },
   "engines": {
     "node": ">=20",
@@ -21,6 +18,6 @@
   },
   "devDependencies": {
     "hyperframes": "^0.7.26",
-    "playwright": "^1.60.0"
+    "typescript": "^5.9.3"
   }
 }

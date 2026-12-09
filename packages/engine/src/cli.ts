@@ -1,0 +1,189 @@
+#!/usr/bin/env tsx
+// `frame`: the deterministic hands of the agent. Every command prints JSON on
+// stdout so Claude Code and Codex read results the same way.
+
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { parseArgs } from "node:util";
+import { contactSheet, extractFrames } from "./frames.js";
+import { doctor } from "./doctor.js";
+import { dropFlashFrames, edlDuration, edlFfmpegArgs, keepAroundSilences, mergeSegments, retimeTranscript } from "./edl.js";
+import { execOk } from "./exec.js";
+import { detectSilences, probe } from "./ffmpeg.js";
+import { master } from "./master.js";
+import { createProject, listProjects, nextVersion, REPO_ROOT } from "./project.js";
+import { Edl, Transcript, type Segment } from "./schema.js";
+import { transcribeFile } from "./transcribe/index.js";
+import { whisperCpp } from "./transcribe/whisper-cpp.js";
+import { compositionIssues, verify } from "./verify.js";
+
+const HELP = `frame <commande> [options]
+
+  doctor                                   outils installés
+  init <titre>                             crée un projet dans workspace/projects/
+  projects                                 liste les projets
+  version <slug>                           réserve la version suivante (v1, v2…)
+  probe <media>                            durée, taille, fps, flux
+  transcribe <media> [-o out.json] [--lang fr] [--model large-v3-turbo] [--prompt "..."] [--no-align]
+  silences <media> [--db -36] [--min 0.25]
+  silence-edl <media> -o edl.json [--breath 0.25]
+                                           EDL qui retire le milieu de chaque silence
+  cut <edl.json> -o out.mp4 [--crf 18]     rend une EDL (ordre conservé, jamais trié)
+  retime <transcript.json> <edl.json> -o out.json
+                                           transcript recalé sur la timeline montée
+  frames <media> -t 1.5,3,7.2 -o dir       images à des timecodes
+  sheet <media> -o sheet.png [--cols 6 --rows 5]
+                                           planche contact horodatée
+  verify <media> [--size 1080x1920] [--transcript t.json] [--sentinels a,b] [--max-pause 0.6] [--loudness -14] [--mute 0-6,40-48]
+                                           contrôles : flux, premier frame, bandes noires, silences, répétitions
+  comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
+  master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
+`;
+
+// pnpm runs us from packages/engine; resolve user paths against where they typed.
+const CWD = process.env.INIT_CWD ?? process.cwd();
+const p = (path: string) => resolve(CWD, path);
+const out = (data: unknown) => process.stdout.write(JSON.stringify(data, null, 2) + "\n");
+const readJson = (path: string): unknown => JSON.parse(readFileSync(p(path), "utf8"));
+const writeJson = (path: string, data: unknown) => {
+  mkdirSync(dirname(p(path)), { recursive: true });
+  writeFileSync(p(path), JSON.stringify(data, null, 2) + "\n");
+};
+
+async function main(argv: string[]): Promise<number> {
+  const [cmd, ...rest] = argv;
+  const { values: o, positionals: pos } = parseArgs({
+    args: rest,
+    allowPositionals: true,
+    options: {
+      output: { type: "string", short: "o" },
+      lang: { type: "string", default: "fr" },
+      model: { type: "string" },
+      prompt: { type: "string" },
+      "no-align": { type: "boolean", default: false },
+      db: { type: "string", default: "-36" },
+      min: { type: "string", default: "0.25" },
+      breath: { type: "string", default: "0.25" },
+      crf: { type: "string", default: "18" },
+      times: { type: "string", short: "t" },
+      cols: { type: "string" },
+      rows: { type: "string" },
+      size: { type: "string" },
+      transcript: { type: "string" },
+      sentinels: { type: "string" },
+      "max-pause": { type: "string" },
+      loudness: { type: "string" },
+      mute: { type: "string" },
+    },
+  });
+  const need = (v: string | undefined, what: string): string => {
+    if (!v) throw new Error(`${what} manquant\n\n${HELP}`);
+    return v;
+  };
+
+  switch (cmd) {
+    case "doctor": {
+      const d = doctor();
+      out(d);
+      return d.ok ? 0 : 1;
+    }
+    case "init":
+      out(createProject(need(pos.join(" "), "titre")));
+      return 0;
+    case "projects":
+      out(listProjects());
+      return 0;
+    case "version":
+      out({ version: nextVersion(need(pos[0], "slug")) });
+      return 0;
+    case "probe":
+      out(await probe(p(need(pos[0], "média"))));
+      return 0;
+    case "transcribe": {
+      const input = p(need(pos[0], "média"));
+      const output = o.output ? p(o.output) : input.replace(/\.[^.]+$/, ".json");
+      const engine = whisperCpp(join(REPO_ROOT, "models"), o.model);
+      const t = await transcribeFile(input, engine, { language: o.lang!, prompt: o.prompt, align: !o["no-align"] });
+      writeJson(output, t);
+      out({ output, words: t.words.filter((w) => w.type === "word").length, duration: t.audio_duration_secs });
+      return 0;
+    }
+    case "silences":
+      out(await detectSilences(p(need(pos[0], "média")), Number(o.db), Number(o.min)));
+      return 0;
+    case "silence-edl": {
+      const input = p(need(pos[0], "média"));
+      const { duration } = await probe(input);
+      const silences = await detectSilences(input, Number(o.db), Number(o.min));
+      const keep = keepAroundSilences(duration, silences, Number(o.breath));
+      const segments = dropFlashFrames(mergeSegments(keep.map((r) => ({ source: input, ...r }))));
+      writeJson(need(o.output, "-o"), { segments });
+      out({ output: p(o.output!), segments: segments.length, before: duration, after: edlDuration(segments) });
+      return 0;
+    }
+    case "cut": {
+      const edl = Edl.parse(readJson(need(pos[0], "edl")));
+      const segments: Segment[] = edl.segments.map((s) => ({ ...s, source: p(s.source) }));
+      const output = p(need(o.output, "-o"));
+      mkdirSync(dirname(output), { recursive: true });
+      await execOk("ffmpeg", edlFfmpegArgs(segments, output, { crf: Number(o.crf) }));
+      out({ output, expected: edlDuration(segments), actual: (await probe(output)).duration });
+      return 0;
+    }
+    case "retime": {
+      const t = Transcript.parse(readJson(need(pos[0], "transcript")));
+      const edl = Edl.parse(readJson(need(pos[1], "edl")));
+      const r = retimeTranscript(t, edl.segments);
+      writeJson(need(o.output, "-o"), r);
+      out({ output: p(o.output!), duration: r.audio_duration_secs });
+      return 0;
+    }
+    case "frames": {
+      const times = need(o.times, "-t").split(",").map(Number);
+      out(await extractFrames(p(need(pos[0], "média")), times, p(need(o.output, "-o"))));
+      return 0;
+    }
+    case "sheet":
+      out(await contactSheet(p(need(pos[0], "média")), p(need(o.output, "-o")), { cols: o.cols ? Number(o.cols) : undefined, rows: o.rows ? Number(o.rows) : undefined }));
+      return 0;
+    case "verify": {
+      const [w, h] = (o.size ?? "").split("x").map(Number);
+      const report = await verify(p(need(pos[0], "média")), {
+        size: w && h ? { width: w, height: h } : undefined,
+        transcript: o.transcript ? Transcript.parse(readJson(o.transcript)) : undefined,
+        sentinels: o.sentinels?.split(",").map((s) => s.trim()).filter(Boolean),
+        maxPause: o["max-pause"] ? Number(o["max-pause"]) : undefined,
+        loudness: o.loudness ? Number(o.loudness) : undefined,
+        muteZones: o.mute?.split(",").map((z) => {
+          const [start, end] = z.split("-").map(Number);
+          return { start: start!, end: end! };
+        }),
+      });
+      out(report);
+      return report.ok ? 0 : 1;
+    }
+    case "comp-check": {
+      const dir = p(need(pos[0], "dossier du projet HyperFrames"));
+      const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
+        .filter((f) => f.endsWith(".html"))
+        .map((f) => ({ path: f, head: readFileSync(join(dir, f), "utf8").slice(0, 400) }));
+      const doctype = compositionIssues(files);
+      out({ ok: doctype.length === 0, doctype });
+      return doctype.length === 0 ? 0 : 1;
+    }
+    case "master":
+      out(await master(p(need(pos[0], "source")), p(need(o.output, "-o"))));
+      return 0;
+    default:
+      process.stdout.write(HELP);
+      return cmd ? 2 : 0;
+  }
+}
+
+main(process.argv.slice(2)).then(
+  (code) => process.exit(code),
+  (err: Error) => {
+    process.stderr.write(`${err.message}\n`);
+    process.exit(1);
+  },
+);

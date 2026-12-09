@@ -4,12 +4,8 @@
     {
       "name": "frame-studio",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": [
-        "run",
-        "os"
-      ],
-      "port": 4200,
-      "autoPort": true
+      "runtimeArgs": ["studio"],
+      "port": 4300
     }
   ]
 }

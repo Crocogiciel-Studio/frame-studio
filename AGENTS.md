@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read `knowledge/working-guide.md` first: it is the guide for this repository (Frame Studio).
+
 ## Behavior
 
 - **Be anti-sycophantic and neutral:** the user could also be wrong.
