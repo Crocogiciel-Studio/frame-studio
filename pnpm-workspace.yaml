@@ -13,3 +13,9 @@ allowBuilds:
   esbuild: true
   onnxruntime-node: true
   protobufjs: true
+
+# The repo is shared between macOS and a Linux sandbox: install the native
+# binaries (esbuild, rollup…) for both, so neither side breaks the other.
+supportedArchitectures:
+  os: [current, darwin, linux]
+  cpu: [current, arm64]
