@@ -30,11 +30,11 @@ describe("CapCut handoff", () => {
     writeFileSync(join(paths.versions, "v1", "report.json"), JSON.stringify({ file: "x", ok: true, checks: [] }));
     approveVersion(slug, "v1", root);
 
-    const failed = recordHandoff(slug, { status: "failed", detail: "plugin absent" }, root);
+    const failed = recordHandoff(slug, { status: "failed", version: "v1", detail: "plugin absent" }, root);
     expect(failed).toMatchObject({ status: "failed", version: "v1", draft: null });
     expect(projectJourney(slug, root).steps.find((s) => s.id === "export")!.state).not.toBe("done");
 
-    recordHandoff(slug, { status: "sent", draft: "Épisode" }, root);
+    recordHandoff(slug, { status: "sent", version: "v1", draft: "Épisode" }, root);
     expect(readHandoff(slug, root)).toMatchObject({ status: "sent", draft: "Épisode", version: "v1" });
     expect(existsSync(join(paths.dir, "export", "capcut-handoff.json"))).toBe(true);
     expect(projectJourney(slug, root).steps.find((s) => s.id === "export")!.state).toBe("done");
@@ -50,7 +50,7 @@ describe("CapCut handoff", () => {
     writeFileSync(join(paths.work, "clean.mp4"), "edit");
 
     const plan = await prepareCapcut(slug, root);
-    expect(plan.title).toBe("Épisode");
+    expect(plan).toMatchObject({ title: "Épisode", version: null });
     expect(plan.tracks).toEqual([{ role: "montage", path: join(paths.dir, "export", "capcut", "montage-complet.mp4"), start: 0 }]);
     expect(plan.avoid.join()).toContain("sous-titres");
 

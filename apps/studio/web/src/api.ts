@@ -119,6 +119,8 @@ export interface Signature {
 
 export interface Kit {
   createdAt: string;
+  /** The version it was built from; null for the edit in progress. */
+  version: string | null;
   /** Folder on the creator's machine. */
   dir: string;
   clips: number;
@@ -137,7 +139,7 @@ export interface CapcutState {
   last: { at: string; status: "sent" | "failed"; draft: string | null; version: string | null; detail: string } | null;
 }
 
-export type KitState = { capcut: CapcutState } & (
+export type KitState = { capcut: CapcutState; versions: { available: string[]; default: string | null } } & (
   | { state: "none" }
   | { state: "running"; progress: { label: string; done: number; total: number } | null }
   | { state: "done"; kit: Kit }
@@ -191,7 +193,8 @@ export const api = {
   setPrefs: (prefs: Partial<Prefs>) =>
     fetch("/api/signature/prefs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(prefs) }).then((r) => json<Prefs>(r)),
   kit: (slug: string) => fetch(`/api/projects/${slug}/kit`).then((r) => json<KitState>(r)),
-  exportKit: (slug: string) => fetch(`/api/projects/${slug}/kit`, { method: "POST" }).then((r) => json<KitState>(r)),
+  exportKit: (slug: string, version: string | null) =>
+    fetch(`/api/projects/${slug}/kit`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version }) }).then((r) => json<KitState>(r)),
   revealKit: (slug: string) => fetch(`/api/projects/${slug}/kit/reveal`, { method: "POST" }).then((r) => json<{ revealed: boolean }>(r)),
   /** `base` is `/api/projects/<slug>` or `/api/signature`. */
   uploadAttachment: (base: string, file: File) =>

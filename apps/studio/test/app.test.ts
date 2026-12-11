@@ -313,7 +313,9 @@ describe("prefs and kit", () => {
     const res = await app.request(`/api/projects/${slug}/kit`, { method: "POST" });
     expect(res.status).toBe(422);
     expect(((await res.json()) as { error: string }).error).toMatch(/pas encore de montage/);
-    expect(await (await app.request(`/api/projects/${slug}/kit`)).json()).toEqual({ state: "none", capcut: { enabled: false, last: null } });
+    const old = await app.request(`/api/projects/${slug}/kit`, { method: "POST", body: JSON.stringify({ version: "v1" }) });
+    expect(old.status).toBe(422);
+    expect(await (await app.request(`/api/projects/${slug}/kit`)).json()).toEqual({ state: "none", capcut: { enabled: false, last: null }, versions: { available: [], default: null } });
   });
 
   it.skipIf(!hasFfmpeg)("builds the kit in the background, shows progress, then says what to put in CapCut", async () => {

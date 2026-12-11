@@ -6,6 +6,7 @@ import { execOk } from "./exec.js";
 import { probe } from "./ffmpeg.js";
 import { projectPaths, REPO_ROOT } from "./project.js";
 import { Edl, type Segment } from "./schema.js";
+import { defaultExportVersion, versionSource } from "./snapshot.js";
 
 // CapCut imports no project file from another editor (only an experimental EDL
 // import on desktop). So the hand-off is media: the edit's shots as numbered
@@ -79,6 +80,8 @@ export interface KitProgress {
 /** `export/capcut/kit.json`: what the last kit holds, read back by the app. */
 export const KitManifest = z.object({
   createdAt: z.string(),
+  /** The version it was built from; null for the edit in progress (`work/`). */
+  version: z.string().nullable().default(null),
   dir: z.string(),
   clips: z.number(),
   /** The edit in one file, without animations: what goes on the timeline first. */
@@ -105,19 +108,33 @@ export function readKit(slug: string, root?: string): KitManifest | null {
 
 export type KitResult = KitManifest;
 
-/** Builds `export/capcut/` from the speech edit (`work/edl.json`) and, if any, the animations. */
+/** Where a kit's files come from: a delivered version's `source/`, or the edit in progress. */
+function kitSource(slug: string, version: string | null, root?: string) {
+  const paths = projectPaths(slug, root);
+  if (version) {
+    const dir = versionSource(slug, version, root);
+    if (!dir) throw new Error(`la ${version} a été livrée avant que les versions gardent leur montage : demande une nouvelle version à l'agent`);
+    return { base: dir, edl: join(dir, "edl.json"), montage: join(dir, "montage.mp4") };
+  }
+  return { base: paths.dir, edl: join(paths.work, "edl.json"), montage: join(paths.work, "clean.mp4") };
+}
+
+/**
+ * Builds `export/capcut/` from a version — by default the one kept, else the
+ * latest — or from the edit in progress when no version kept its sources.
+ */
 export async function exportKit(
   slug: string,
-  opts: { root?: string; animations?: boolean; onProgress?: (p: KitProgress) => void; now?: Date } = {},
+  opts: { root?: string; version?: string | null; animations?: boolean; onProgress?: (p: KitProgress) => void; now?: Date } = {},
 ): Promise<KitResult> {
   const progress = opts.onProgress ?? (() => {});
-  const paths = projectPaths(slug, opts.root);
-  const edlPath = join(paths.work, "edl.json");
-  if (!existsSync(edlPath)) throw new Error("pas encore de montage parole (work/edl.json) : rien à exporter");
-  const { segments } = Edl.parse(JSON.parse(readFileSync(edlPath, "utf8")));
+  const version = opts.version === undefined ? defaultExportVersion(slug, opts.root) : opts.version;
+  const source = kitSource(slug, version, opts.root);
+  if (!existsSync(source.edl)) throw new Error("pas encore de montage parole (work/edl.json) : rien à exporter");
+  const { segments } = Edl.parse(JSON.parse(readFileSync(source.edl, "utf8")));
 
   const dir = kitDir(slug, opts.root);
-  const withAnimations = opts.animations !== false && existsSync(join(paths.dir, "edit.json"));
+  const withAnimations = opts.animations !== false && existsSync(join(source.base, "edit.json"));
   const total = segments.length + 1 + (withAnimations ? 1 : 0);
   rmSync(dir, { recursive: true, force: true });
   const exact = join(dir, "plans");
@@ -138,16 +155,15 @@ export async function exportKit(
   }
   writeFileSync(join(dir, "montage.edl"), cmx3600(slug, clips));
   progress({ step: "montage", label: "Copie du montage complet", done: segments.length, total });
-  const clean = join(paths.work, "clean.mp4");
-  const montage = existsSync(clean) ? "montage-complet.mp4" : null;
-  if (montage) copyFileSync(clean, join(dir, montage));
+  const montage = existsSync(source.montage) ? "montage-complet.mp4" : null;
+  if (montage) copyFileSync(source.montage, join(dir, montage));
 
   let animations: string | null = null;
   let animationsError: string | null = null;
   if (withAnimations) {
     progress({ step: "animations", label: "Rendu des animations (le plus long : une à quelques minutes)", done: segments.length + 1, total });
     try {
-      const comp = await buildComposition(slug, opts.root, { overlay: true });
+      const comp = await buildComposition(slug, opts.root, { overlay: true, base: source.base });
       animations = join(dir, "animations.mov");
       const hf = join(REPO_ROOT, "node_modules", ".bin", "hyperframes");
       // MOV renders ProRes 4444 with alpha: CapCut keeps the transparency.
@@ -160,6 +176,7 @@ export async function exportKit(
   writeFileSync(join(dir, "LISEZMOI.txt"), README(Boolean(animations)));
   const manifest: KitManifest = {
     createdAt: (opts.now ?? new Date()).toISOString(),
+    version,
     dir,
     clips: clips.length,
     montage,

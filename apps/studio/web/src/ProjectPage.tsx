@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { JourneyBar } from "./JourneyBar";
 import { api, type ProjectState } from "./api";
 import { Chat } from "./Chat";
-import { CAPCUT_MESSAGE, KitPanel } from "./KitPanel";
+import { capcutMessage, KitPanel } from "./KitPanel";
 import { SeriesPicker } from "./SeriesPicker";
 import { FeedbackPlayer } from "./FeedbackPlayer";
 import { StoryboardView } from "./StoryboardView";
@@ -218,7 +218,7 @@ export function ProjectPage({ slug }: { slug: string }) {
           )}
 
           <div id="kit">
-            <KitPanel slug={slug} busy={busy} onCapcut={() => void chat.send(CAPCUT_MESSAGE)} />
+            <KitPanel slug={slug} busy={busy} onCapcut={(v) => void chat.send(capcutMessage(v))} />
           </div>
 
           <h3>Rushes</h3>

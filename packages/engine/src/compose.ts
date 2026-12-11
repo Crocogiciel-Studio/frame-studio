@@ -235,17 +235,19 @@ function fontFaces(fontsDirs: string[], outDir: string): string {
 export async function buildComposition(
   slug: string,
   root?: string,
-  opts: { overlay?: boolean } = {},
+  /** `base`: the folder holding `edit.json`, its paths relative to it — a version's `source/` for a past edit. */
+  opts: { overlay?: boolean; base?: string } = {},
 ): Promise<{ dir: string; duration: number; captions: number; inserts: { start: number; end: number }[]; series: string | null }> {
   const paths = projectPaths(slug, root);
-  const planPath = join(paths.dir, "edit.json");
-  if (!existsSync(planPath)) throw new Error(`edit.json manquant dans ${paths.dir}`);
+  const base = opts.base ?? paths.dir;
+  const planPath = join(base, "edit.json");
+  if (!existsSync(planPath)) throw new Error(`edit.json manquant dans ${base}`);
   const plan = EditPlan.parse(JSON.parse(readFileSync(planPath, "utf8")));
-  const video = resolve(paths.dir, plan.video);
+  const video = resolve(base, plan.video);
   const { duration } = await probe(video);
-  const transcript = Transcript.parse(JSON.parse(readFileSync(resolve(paths.dir, plan.transcript), "utf8")));
+  const transcript = Transcript.parse(JSON.parse(readFileSync(resolve(base, plan.transcript), "utf8")));
   const captions = groupCaptions(transcript.words, { maxWords: plan.captions.maxWords, emphasis: plan.captions.emphasis });
-  const edlPath = resolve(paths.dir, plan.edl);
+  const edlPath = resolve(base, plan.edl);
   const inserts = existsSync(edlPath) ? insertSpans(Edl.parse(JSON.parse(readFileSync(edlPath, "utf8"))).segments) : [];
 
   const dir = join(paths.work, opts.overlay ? "comp-overlay" : "comp");
@@ -256,7 +258,7 @@ export async function buildComposition(
 
   const broll = new Map<string, string>();
   plan.broll.forEach((b, i) => {
-    const src = resolve(paths.dir, b.src);
+    const src = resolve(base, b.src);
     const name = `broll-${i}${extname(src).toLowerCase()}`;
     copyFileSync(src, join(assets, name));
     broll.set(b.src, `assets/${name}`);

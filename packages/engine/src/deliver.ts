@@ -10,6 +10,7 @@ import { projectSignature } from "./series.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
 import { compositionIssues, verify } from "./verify.js";
+import { snapshotEdit, type Snapshot } from "./snapshot.js";
 
 const HYPERFRAMES = join(REPO_ROOT, "node_modules", ".bin", "hyperframes");
 
@@ -37,11 +38,18 @@ export async function deliver(
   slug: string,
   video: string,
   opts: { sentinels?: string[]; muteZones?: { start: number; end: number }[]; root?: string } = {},
-): Promise<{ version: string; report: Report }> {
+): Promise<{ version: string; report: Report; source: Snapshot | { error: string } }> {
   const version = nextVersion(slug, opts.root);
   const dir = join(projectPaths(slug, opts.root).versions, version);
   const out = join(dir, "video.mp4");
   await master(video, out);
+  // What the version was made from, for a kit or a CapCut draft of this very version later.
+  let source: Snapshot | { error: string };
+  try {
+    source = snapshotEdit(slug, version, opts.root);
+  } catch (err) {
+    source = { error: (err as Error).message };
+  }
   await contactSheet(out, join(dir, "sheet.png"));
 
   const engine = whisperCpp(join(REPO_ROOT, "models"));
@@ -61,5 +69,5 @@ export async function deliver(
     inserts: required.length ? { required: required.map((r) => ({ label: r.label, path: r.path })), sources: segments.filter((s) => s.insert).map((s) => s.source) } : undefined,
   });
   writeFileSync(join(dir, "report.json"), JSON.stringify({ ...report, file: `versions/${version}/video.mp4` }, null, 2) + "\n");
-  return { version, report };
+  return { version, report, source };
 }

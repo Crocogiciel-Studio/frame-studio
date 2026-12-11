@@ -14,6 +14,8 @@ import {
   projectJourney,
   projectSignature,
   readHandoff,
+  defaultExportVersion,
+  exportableVersions,
   signatureJourney,
   type KitManifest,
   type KitProgress,
@@ -353,22 +355,31 @@ export function createApp(deps: AppDeps) {
       enabled: projectSignature(slug, deps.workspace).tokens.prefs.capcut && currentBackend() === "codex",
       last: readHandoff(slug, deps.workspace),
     };
-    if (job?.state === "running") return c.json({ state: "running", progress: job.progress, capcut });
-    if (job?.state === "failed") return c.json({ state: "failed", error: job.error, kit: last && kitView(slug, last), capcut });
-    return c.json(last ? { state: "done", kit: kitView(slug, last), capcut } : { state: "none", capcut });
+    // Which versions a kit can come from, and the one by default (kept, else latest).
+    const versions = { available: exportableVersions(slug, deps.workspace), default: defaultExportVersion(slug, deps.workspace) };
+    const common = { capcut, versions };
+    if (job?.state === "running") return c.json({ state: "running", progress: job.progress, ...common });
+    if (job?.state === "failed") return c.json({ state: "failed", error: job.error, kit: last && kitView(slug, last), ...common });
+    return c.json(last ? { state: "done", kit: kitView(slug, last), ...common } : { state: "none", ...common });
   });
 
-  app.post("/api/projects/:slug/kit", (c) => {
+  app.post("/api/projects/:slug/kit", async (c) => {
     const slug = c.req.param("slug");
     if (!knownProject(slug)) return c.json({ error: "projet inconnu" }, 404);
     if (kitJobs.get(slug)?.state === "running") return c.json({ error: "le kit est déjà en préparation" }, 409);
+    const body = (await c.req.json().catch(() => ({}))) as { version?: unknown };
+    const available = exportableVersions(slug, deps.workspace);
+    if (typeof body.version === "string" && !available.includes(body.version)) {
+      return c.json({ error: `la ${body.version} ne peut pas servir de kit : elle a été livrée avant que les versions gardent leur montage` }, 422);
+    }
+    const version = typeof body.version === "string" ? body.version : defaultExportVersion(slug, deps.workspace);
     // Said now rather than seconds later in the poll: the most common reason a kit cannot start.
-    if (!existsSync(join(projectPaths(slug, deps.workspace).work, "edl.json"))) {
+    if (!version && !existsSync(join(projectPaths(slug, deps.workspace).work, "edl.json"))) {
       return c.json({ error: "pas encore de montage à exporter : demande d'abord un montage à l'agent" }, 422);
     }
     const job = { state: "running" as const, progress: null as KitProgress | null };
     kitJobs.set(slug, job);
-    exportKit(slug, { root: deps.workspace, onProgress: (p) => (job.progress = p) }).then(
+    exportKit(slug, { root: deps.workspace, version, onProgress: (p) => (job.progress = p) }).then(
       (kit) => {
         kitJobs.delete(slug);
         deps.reveal?.(kit.dir);

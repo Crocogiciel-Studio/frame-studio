@@ -61,10 +61,11 @@ const HELP = `frame <commande> [options]
   comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
   master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
 
-  capcut prepare <slug>                    envoi CapCut (plugin officiel, option du créateur) : autorisé ? fichiers et pistes à envoyer
-  capcut record <slug> --draft "<nom>" | --failed "<pourquoi>"
+  capcut prepare <slug> [--version v2]     envoi CapCut (plugin officiel, option du créateur) : autorisé ? fichiers et pistes à envoyer
+  capcut record <slug> --version <v2|none> --draft "<nom>" | --failed "<pourquoi>"
                                            consigne le résultat de l'envoi, affiché dans l'app
-  kit <slug> [--no-animations]            kit CapCut : plans numérotés, plans avec marges, animations transparentes, EDL
+  kit <slug> [--version v2] [--no-animations]
+                                           par défaut la version gardée, sinon la dernière            kit CapCut : plans numérotés, plans avec marges, animations transparentes, EDL
   listen <media> [-o listen.png] [--transcript t.json]
                                            ce qu'on entend : volume, impacts, silences, son sans parole, spectrogramme
   ref add <url|fichier> [--note "ce que j'aime"]
@@ -135,6 +136,7 @@ async function main(argv: string[]): Promise<number> {
       emphasis: { type: "string" },
       quality: { type: "string", default: "standard" },
       video: { type: "string" },
+      version: { type: "string" },
       project: { type: "string" },
       series: { type: "string" },
       at: { type: "string" },
@@ -244,18 +246,20 @@ async function main(argv: string[]): Promise<number> {
     case "capcut": {
       const slug = need(pos[1], "slug");
       if (pos[0] === "prepare") {
-        out(await prepareCapcut(slug));
+        out(await prepareCapcut(slug, undefined, { version: o.version === "none" ? null : o.version }));
         return 0;
       }
       if (pos[0] === "record") {
         if (!o.draft && !o.failed) throw new Error("--draft \"<nom du brouillon>\" ou --failed \"<pourquoi>\"");
-        out(recordHandoff(slug, o.failed ? { status: "failed", detail: o.failed, draft: o.draft } : { status: "sent", draft: o.draft, detail: o.note }));
+        // The version printed by `capcut prepare`.
+        const version = !o.version || o.version === "none" ? null : o.version;
+        out(recordHandoff(slug, o.failed ? { status: "failed", version, detail: o.failed, draft: o.draft } : { status: "sent", version, draft: o.draft, detail: o.note }));
         return 0;
       }
       throw new Error(`capcut prepare|record <slug>\n\n${HELP}`);
     }
     case "kit":
-      out(await exportKit(need(pos[0], "slug"), { animations: !o["no-animations"] }));
+      out(await exportKit(need(pos[0], "slug"), { animations: !o["no-animations"], version: o.version === "none" ? null : o.version }));
       return 0;
     case "listen": {
       const media = p(need(pos[0], "média"));

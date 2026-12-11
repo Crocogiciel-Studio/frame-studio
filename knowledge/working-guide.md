@@ -17,7 +17,8 @@ deterministically and prints JSON. Never hand-write ffmpeg when a `frame` comman
 | `apps/studio` | the local app: chat, preview, feedback |
 
 A project lives in `workspace/projects/<slug>/`: `project.json`, `rushes/`, `work/`,
-`storyboard.json`, `versions/v<n>/`, `attachments/`. Versions are append-only.
+`storyboard.json`, `versions/v<n>/`, `attachments/`. Versions are append-only; `deliver` copies
+what each was made from into `versions/v<n>/source/` (cut, EDL, transcript, animation plan).
 
 Files the creator drops in a chat land in the project's `attachments/` (or
 `workspace/signature/attachments/`); the message lists their full paths. Open every one
@@ -60,7 +61,7 @@ bin/frame storyboard edl <slug> -o work/edl.json   # refuses an unvalidated plan
 bin/frame compose <slug>                           # edit.json → work/comp/
 bin/frame render <slug> --quality draft|standard   # → work/render.mp4
 bin/frame deliver <slug> --sentinels a,b           # → versions/v<n>/ with report.json
-bin/frame kit <slug>                               # → export/capcut/ to finish in CapCut
+bin/frame kit <slug> [--version v2]                # → export/capcut/ to finish in CapCut: the version kept, else the latest
 bin/frame capcut prepare|record <slug>             # opt-in: a draft in their CapCut account (skill capcut-handoff)
 ```
 

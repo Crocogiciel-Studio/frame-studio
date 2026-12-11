@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { defaultExportVersion } from "./snapshot.js";
 import { join } from "node:path";
 import { z } from "zod";
 import { exportKit, readKit, type KitProgress } from "./kit.js";
-import { listVersions, projectPaths, readProject, workspaceRoot } from "./project.js";
+import { projectPaths, readProject, workspaceRoot } from "./project.js";
 import { projectSignature } from "./series.js";
 
 // The official CapCut plugin (ChatGPT / Codex) builds a draft in the creator's
@@ -16,7 +17,7 @@ export const CapcutHandoff = z.object({
   status: z.enum(["sent", "failed"]),
   /** Name of the draft in CapCut, as the plugin reported it. */
   draft: z.string().nullable(),
-  /** The version the files came from, if one was kept. */
+  /** The version the files came from; null for the edit in progress. */
   version: z.string().nullable(),
   /** What went wrong, or what the creator should know, in French. */
   detail: z.string().default(""),
@@ -37,7 +38,7 @@ export function readHandoff(slug: string, root?: string): CapcutHandoff | null {
 
 export function recordHandoff(
   slug: string,
-  result: { status: CapcutHandoff["status"]; draft?: string | null; detail?: string },
+  result: { status: CapcutHandoff["status"]; version: string | null; draft?: string | null; detail?: string },
   root?: string,
   now = new Date(),
 ): CapcutHandoff {
@@ -45,7 +46,7 @@ export function recordHandoff(
     at: now.toISOString(),
     status: result.status,
     draft: result.draft ?? null,
-    version: readProject(slug, root).approved ?? listVersions(slug, root).at(-1) ?? null,
+    version: result.version,
     detail: result.detail ?? "",
   });
   mkdirSync(join(projectPaths(slug, root).dir, "export"), { recursive: true });
@@ -55,6 +56,8 @@ export function recordHandoff(
 
 export interface CapcutPlan {
   title: string;
+  /** The version sent; null for the edit in progress. Pass it to `capcut record`. */
+  version: string | null;
   /** Absolute paths, in the order the tracks go: the edit at the bottom, the animations above it at 0:00. */
   tracks: { role: "montage" | "animations"; path: string; start: 0 }[];
   /** What the plugin must not add: the creator's own choices. */
@@ -65,23 +68,30 @@ export interface CapcutPlan {
  * Checks the creator allowed it, makes sure the kit is there (builds it when
  * missing or older than the edit) and says exactly what to send.
  */
-export async function prepareCapcut(slug: string, root = workspaceRoot(), onProgress?: (p: KitProgress) => void): Promise<CapcutPlan> {
+export async function prepareCapcut(
+  slug: string,
+  root = workspaceRoot(),
+  opts: { version?: string | null; onProgress?: (p: KitProgress) => void } = {},
+): Promise<CapcutPlan> {
   const signature = projectSignature(slug, root);
   if (!signature.tokens.prefs.capcut) {
     throw new Error("L'envoi vers CapCut est désactivé : le créateur l'active dans Signature → Intégrations. Propose le kit CapCut à la place.");
   }
-  const paths = projectPaths(slug, root);
-  const clean = join(paths.work, "clean.mp4");
+  const version = opts.version === undefined ? defaultExportVersion(slug, root) : opts.version;
+  const clean = join(projectPaths(slug, root).work, "clean.mp4");
   let kit = readKit(slug, root);
-  // A kit older than the edit would send the previous cut.
-  const stale = kit && existsSync(clean) && Date.parse(kit.createdAt) < statSync(clean).mtimeMs;
-  if (!kit || stale) kit = await exportKit(slug, { root, onProgress });
+  // A kit of another version, or of an edit in progress that moved since, would send the wrong cut.
+  const stale =
+    !kit || kit.version !== version || (version === null && existsSync(clean) && Date.parse(kit.createdAt) < statSync(clean).mtimeMs);
+  if (stale) kit = await exportKit(slug, { root, version, onProgress: opts.onProgress });
+  if (!kit) throw new Error("kit introuvable");
   if (!kit.montage) throw new Error("le kit n'a pas de montage complet (work/clean.mp4 manquant) : refais le montage parole d'abord");
   const tracks: CapcutPlan["tracks"] = [{ role: "montage", path: join(kit.dir, kit.montage), start: 0 }];
   if (kit.animations) tracks.push({ role: "animations", path: join(kit.dir, kit.animations), start: 0 });
   const prefs = signature.tokens.prefs;
   return {
-    title: readProject(slug, root).title,
+    title: version ? `${readProject(slug, root).title} — ${version}` : readProject(slug, root).title,
+    version,
     tracks,
     avoid: [
       ...(prefs.captions ? [] : ["sous-titres automatiques : la créatrice les ajoute elle-même"]),

@@ -9,7 +9,7 @@ function KitResult({ kit, slug }: { kit: Kit; slug: string }) {
   return (
     <div className="kit-result">
       <p>
-        ✓ Kit prêt <span className="muted">· {when(kit.createdAt)}</span>
+        ✓ Kit {kit.version ? `de la ${kit.version}` : "du montage en cours"} prêt <span className="muted">· {when(kit.createdAt)}</span>
       </p>
       <ol className="kit-steps">
         <li>
@@ -78,9 +78,15 @@ function KitResult({ kit, slug }: { kit: Kit; slug: string }) {
  * know which files to take. The last kit stays shown when the page reopens.
  */
 /** The message that starts the CapCut handoff; the skill does the rest. */
-export const CAPCUT_MESSAGE = "Envoie ce reel dans mon CapCut (skill `capcut-handoff`).";
+export const capcutMessage = (version: string | null) =>
+  version
+    ? `Envoie la ${version} dans mon CapCut (skill \`capcut-handoff\`, \`--version ${version}\`).`
+    : "Envoie le montage en cours dans mon CapCut (skill `capcut-handoff`, `--version none`).";
 
-export function KitPanel({ slug, busy, onCapcut }: { slug: string; busy: boolean; onCapcut: () => void }) {
+const what = (v: string | null) => (v ? `la ${v}` : "le montage en cours");
+
+export function KitPanel({ slug, busy, onCapcut }: { slug: string; busy: boolean; onCapcut: (version: string | null) => void }) {
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
   const [state, setState] = useState<KitState | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,10 +102,13 @@ export function KitPanel({ slug, busy, onCapcut }: { slug: string; busy: boolean
     return () => clearInterval(t);
   }, [running, refresh]);
 
+  // Until the creator picks one: the version kept, else the latest.
+  const version = chosen === undefined ? (state?.versions.default ?? null) : chosen;
+
   async function start() {
     setError(null);
     try {
-      setState(await api.exportKit(slug));
+      setState(await api.exportKit(slug, version));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -115,16 +124,29 @@ export function KitPanel({ slug, busy, onCapcut }: { slug: string; busy: boolean
   return (
     <div className="kit">
       <h3>Continuer dans CapCut</h3>
+      {state && state.versions.available.length > 1 && (
+        <label className="kit-version">
+          <span className="muted">Version à exporter</span>
+          <select value={version ?? ""} onChange={(e) => setChosen(e.target.value || null)}>
+            {state.versions.available.map((v) => (
+              <option key={v} value={v}>
+                {v}
+                {v === state.versions.default ? " (par défaut)" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {capcut?.enabled && (
         <div className="capcut-send">
-          <button type="button" disabled={busy || running} onClick={onCapcut}>
-            Ouvrir dans CapCut
+          <button type="button" disabled={busy || running} onClick={() => onCapcut(version)}>
+            Envoyer {what(version)} dans CapCut
           </button>
           <span className="muted">L'agent crée un brouillon dans ton compte CapCut : montage + animations.</span>
           {capcut.last && (
             <p className={capcut.last.status === "sent" ? "" : "warn-text"}>
               {capcut.last.status === "sent"
-                ? `✓ Envoyé ${when(capcut.last.at)}${capcut.last.draft ? ` · brouillon « ${capcut.last.draft} »` : ""}. Ouvre CapCut avec ton compte.`
+                ? `✓ ${capcut.last.version ? `${capcut.last.version} envoyée` : "Montage envoyé"} ${when(capcut.last.at)}${capcut.last.draft ? ` · brouillon « ${capcut.last.draft} »` : ""}. Ouvre CapCut avec ton compte.`
                 : `✗ Envoi échoué ${when(capcut.last.at)} : ${capcut.last.detail}`}
             </p>
           )}
@@ -145,12 +167,15 @@ export function KitPanel({ slug, busy, onCapcut }: { slug: string; busy: boolean
         </div>
       ) : (
         <button type="button" className={last ? "secondary" : ""} onClick={() => void start()}>
-          {last ? "Refaire le kit (montage actuel)" : "Préparer le kit CapCut"}
+          {last ? `Refaire le kit avec ${what(version)}` : `Préparer le kit de ${what(version)}`}
         </button>
       )}
 
       {state?.state === "failed" && <p className="error-text">Le kit a échoué : {state.error}</p>}
       {error && <p className="error-text">{error}</p>}
+      {last && !running && last.version !== version && (
+        <p className="warn-text">Le kit ci-dessous est celui de {what(last.version)}, pas de {what(version)}.</p>
+      )}
       {last && !running && <KitResult kit={last} slug={slug} />}
     </div>
   );
