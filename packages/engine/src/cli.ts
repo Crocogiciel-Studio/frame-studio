@@ -7,19 +7,33 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { contactSheet, extractFrames } from "./frames.js";
 import { doctor } from "./doctor.js";
-import { dropFlashFrames, edlDuration, edlFfmpegArgs, keepAroundSilences, mergeSegments, retimeTranscript } from "./edl.js";
-import { execOk } from "./exec.js";
+import { dropFlashFrames, edlDuration, keepAroundSilences, mergeSegments, retimeTranscript } from "./edl.js";
 import { detectSilences, probe } from "./ffmpeg.js";
 import { master } from "./master.js";
 import { createProject, listProjects, nextVersion, projectPaths, REPO_ROOT } from "./project.js";
-import { isValidated, readStoryboard, storyboardEdl, storyboardThumbs, tighten } from "./storyboard.js";
+import { checkStoryboard, insertDurations, isValidated, placeSeriesInserts, readStoryboard, storyboardEdl, storyboardThumbs, tighten } from "./storyboard.js";
+import { cutEdl } from "./cut.js";
+import { projectJourney } from "./journey.js";
+import { prepareCapcut, recordHandoff } from "./capcut.js";
+import {
+  addSeriesInsert,
+  createSeries,
+  InsertAt,
+  listSeries,
+  projectSignature,
+  readSeries,
+  removeSeriesInsert,
+  resolveSignature,
+  seriesPaths,
+  setProjectSeries,
+} from "./series.js";
 import { groupCaptions } from "./captions.js";
 import { buildComposition } from "./compose.js";
 import { deliver, renderComposition } from "./deliver.js";
 import { Edl, Transcript, type Segment } from "./schema.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
-import { addReference, hasSignature, listReferences, readTokens, signaturePaths } from "./signature.js";
+import { addReference, listReferences, signaturePaths } from "./signature.js";
 import { exportKit } from "./kit.js";
 import { listen, listenDefaultOut } from "./listen.js";
 import { compositionIssues, verify } from "./verify.js";
@@ -30,12 +44,13 @@ const HELP = `frame <commande> [options]
   init <titre>                             crée un projet dans workspace/projects/
   projects                                 liste les projets
   version <slug>                           réserve la version suivante (v1, v2…)
+  status <slug>                            où en est le projet : étapes, prochaine action, à qui la main
   probe <media>                            durée, taille, fps, flux
   transcribe <media> [-o out.json] [--lang fr] [--model large-v3-turbo] [--prompt "..."] [--no-align]
   silences <media> [--db -42] [--min 0.35]
   silence-edl <media> -o edl.json [--breath 0.4]
                                            EDL qui retire le milieu de chaque silence
-  cut <edl.json> -o out.mp4 [--crf 18]     rend une EDL (ordre conservé, jamais trié)
+  cut <edl.json> -o out.mp4 [--crf 18]     rend une EDL (ordre conservé, jamais trié ; formats mélangés ramenés à celui de la parole)
   retime <transcript.json> <edl.json> -o out.json
                                            transcript recalé sur la timeline montée
   frames <media> -t 1.5,3,7.2 -o dir       images à des timecodes
@@ -46,15 +61,29 @@ const HELP = `frame <commande> [options]
   comp-check <dossier>                     compositions HyperFrames sans <!DOCTYPE> (qui efface les sous-compositions)
   master <src> -o out.mp4                  -14 LUFS, -1 dBTP, recalage du premier frame
 
+  capcut prepare <slug>                    envoi CapCut (plugin officiel, option du créateur) : autorisé ? fichiers et pistes à envoyer
+  capcut record <slug> --draft "<nom>" | --failed "<pourquoi>"
+                                           consigne le résultat de l'envoi, affiché dans l'app
   kit <slug> [--no-animations]            kit CapCut : plans numérotés, plans avec marges, animations transparentes, EDL
   listen <media> [-o listen.png] [--transcript t.json]
                                            ce qu'on entend : volume, impacts, silences, son sans parole, spectrogramme
   ref add <url|fichier> [--note "ce que j'aime"]
                                            reel de référence : vidéo, planche, rythme des coupes
   ref list                                 références de la signature
-  signature                                état de la signature (règles, tokens, références)
+  signature [--project <slug> | --series <id>]
+                                           signature résolue : fichiers de règles à lire dans l'ordre, tokens fusionnés, inserts
 
-  storyboard check <slug>                  valide le schéma de storyboard.json
+  series list                              séries (sous-signatures) et leurs inserts
+  series show <id>                         une série : dossier, règles, inserts
+  series create "<nom>" [--note "description"]
+                                           crée workspace/signature/series/<id>/
+  series insert <id> <fichier> --at start|after-hook|end [--label jingle]
+                                           copie le clip dans la série : chaque reel de la série le joue à cet endroit
+  series uninsert <id> <label>             retire la règle (le fichier reste)
+  series assign <slug> <id|none>           met un projet dans une série, ou l'en sort
+
+  storyboard check <slug>                  schéma, fichiers, inserts de la série à leur place ; dit comment corriger
+  storyboard place <slug>                  place les inserts de la série (jingle après le hook…), idempotent
   storyboard thumbs <slug>                 une vignette par séquence (work/storyboard/)
   storyboard edl <slug> -o edl.json        séquences du storyboard validé, silences rabotés
   tighten <edl.json> -o out.json [--breath 0.4]
@@ -106,6 +135,12 @@ async function main(argv: string[]): Promise<number> {
       emphasis: { type: "string" },
       quality: { type: "string", default: "standard" },
       video: { type: "string" },
+      project: { type: "string" },
+      series: { type: "string" },
+      at: { type: "string" },
+      label: { type: "string" },
+      draft: { type: "string" },
+      failed: { type: "string" },
       "no-animations": { type: "boolean", default: false },
     },
   });
@@ -125,6 +160,9 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     case "projects":
       out(listProjects());
+      return 0;
+    case "status":
+      out(projectJourney(need(pos[0], "slug")));
       return 0;
     case "version":
       out({ version: nextVersion(need(pos[0], "slug")) });
@@ -159,8 +197,7 @@ async function main(argv: string[]): Promise<number> {
       const segments: Segment[] = edl.segments.map((s) => ({ ...s, source: p(s.source) }));
       const output = p(need(o.output, "-o"));
       mkdirSync(dirname(output), { recursive: true });
-      await execOk("ffmpeg", edlFfmpegArgs(segments, output, { crf: Number(o.crf) }));
-      out({ output, expected: edlDuration(segments), actual: (await probe(output)).duration });
+      out(await cutEdl(segments, output, { crf: Number(o.crf) }));
       return 0;
     }
     case "retime": {
@@ -204,6 +241,19 @@ async function main(argv: string[]): Promise<number> {
       out({ ok: doctype.length === 0, doctype });
       return doctype.length === 0 ? 0 : 1;
     }
+    case "capcut": {
+      const slug = need(pos[1], "slug");
+      if (pos[0] === "prepare") {
+        out(await prepareCapcut(slug));
+        return 0;
+      }
+      if (pos[0] === "record") {
+        if (!o.draft && !o.failed) throw new Error("--draft \"<nom du brouillon>\" ou --failed \"<pourquoi>\"");
+        out(recordHandoff(slug, o.failed ? { status: "failed", detail: o.failed, draft: o.draft } : { status: "sent", draft: o.draft, detail: o.note }));
+        return 0;
+      }
+      throw new Error(`capcut prepare|record <slug>\n\n${HELP}`);
+    }
     case "kit":
       out(await exportKit(need(pos[0], "slug"), { animations: !o["no-animations"] }));
       return 0;
@@ -224,16 +274,62 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     }
     case "signature": {
-      const sp = signaturePaths();
-      out({ ...sp, exists: hasSignature(), tokens: readTokens(), references: listReferences().map((r) => r.id) });
+      const resolved = o.project ? projectSignature(o.project) : resolveSignature(o.series);
+      out({
+        ...resolved,
+        series: resolved.series && { ...resolved.series, dir: seriesPaths(resolved.series.id).dir },
+        global: signaturePaths(),
+        references: listReferences().map((r) => r.id),
+        available: listSeries().map((s) => ({ id: s.id, name: s.name })),
+        read: "Lis chaque fichier de `rules` dans l'ordre : une règle de série ajoute à la signature globale ou la remplace.",
+      });
       return 0;
+    }
+    case "series": {
+      const [sub, a, b] = pos;
+      if (sub === "list") {
+        out(listSeries().map((s) => ({ ...s, dir: seriesPaths(s.id).dir })));
+        return 0;
+      }
+      if (sub === "show") {
+        const s = readSeries(need(a, "id de série"));
+        out({ ...s, ...seriesPaths(s.id), signature: resolveSignature(s.id) });
+        return 0;
+      }
+      if (sub === "create") {
+        const s = createSeries(need(a, "nom"), undefined, { description: o.note });
+        out({ ...s, ...seriesPaths(s.id) });
+        return 0;
+      }
+      if (sub === "insert") {
+        const at = InsertAt.safeParse(o.at);
+        if (!at.success) throw new Error("--at start | after-hook | end");
+        out(addSeriesInsert(need(a, "id de série"), p(need(b, "fichier")), at.data, o.label ?? "jingle"));
+        return 0;
+      }
+      if (sub === "uninsert") {
+        out(removeSeriesInsert(need(a, "id de série"), need(b, "label")));
+        return 0;
+      }
+      if (sub === "assign") {
+        const id = need(b, "id de série ou none");
+        out(setProjectSeries(need(a, "slug"), id === "none" ? null : id));
+        return 0;
+      }
+      throw new Error(`series list|show|create|insert|uninsert|assign\n\n${HELP}`);
     }
     case "storyboard": {
       const slug = need(pos[1], "slug");
       if (pos[0] === "check") {
         const sb = readStoryboard(slug);
         if (!sb) throw new Error("storyboard.json introuvable");
-        out({ ok: true, status: sb.status, validated: isValidated(sb), sequences: sb.sequences.length, duration: edlDuration(storyboardEdl(sb, projectPaths(slug).rushes)) });
+        const check = await checkStoryboard(slug);
+        out({ ...check, status: sb.status, validated: isValidated(sb) });
+        return check.ok ? 0 : 1;
+      }
+      if (pos[0] === "place") {
+        const sb = await placeSeriesInserts(slug);
+        out({ series: sb.series, sequences: sb.storyboard.sequences.map((q) => q.id), changed: sb.changed, status: sb.storyboard.status });
         return 0;
       }
       if (pos[0] === "thumbs") {
@@ -244,7 +340,10 @@ async function main(argv: string[]): Promise<number> {
         const sb = readStoryboard(slug);
         if (!sb) throw new Error("storyboard.json introuvable");
         if (!isValidated(sb)) throw new Error("le storyboard n'est pas validé (ou a changé depuis) : le créateur le valide dans l'app avant tout montage");
-        const segments = dropFlashFrames(await tighten(storyboardEdl(sb, projectPaths(slug).rushes), Number(o.breath)));
+        const check = await checkStoryboard(slug);
+        if (!check.ok) throw new Error(`storyboard incomplet :\n- ${check.errors.join("\n- ")}`);
+        const edl = storyboardEdl(sb, projectPaths(slug).rushes, { durations: await insertDurations(sb) });
+        const segments = dropFlashFrames(await tighten(edl, Number(o.breath)));
         writeJson(need(o.output, "-o"), { segments });
         out({ output: p(o.output!), segments: segments.length, duration: edlDuration(segments) });
         return 0;

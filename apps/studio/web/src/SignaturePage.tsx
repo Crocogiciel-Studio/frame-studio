@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { api, type Signature } from "./api";
 import { Chat } from "./Chat";
+import { SeriesPanel } from "./SeriesPanel";
 import { useChat } from "./useChat";
 
 /** Headings and bullets: the shape the `signature` skill writes. */
@@ -19,16 +20,26 @@ function Rules({ text }: { text: string }) {
 
 export function SignaturePage() {
   const [sig, setSig] = useState<Signature | null>(null);
+  const [backend, setBackend] = useState<"claude" | "codex" | null>(null);
+  const [prefError, setPrefError] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [note, setNote] = useState("");
   const [adding, setAdding] = useState(false);
   const [refError, setRefError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => setSig(await api.signature()), []);
-  const chat = useChat("/api/signature", refresh);
+  const [draft, setDraft] = useState<{ text: string; key: number }>();
+  const [turns, setTurns] = useState(0);
+  // A turn may have created a series or changed its rules: the panel reloads after each.
+  const afterTurn = useCallback(async () => {
+    setTurns((n) => n + 1);
+    await refresh();
+  }, [refresh]);
+  const chat = useChat("/api/signature", afterTurn);
 
   useEffect(() => {
     void refresh();
+    api.status().then((s) => setBackend(s.backend), () => {});
   }, [refresh]);
 
   async function addLink(e: FormEvent) {
@@ -71,8 +82,10 @@ export function SignaturePage() {
         <Chat
           entries={chat.entries}
           busy={chat.busy || Boolean(sig?.busy)}
-          onSend={(t) => void chat.send(t)}
+          onSend={(t, files) => void chat.send(t, files)}
+          onAttach={chat.attach}
           onStop={chat.stop}
+          draft={draft}
           empty={
             <>
               <p>Ta signature, c'est ce qui fait qu'un reel te ressemble : ta charte, tes émotions, les reels que tu aimes.</p>
@@ -84,6 +97,20 @@ export function SignaturePage() {
 
       <section className="right">
         <div className="panel">
+          {sig && !sig.journey.ready && (
+            <div className="checklist">
+              <h3>Ta signature en 4 étapes</h3>
+              <ol>
+                {sig.journey.items.map((i) => (
+                  <li key={i.id} className={i.done ? "done" : i.label === sig.journey.next ? "current" : ""}>
+                    <span className="bullet">{i.done ? "✓" : ""}</span>
+                    {i.label}
+                  </li>
+                ))}
+              </ol>
+              <p className="muted">Tout se fait en parlant avec l'agent, à gauche. Les reels de référence s'ajoutent juste en dessous.</p>
+            </div>
+          )}
           <h3>Références</h3>
           <form className="ref-form" onSubmit={addLink}>
             <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Lien Instagram ou TikTok d'un reel que tu aimes" />
@@ -141,6 +168,35 @@ export function SignaturePage() {
             </div>
           )}
 
+          <h3>Intégrations</h3>
+          {sig && (
+            <div className="prefs">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={sig.tokens.prefs.capcut}
+                  disabled={backend !== "codex" && !sig.tokens.prefs.capcut}
+                  onChange={async (e) => {
+                    setPrefError(null);
+                    try {
+                      await api.setPrefs({ capcut: e.target.checked });
+                    } catch (err) {
+                      setPrefError((err as Error).message);
+                    }
+                    await refresh();
+                  }}
+                />
+                Ouvrir mes reels dans CapCut (plugin officiel)
+              </label>
+              <p className="muted">
+                {backend === "codex"
+                  ? "Un bouton « Ouvrir dans CapCut » crée un brouillon dans ton compte CapCut. Les fichiers du montage partent alors sur ton compte CapCut ; sans cette option, rien ne quitte ton ordinateur."
+                  : "Disponible avec Codex seulement : ce plugin CapCut n'existe pas pour Claude Code. Le kit CapCut reste disponible."}
+              </p>
+              {prefError && <p className="error-text">{prefError}</p>}
+            </div>
+          )}
+
           <h3>Charte</h3>
           {sig && Object.keys(sig.tokens.colors).length > 0 ? (
             <div className="swatches">
@@ -157,6 +213,8 @@ export function SignaturePage() {
 
           <h3>Règles</h3>
           {sig?.exists ? <Rules text={sig.rules} /> : <p className="muted">Les règles apparaîtront ici une fois validées avec l'agent.</p>}
+
+          <SeriesPanel refreshKey={turns} onSend={(m) => void chat.send(m)} onDraft={(text) => setDraft({ text, key: Date.now() })} />
         </div>
       </section>
     </div>

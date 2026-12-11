@@ -6,7 +6,10 @@ import { execOk } from "./exec.js";
 import { probe } from "./ffmpeg.js";
 import { projectPaths, REPO_ROOT } from "./project.js";
 import { Transcript } from "./schema.js";
-import { readTokens, signaturePaths, type Tokens } from "./signature.js";
+import { insertSpans } from "./cut.js";
+import { Edl } from "./schema.js";
+import { projectSignature } from "./series.js";
+import type { Tokens } from "./signature.js";
 
 const Timed = z.object({ start: z.number(), end: z.number() });
 
@@ -20,6 +23,8 @@ export const EditPlan = z.object({
   video: z.string().default("work/clean.mp4"),
   /** Its transcript on the edited timeline. */
   transcript: z.string().default("work/clean.json"),
+  /** The EDL it was cut from: where the inserts (jingle, outro) sit. */
+  edl: z.string().default("work/edl.json"),
   /** Where the face sits in the source, as object-position fractions. */
   framing: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).default({ x: 0.5, y: 0.35 }),
   zooms: z.array(Timed.extend({ scale: z.number().min(1).max(1.6) })).default([]),
@@ -51,6 +56,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const n = (x: number) => Number(x.toFixed(3));
 const isVideo = (p: string) => /\.(mp4|mov|webm|m4v)$/i.test(p);
 
+const overlaps = (it: { start: number; end: number }, spans: { start: number; end: number }[]) =>
+  spans.some((z) => it.start < z.end - 0.02 && it.end > z.start + 0.02);
+
 /** Keeps same-track clips from overlapping: HyperFrames rejects that. */
 function sequential<T extends { start: number; end: number }>(items: T[]): T[] {
   const sorted = [...items].sort((a, b) => a.start - b.start);
@@ -68,6 +76,8 @@ export interface ComposeContext {
   fontFaces: string;
   /** b-roll src as written in the plan → path inside the composition. */
   broll: Map<string, string>;
+  /** Spans of finished clips (jingle, outro): nothing is laid over them. */
+  inserts?: { start: number; end: number }[];
   /**
    * Animations only, on a transparent background: the layer a creator lays over
    * their own cut in CapCut. No speaker video, no sound, no punch-in zooms.
@@ -84,10 +94,11 @@ export function composeHtml(plan: EditPlan, ctx: ComposeContext): string {
       .join(", ");
   const D = n(ctx.duration);
   // The creator's preferences win over the plan: no captions or texts they did not ask for.
-  const caps = plan.captions.enabled && ctx.tokens.prefs.captions ? sequential(ctx.captions) : [];
-  const texts = ctx.tokens.prefs.texts ? sequential(plan.texts) : [];
-  const broll = sequential(plan.broll);
-  const zooms = ctx.overlay ? [] : sequential(plan.zooms);
+  const clear = <T extends { start: number; end: number }>(items: T[]) => items.filter((it) => !overlaps(it, ctx.inserts ?? []));
+  const caps = plan.captions.enabled && ctx.tokens.prefs.captions ? sequential(clear(ctx.captions)) : [];
+  const texts = ctx.tokens.prefs.texts ? sequential(clear(plan.texts)) : [];
+  const broll = sequential(clear(plan.broll));
+  const zooms = ctx.overlay ? [] : sequential(clear(plan.zooms));
 
   const capDivs = caps
     .map(
@@ -221,7 +232,11 @@ function fontFaces(fontsDirs: string[], outDir: string): string {
  * Builds `work/comp/` — a HyperFrames project — from the project's `edit.json`,
  * the edited video, its transcript and the signature tokens.
  */
-export async function buildComposition(slug: string, root?: string, opts: { overlay?: boolean } = {}): Promise<{ dir: string; duration: number; captions: number }> {
+export async function buildComposition(
+  slug: string,
+  root?: string,
+  opts: { overlay?: boolean } = {},
+): Promise<{ dir: string; duration: number; captions: number; inserts: { start: number; end: number }[]; series: string | null }> {
   const paths = projectPaths(slug, root);
   const planPath = join(paths.dir, "edit.json");
   if (!existsSync(planPath)) throw new Error(`edit.json manquant dans ${paths.dir}`);
@@ -230,6 +245,8 @@ export async function buildComposition(slug: string, root?: string, opts: { over
   const { duration } = await probe(video);
   const transcript = Transcript.parse(JSON.parse(readFileSync(resolve(paths.dir, plan.transcript), "utf8")));
   const captions = groupCaptions(transcript.words, { maxWords: plan.captions.maxWords, emphasis: plan.captions.emphasis });
+  const edlPath = resolve(paths.dir, plan.edl);
+  const inserts = existsSync(edlPath) ? insertSpans(Edl.parse(JSON.parse(readFileSync(edlPath, "utf8"))).segments) : [];
 
   const dir = join(paths.work, opts.overlay ? "comp-overlay" : "comp");
   const assets = join(dir, "assets");
@@ -245,16 +262,17 @@ export async function buildComposition(slug: string, root?: string, opts: { over
     broll.set(b.src, `assets/${name}`);
   });
 
-  const sig = signaturePaths(root);
+  const signature = projectSignature(slug, root);
   const html = composeHtml(plan, {
     duration,
     captions,
-    tokens: readTokens(root),
-    fontFaces: fontFaces([DEFAULT_FONTS, join(sig.dir, "fonts")], join(assets, "fonts")),
+    tokens: signature.tokens,
+    fontFaces: fontFaces([DEFAULT_FONTS, ...signature.fonts], join(assets, "fonts")),
     broll,
+    inserts,
     overlay: opts.overlay,
   });
   writeFileSync(join(dir, "index.html"), html);
   if (!existsSync(join(dir, "hyperframes.json"))) writeFileSync(join(dir, "hyperframes.json"), JSON.stringify(HYPERFRAMES_JSON, null, 2) + "\n");
-  return { dir, duration, captions: captions.length };
+  return { dir, duration, captions: captions.length, inserts, series: signature.series?.id ?? null };
 }

@@ -52,7 +52,7 @@ describe("composeHtml", () => {
   const html = composeHtml(plan, {
     duration: 4,
     captions: groupCaptions([w("Sans", 0, 0.3), w("respirer", 0.3, 0.8), w("<b>", 1, 1.2)]),
-    tokens: { colors: { accent: "#FF3366" }, fonts: {}, prefs: { captions: true, texts: true } },
+    tokens: { colors: { accent: "#FF3366" }, fonts: {}, prefs: { captions: true, texts: true, capcut: false } },
     fontFaces: "",
     broll: new Map(),
   });
@@ -69,7 +69,7 @@ describe("composeHtml", () => {
     const bare = composeHtml(plan, {
       duration: 4,
       captions: groupCaptions([w("Sans", 0, 0.3)]),
-      tokens: { colors: {}, fonts: {}, prefs: { captions: false, texts: false } },
+      tokens: { colors: {}, fonts: {}, prefs: { captions: false, texts: false, capcut: false } },
       fontFaces: "",
       broll: new Map(),
     });

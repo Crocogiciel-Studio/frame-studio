@@ -4,7 +4,9 @@ import { exec, execOk, which } from "./exec.js";
 import { contactSheet } from "./frames.js";
 import { master } from "./master.js";
 import { nextVersion, projectPaths, REPO_ROOT } from "./project.js";
-import type { Report } from "./schema.js";
+import { insertSpans } from "./cut.js";
+import { Edl, type Report } from "./schema.js";
+import { projectSignature } from "./series.js";
 import { transcribeFile } from "./transcribe/index.js";
 import { whisperCpp } from "./transcribe/whisper-cpp.js";
 import { compositionIssues, verify } from "./verify.js";
@@ -46,12 +48,17 @@ export async function deliver(
   const transcript = which("whisper-cli") ? await transcribeFile(out, engine, { language: "fr" }) : undefined;
   if (transcript) writeFileSync(join(dir, "transcript.json"), JSON.stringify(transcript, null, 2) + "\n");
 
+  // The speech edit says where the inserts are; the series says which ones must be there.
+  const edlPath = join(projectPaths(slug, opts.root).work, "edl.json");
+  const segments = existsSync(edlPath) ? Edl.parse(JSON.parse(readFileSync(edlPath, "utf8"))).segments : [];
+  const required = projectSignature(slug, opts.root).inserts;
   const report = await verify(out, {
     size: { width: 1080, height: 1920 },
     loudness: -14,
     transcript,
     sentinels: opts.sentinels,
-    muteZones: opts.muteZones,
+    muteZones: [...(opts.muteZones ?? []), ...insertSpans(segments)],
+    inserts: required.length ? { required: required.map((r) => ({ label: r.label, path: r.path })), sources: segments.filter((s) => s.insert).map((s) => s.source) } : undefined,
   });
   writeFileSync(join(dir, "report.json"), JSON.stringify({ ...report, file: `versions/${version}/video.mp4` }, null, 2) + "\n");
   return { version, report };

@@ -1,20 +1,24 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { api, type ProjectMeta } from "./api";
+import { api, type ProjectMeta, type Series } from "./api";
+import { SeriesPicker } from "./SeriesPicker";
 
 export function Projects() {
   const [projects, setProjects] = useState<ProjectMeta[] | null>(null);
   const [title, setTitle] = useState("");
+  const [series, setSeries] = useState<string | null>(null);
+  const [allSeries, setAllSeries] = useState<Series[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.projects().then(setProjects, (e: Error) => setError(e.message));
+    api.series().then(setAllSeries, () => {});
   }, []);
 
   async function create(e: FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     try {
-      const p = await api.createProject(title.trim());
+      const p = await api.createProject(title.trim(), series ?? undefined);
       location.hash = `#/p/${p.slug}`;
     } catch (err) {
       setError((err as Error).message);
@@ -32,6 +36,7 @@ export function Projects() {
             Créer
           </button>
         </div>
+        <SeriesPicker value={series ?? undefined} onChange={setSeries} />
         {error && <p className="error-text">{error}</p>}
       </form>
 
@@ -45,8 +50,17 @@ export function Projects() {
           {projects.map((p) => (
             <li key={p.slug}>
               <a href={`#/p/${p.slug}`}>
-                <strong>{p.title}</strong>
-                <span className="muted">{new Date(p.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>
+                <span>
+                  <strong>{p.title}</strong>{" "}
+                  {p.series && <span className="badge">{allSeries.find((x) => x.id === p.series)?.name ?? p.series}</span>}
+                  <br />
+                  <span className="muted">{new Date(p.createdAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</span>
+                </span>
+                {p.stage && (
+                  <span className={`stage ${p.stage.turn}`}>
+                    {p.stage.turn === "creator" ? "À toi" : "Agent"} · {p.stage.label}
+                  </span>
+                )}
               </a>
             </li>
           ))}

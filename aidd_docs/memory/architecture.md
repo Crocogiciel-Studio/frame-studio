@@ -29,7 +29,7 @@
 ## Constraints
 
 - Une EDL se joue dans l'ordre du tableau, jamais triée par temps source.
-- Aucune vidéo ne quitte la machine ; seul yt-dlp télécharge des références.
+- Aucune vidéo ne quitte la machine ; seul yt-dlp télécharge des références. Exception sur option du créateur : le plugin CapCut officiel (Codex) envoie le kit vers son compte CapCut.
 - Pas de `<!DOCTYPE>` dans une sous-composition ; l'`index.html` racine en exige un.
 
 ## Gotchas

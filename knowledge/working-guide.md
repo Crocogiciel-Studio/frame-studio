@@ -17,7 +17,11 @@ deterministically and prints JSON. Never hand-write ffmpeg when a `frame` comman
 | `apps/studio` | the local app: chat, preview, feedback |
 
 A project lives in `workspace/projects/<slug>/`: `project.json`, `rushes/`, `work/`,
-`storyboard.json`, `versions/v<n>/`. Versions are append-only.
+`storyboard.json`, `versions/v<n>/`, `attachments/`. Versions are append-only.
+
+Files the creator drops in a chat land in the project's `attachments/` (or
+`workspace/signature/attachments/`); the message lists their full paths. Open every one
+before answering. A video that is a new rush gets copied into `rushes/`.
 
 ## The engine
 
@@ -34,7 +38,9 @@ bin/frame verify render.mp4 --size 1080x1920 --transcript render.json --loudness
 bin/frame comp-check <hyperframes-project>
 bin/frame master render.mp4 -o final.mp4
 bin/frame ref add "<link|file>" --note "what they like"   # a reference reel for the signature
-bin/frame signature                    # signature state: rules, tokens, references
+bin/frame status <slug>                # the step the creator sees and the next action: keep to it
+bin/frame signature --project <slug>   # the signature a reel applies: rule files in order, merged tokens, inserts
+bin/frame series list|show|create|insert|uninsert|assign   # series: sub-signatures of the global one
 ```
 
 Transcripts follow the ElevenLabs Scribe schema: `{ language_code, text, words: [{ text,
@@ -49,12 +55,13 @@ never by you) → speech edit → `edit.json` → `bin/frame compose` → render
 deliver`. Structure rules: `knowledge/viral-rules.md`.
 
 ```bash
-bin/frame storyboard check|thumbs <slug>
+bin/frame storyboard check|place|thumbs <slug>     # place = the series' clips at their anchors
 bin/frame storyboard edl <slug> -o work/edl.json   # refuses an unvalidated plan
 bin/frame compose <slug>                           # edit.json → work/comp/
 bin/frame render <slug> --quality draft|standard   # → work/render.mp4
 bin/frame deliver <slug> --sentinels a,b           # → versions/v<n>/ with report.json
 bin/frame kit <slug>                               # → export/capcut/ to finish in CapCut
+bin/frame capcut prepare|record <slug>             # opt-in: a draft in their CapCut account (skill capcut-handoff)
 ```
 
 ## Shell commands in a headless turn
@@ -70,16 +77,23 @@ Nobody can approve a prompt during an app turn: a command outside the allowed li
 
 `workspace/signature/signature.md` (rules) and `tokens.json` (colours, fonts, logo) are the
 creator's style. Build them with the `signature` skill; apply them to every reel. No signature,
-no edit. `tokens.json` → `prefs.captions` / `prefs.texts`: false means the creator adds them
+no edit.
+
+A project may belong to a series (`project.json` → `series`, optional): a sub-signature in
+`workspace/signature/series/<id>/` whose rules add to or override the global ones and whose
+clips (jingle after the hook, outro) the engine places in every storyboard of the series.
+Never combine the layers yourself: `bin/frame signature --project <slug>` does it. `tokens.json` → `prefs.captions` / `prefs.texts`: false means the creator adds them
 themselves; never burn them in.
 
 ## Rules that never bend
 
 - The word-level transcript drives every cut, caption and beat.
 - No edit starts before the creator validated `storyboard.json`.
+- The creator's buttons are theirs: validating the storyboard, keeping a version (`approved`).
 - Every version passes `bin/frame verify` and a contact sheet you actually looked at.
 - An EDL plays in array order: never sort it by source time.
-- Everything stays on the creator's machine.
+- Everything stays on the creator's machine. One exception, opt-in: with `prefs.capcut` on
+  (Codex only), the `capcut-handoff` skill sends the kit to the creator's CapCut account.
 
 ## HyperFrames render contract
 

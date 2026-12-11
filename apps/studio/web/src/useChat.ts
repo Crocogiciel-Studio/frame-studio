@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { streamChat, type ChatEntry } from "./api";
+import { api, streamChat, type Attachment, type ChatEntry } from "./api";
 
 /** Chat state for one target: `/api/projects/<slug>` or `/api/signature`. */
 export function useChat(base: string, onTurnEnd: () => void) {
@@ -14,12 +14,12 @@ export function useChat(base: string, onTurnEnd: () => void) {
   }, [base]);
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, files: Attachment[] = []) => {
       setError(null);
       setBusy(true);
-      setEntries((e) => [...e, { at: new Date().toISOString(), role: "user", text }]);
+      setEntries((e) => [...e, { at: new Date().toISOString(), role: "user", text, ...(files.length ? { files } : {}) }]);
       try {
-        await streamChat(`${base}/chat`, text, (event) => setEntries((e) => [...e, { at: new Date().toISOString(), role: "agent", event }]));
+        await streamChat(`${base}/chat`, text, files, (event) => setEntries((e) => [...e, { at: new Date().toISOString(), role: "agent", event }]));
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -32,5 +32,7 @@ export function useChat(base: string, onTurnEnd: () => void) {
 
   const stop = useCallback(() => void fetch(`${base}/stop`, { method: "POST" }), [base]);
 
-  return { entries, busy, setBusy, error, send, stop };
+  const attach = useCallback((file: File) => api.uploadAttachment(base, file), [base]);
+
+  return { entries, busy, setBusy, error, send, stop, attach };
 }

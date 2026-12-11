@@ -1,4 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { z } from "zod";
 import { basename, join } from "node:path";
 import { buildComposition } from "./compose.js";
 import { execOk } from "./exec.js";
@@ -47,36 +48,77 @@ async function cutClip(seg: Segment, start: number, end: number, out: string): P
 
 const README = (withAnimations: boolean) => `KIT CAPCUT — Frame Studio
 
-Dans CapCut :
+LE PLUS SIMPLE${withAnimations ? " (2 fichiers)" : ""}
 
-1. Importe tout le dossier « plans ». Sélectionne les plans dans l'ordre des numéros
-   (01, 02, 03…) et glisse-les ensemble sur la timeline : tu retrouves le montage.
-2. Un mot coupé ou un plan trop court ? Remplace ce plan par celui du même numéro dans
-   « plans-avec-marges » : il a ${MARGIN} s de plus avant et après, raccourcis-le à la main.
-${withAnimations ? `3. Glisse « animations.mov » sur une piste au-dessus, au tout début (0:00). Le fond est
-   transparent : seules les animations s'affichent par-dessus ta vidéo.
-` : ""}
-« montage-complet.mp4 » est le montage d'un seul tenant, pour comparer ou repartir de là.
-« montage.edl » sert aux logiciels qui importent une EDL (CapCut desktop en expérimental,
-DaVinci Resolve, Premiere).
+1. Dans CapCut, nouveau projet, importe « montage-complet.mp4 » et pose-le sur la timeline.
+   C'est ton reel monté, sans animations ni sous-titres.
+${withAnimations ? `2. Importe « animations.mov » et pose-le sur une piste AU-DESSUS, calé au tout début (0:00).
+   Le fond est transparent : seules les animations s'affichent par-dessus ta vidéo.
+3. Ajoute tes sous-titres, textes et musique, puis exporte.
+` : `2. Ajoute tes sous-titres, textes et musique, puis exporte.
+`}
+POUR RETOUCHER UNE COUPE
+
+- « plans » : le montage plan par plan, numérotés dans l'ordre (01, 02, 03…). Glissés ensemble
+  sur la timeline, ils redonnent le montage.
+- « plans-avec-marges » : les mêmes plans avec ${MARGIN} s de plus avant et après. Un mot coupé ?
+  Remplace le plan par celui du même numéro ici et raccourcis-le à la main.
+- « montage.edl » sert aux logiciels qui importent une EDL (CapCut desktop en expérimental,
+  DaVinci Resolve, Premiere).
 `;
 
-export interface KitResult {
-  dir: string;
-  clips: number;
-  animations: string | null;
-  /** Why the animations layer is missing, when it is. */
-  animationsError: string | null;
+/** Where a kit stands while it is built, for the app to show. */
+export interface KitProgress {
+  step: "plans" | "montage" | "animations";
+  /** In French, for the creator. */
+  label: string;
+  done: number;
+  total: number;
 }
 
+/** `export/capcut/kit.json`: what the last kit holds, read back by the app. */
+export const KitManifest = z.object({
+  createdAt: z.string(),
+  dir: z.string(),
+  clips: z.number(),
+  /** The edit in one file, without animations: what goes on the timeline first. */
+  montage: z.string().nullable(),
+  /** The animations alone, transparent: on a track above, at 0:00. */
+  animations: z.string().nullable(),
+  animationsError: z.string().nullable(),
+});
+export type KitManifest = z.infer<typeof KitManifest>;
+
+export function kitDir(slug: string, root?: string): string {
+  return join(projectPaths(slug, root).dir, "export", "capcut");
+}
+
+export function readKit(slug: string, root?: string): KitManifest | null {
+  const path = join(kitDir(slug, root), "kit.json");
+  if (!existsSync(path)) return null;
+  try {
+    return KitManifest.parse(JSON.parse(readFileSync(path, "utf8")));
+  } catch {
+    return null;
+  }
+}
+
+export type KitResult = KitManifest;
+
 /** Builds `export/capcut/` from the speech edit (`work/edl.json`) and, if any, the animations. */
-export async function exportKit(slug: string, opts: { root?: string; animations?: boolean } = {}): Promise<KitResult> {
+export async function exportKit(
+  slug: string,
+  opts: { root?: string; animations?: boolean; onProgress?: (p: KitProgress) => void; now?: Date } = {},
+): Promise<KitResult> {
+  const progress = opts.onProgress ?? (() => {});
   const paths = projectPaths(slug, opts.root);
   const edlPath = join(paths.work, "edl.json");
   if (!existsSync(edlPath)) throw new Error("pas encore de montage parole (work/edl.json) : rien à exporter");
   const { segments } = Edl.parse(JSON.parse(readFileSync(edlPath, "utf8")));
 
-  const dir = join(paths.dir, "export", "capcut");
+  const dir = kitDir(slug, opts.root);
+  const withAnimations = opts.animations !== false && existsSync(join(paths.dir, "edit.json"));
+  const total = segments.length + 1 + (withAnimations ? 1 : 0);
   rmSync(dir, { recursive: true, force: true });
   const exact = join(dir, "plans");
   const loose = join(dir, "plans-avec-marges");
@@ -86,20 +128,24 @@ export async function exportKit(slug: string, opts: { root?: string; animations?
   const durations = new Map<string, number>();
   const clips: { name: string; duration: number }[] = [];
   for (const [i, seg] of segments.entries()) {
+    progress({ step: "plans", label: `Découpe du plan ${i + 1} sur ${segments.length}`, done: i, total });
     const name = clipName(i, seg);
-    const total = durations.get(seg.source) ?? (await probe(seg.source)).duration;
-    durations.set(seg.source, total);
+    const length = durations.get(seg.source) ?? (await probe(seg.source)).duration;
+    durations.set(seg.source, length);
     await cutClip(seg, seg.start, seg.end, join(exact, name));
-    await cutClip(seg, Math.max(0, seg.start - MARGIN), Math.min(total, seg.end + MARGIN), join(loose, name));
+    await cutClip(seg, Math.max(0, seg.start - MARGIN), Math.min(length, seg.end + MARGIN), join(loose, name));
     clips.push({ name, duration: seg.end - seg.start });
   }
   writeFileSync(join(dir, "montage.edl"), cmx3600(slug, clips));
+  progress({ step: "montage", label: "Copie du montage complet", done: segments.length, total });
   const clean = join(paths.work, "clean.mp4");
-  if (existsSync(clean)) copyFileSync(clean, join(dir, "montage-complet.mp4"));
+  const montage = existsSync(clean) ? "montage-complet.mp4" : null;
+  if (montage) copyFileSync(clean, join(dir, montage));
 
   let animations: string | null = null;
   let animationsError: string | null = null;
-  if (opts.animations !== false && existsSync(join(paths.dir, "edit.json"))) {
+  if (withAnimations) {
+    progress({ step: "animations", label: "Rendu des animations (le plus long : une à quelques minutes)", done: segments.length + 1, total });
     try {
       const comp = await buildComposition(slug, opts.root, { overlay: true });
       animations = join(dir, "animations.mov");
@@ -112,5 +158,14 @@ export async function exportKit(slug: string, opts: { root?: string; animations?
     }
   }
   writeFileSync(join(dir, "LISEZMOI.txt"), README(Boolean(animations)));
-  return { dir, clips: clips.length, animations: animations && basename(animations), animationsError };
+  const manifest: KitManifest = {
+    createdAt: (opts.now ?? new Date()).toISOString(),
+    dir,
+    clips: clips.length,
+    montage,
+    animations: animations && basename(animations),
+    animationsError,
+  };
+  writeFileSync(join(dir, "kit.json"), JSON.stringify(manifest, null, 2) + "\n");
+  return manifest;
 }

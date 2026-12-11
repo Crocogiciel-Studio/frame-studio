@@ -13,13 +13,29 @@ Project: `workspace/projects/<slug>/` (the path is given at the top of each mess
 commands below write `rushes/…`, `work/…` for short: always run them from the repo root with
 the full `workspace/projects/<slug>/…` paths, never after a `cd`.
 
+## The creator's path
+
+The app shows the creator seven steps — Signature, Rushes, Idée, Storyboard, Montage, Retours,
+Export — and the one thing to do next. `bin/frame status <slug>` gives the same answer from the
+files (each message header also says it). Keep to it:
+
+- End every message with what the creator does next, in one sentence that matches the step:
+  « Valide le storyboard dans l'app », « Regarde la v2 et commente sur la vidéo »…
+- Never jump a step the creator owns: validating the storyboard and keeping a version (« Elle
+  me va, je la garde ») are their buttons, never yours.
+- When their step is done and the next one is yours, start it without being asked.
+
 ## 0. Preconditions
 
-- `bin/frame signature` → `exists: false`: stop, explain in one sentence that the reel needs
-  their signature first, and offer to build it with the `signature` skill. No edit without it.
+- `bin/frame signature --project <slug>` → `exists: false`: stop, explain in one sentence that
+  the reel needs their signature first, and offer to build it with the `signature` skill. No
+  edit without it.
 - No rush in `rushes/`: ask them to drop their videos in the app (right panel).
-- Read `workspace/signature/signature.md`, `knowledge/viral-rules.md` and
-  `knowledge/editing-lessons.md` once per session.
+- Read every file of `rules` from `bin/frame signature --project <slug>`, in order: the global
+  signature, then the series' own rules when the project is in a series (a series rule adds to
+  the global one or replaces it). Read `knowledge/viral-rules.md` and
+  `knowledge/editing-lessons.md` once per session. The message header names the series: if it
+  changes between two messages, read the signature again.
 
 ## 1. Study
 
@@ -60,6 +76,7 @@ Write `storyboard.json` (status `"draft"`), check it, render its stills:
 ```
 
 ```bash
+bin/frame storyboard place <slug>     # the series' clips, if the project is in a series
 bin/frame storyboard check <slug>
 bin/frame storyboard thumbs <slug>
 ```
@@ -72,6 +89,13 @@ Rules:
 - Follow `knowledge/viral-rules.md` (hook ≤ 1.5 s, one idea, 15–60 s, payoff then stop, a
   reason to send) and the signature (rhythm, hook style, emotions).
 - Never include a shot where the speaker reads notes, unless covered by b-roll (say so in `visual`).
+- **Inserts.** A finished clip played as it is (a jingle, an outro, a clip the creator dropped)
+  is a sequence with `insert` instead of `rush`/`says`: a path relative to the workspace,
+  `start` 0 and `end` the clip length by default. The series' clips are never placed by hand:
+  run `bin/frame storyboard place <slug>` after writing the storyboard, it puts each one at
+  its anchor (start, after the hook run, end). A one-off clip for this reel only, you place
+  yourself: copy it into the project (`attachments/` already is) and add the sequence.
+- `storyboard check` must say `ok: true`; each error says how to fix it.
 
 Present it in the chat as a numbered list: purpose, what is said, what is on screen. Then
 say: « Valide le storyboard dans l'app quand il te va, ou dis-moi ce qu'il faut changer. »
@@ -111,7 +135,8 @@ Start only when `storyboard.json` says `"validated"`.
    Read `prefs` in `workspace/signature/tokens.json` first: with `captions: false` or
    `texts: false` the creator adds those themselves (Edits, CapCut) — leave them out and put
    the effort into the cut and the animations. `compose` drops them anyway.
-   Times are on the **edited** timeline (`clean.json`). `framing` puts the face in the upper
+   Times are on the **edited** timeline (`clean.json`). Inserts are not speech: `compose`
+   lays no caption, text, zoom or b-roll over them (from `work/edl.json`), so plan nothing there. `framing` puts the face in the upper
    half: look at a frame to set `x`. A visual change every 1.5–3 s (zoom, text, b-roll, cut);
    punch-ins on emphasis words, never across a cut. Captions and emphasis follow the
    signature. B-roll: the `insert-broll` skill, files saved under `work/broll/`.
@@ -136,6 +161,8 @@ Start only when `storyboard.json` says `"validated"`.
    bin/frame deliver <slug> --sentinels <last words of each sequence>
    ```
    `deliver` creates the next `versions/v<n>/` (master −14 LUFS, sheet, transcript, report).
+   Its `series` check fails when an insert of the project's series is missing from the edit.
+   Insert spans are left out of the dead-air and repeat checks: a jingle is not dead air.
    If a check fails, fix and deliver again: a failed version stays visible as failed.
 
 5. **Hand over.** In the chat: the version, its duration, the checks, and 2–3 lines on the

@@ -14,6 +14,8 @@ export function signaturePaths(root = workspaceRoot()) {
     tokens: join(dir, "tokens.json"),
     references: join(dir, "references"),
     chat: join(dir, "chat.jsonl"),
+    /** Files the creator dropped in the signature chat. */
+    attachments: join(dir, "attachments"),
   };
 }
 
@@ -26,7 +28,17 @@ export const Tokens = z.object({
    * What the creator wants burned in. Some add captions and text themselves
    * (Edits, CapCut) and only want the cut and the animations.
    */
-  prefs: z.object({ captions: z.boolean().default(true), texts: z.boolean().default(true) }).default({}),
+  prefs: z
+    .object({
+      captions: z.boolean().default(true),
+      texts: z.boolean().default(true),
+      /**
+       * Opt-in: the agent may send a reel to the creator's CapCut account with the
+       * official CapCut plugin (Codex only). The files then leave the machine.
+       */
+      capcut: z.boolean().default(false),
+    })
+    .default({}),
 });
 export type Tokens = z.infer<typeof Tokens>;
 

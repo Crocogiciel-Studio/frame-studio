@@ -6,7 +6,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).p
 export function StoryboardView(props: { storyboard: Storyboard; onValidate: () => Promise<void> }) {
   const sb = props.storyboard;
   const [sending, setSending] = useState(false);
-  const total = sb.sequences.reduce((t, s) => t + (s.end - s.start), 0);
+  const total = sb.sequences.reduce((t, s) => t + ((s.end ?? s.start) - s.start), 0);
 
   return (
     <div className="storyboard">
@@ -38,14 +38,24 @@ export function StoryboardView(props: { storyboard: Storyboard; onValidate: () =
         {sb.sequences.map((s) => (
           <li key={s.id}>
             {sb.thumbs[s.id] ? <img src={sb.thumbs[s.id]} alt="" /> : <div className="thumb-ph" />}
-            <div>
-              <p className="purpose">
-                {s.purpose} <span className="muted">· {s.rush} {fmt(s.start)}–{fmt(s.end)}</span>
-              </p>
-              <p>« {s.says} »</p>
-              {s.text && <p className="on-screen">{s.text}</p>}
-              {s.visual && <p className="muted">{s.visual}</p>}
-            </div>
+            {"insert" in s ? (
+              <div>
+                <p className="purpose">
+                  🎬 {s.purpose} <span className="muted">· clip joué tel quel{s.end !== undefined && ` · ${(s.end - s.start).toFixed(1)} s`}</span>
+                </p>
+                <p className="muted">{s.insert.split("/").at(-1)}</p>
+                {s.visual && <p className="muted">{s.visual}</p>}
+              </div>
+            ) : (
+              <div>
+                <p className="purpose">
+                  {s.purpose} <span className="muted">· {s.rush} {fmt(s.start)}–{fmt(s.end)}</span>
+                </p>
+                <p>« {s.says} »</p>
+                {s.text && <p className="on-screen">{s.text}</p>}
+                {s.visual && <p className="muted">{s.visual}</p>}
+              </div>
+            )}
           </li>
         ))}
       </ol>

@@ -29,6 +29,8 @@ export const Segment = z.object({
   start: z.number(),
   end: z.number(),
   note: z.string().optional(),
+  /** A finished clip (jingle, outro): played as cut, never tightened, captioned or overlaid. */
+  insert: z.boolean().optional(),
 });
 export type Segment = z.infer<typeof Segment>;
 

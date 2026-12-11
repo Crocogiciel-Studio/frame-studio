@@ -20,6 +20,10 @@ export const ProjectMeta = z.object({
   title: z.string(),
   format: z.enum(["reel"]).default("reel"),
   idea: z.string().default(""),
+  /** The series it belongs to, if any: its rules and clips add to the global signature. */
+  series: z.string().optional(),
+  /** The version the creator keeps, ready to publish or finish in CapCut. */
+  approved: z.string().optional(),
   createdAt: z.string(),
 });
 export type ProjectMeta = z.infer<typeof ProjectMeta>;
@@ -54,16 +58,18 @@ export function projectPaths(slug: string, root = workspaceRoot()) {
     storyboard: join(dir, "storyboard.json"),
     versions: join(dir, "versions"),
     chat: join(dir, "chat.jsonl"),
+    /** Files the creator dropped in the chat: images, documents, videos. */
+    attachments: join(dir, "attachments"),
   };
 }
 
-export function createProject(title: string, root = workspaceRoot(), now = new Date()): ProjectMeta {
+export function createProject(title: string, root = workspaceRoot(), now = new Date(), opts: { series?: string } = {}): ProjectMeta {
   const base = slugify(title);
   let slug = base;
   for (let i = 2; existsSync(projectDir(slug, root)); i++) slug = `${base}-${i}`;
   const paths = projectPaths(slug, root);
   for (const d of [paths.rushes, paths.work, paths.versions]) mkdirSync(d, { recursive: true });
-  const meta: ProjectMeta = { slug, title, format: "reel", idea: "", createdAt: now.toISOString() };
+  const meta: ProjectMeta = { slug, title, format: "reel", idea: "", ...(opts.series ? { series: opts.series } : {}), createdAt: now.toISOString() };
   writeFileSync(paths.meta, JSON.stringify(meta, null, 2) + "\n");
   return meta;
 }

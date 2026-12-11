@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
+import { JourneyBar } from "./JourneyBar";
 import { api, type ProjectState } from "./api";
 import { Chat } from "./Chat";
+import { CAPCUT_MESSAGE, KitPanel } from "./KitPanel";
+import { SeriesPicker } from "./SeriesPicker";
 import { FeedbackPlayer } from "./FeedbackPlayer";
 import { StoryboardView } from "./StoryboardView";
 import { useChat } from "./useChat";
@@ -23,7 +26,8 @@ export function ProjectPage({ slug }: { slug: string }) {
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const [tab, setTab] = useState<"preview" | "storyboard">("preview");
-  const [kit, setKit] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ text: string; key: number }>();
+  const rushPicker = useRef<HTMLInputElement>(null);
 
   const refresh = useCallback(async () => {
     try {
@@ -79,16 +83,61 @@ export function ProjectPage({ slug }: { slug: string }) {
   const previous = current ? state.versions[state.versions.indexOf(current) - 1] : undefined;
   const src = rushUrl ?? current?.video ?? state.rushes[0]?.url;
 
+  const approvedVideo = state.versions.find((v) => v.name === state.meta.approved)?.video ?? null;
+
   return (
+    <div className="project-page">
+      <JourneyBar
+        journey={state.journey}
+        busy={busy}
+        slug={slug}
+        videoUrl={approvedVideo}
+        on={{
+          uploadRushes: () => rushPicker.current?.click(),
+          writeIdea: () =>
+            setDraft({
+              text: "Mon idée : \nCe que je veux qu'on ressente : \nUne phrase à garder absolument : ",
+              key: Date.now(),
+            }),
+          openStoryboard: () => setTab("storyboard"),
+          openVersion: (v) => {
+            setSelected(v);
+            setTab("preview");
+          },
+          approve: async (v) => {
+            await api.approve(slug, v);
+            await refresh();
+          },
+          nudgeAgent: (m) => void chat.send(m),
+          openKit: () => document.getElementById("kit")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        }}
+      />
     <div className="project">
       <section className="left">
-        <h1>{state.meta.title}</h1>
+        <div className="project-head">
+          <h1>{state.meta.title}</h1>
+          <SeriesPicker
+            value={state.meta.series}
+            disabled={busy}
+            onChange={async (id) => {
+              setError(null);
+              try {
+                await api.setProjectSeries(slug, id);
+                await refresh();
+              } catch (e) {
+                setError((e as Error).message);
+              }
+            }}
+          />
+        </div>
         {(error ?? chat.error) && <div className="banner error">{error ?? chat.error}</div>}
         <Chat
           entries={chat.entries}
           busy={busy}
-          onSend={(t) => void chat.send(t)}
+          onSend={(t, files) => void chat.send(t, files)}
+          onAttach={chat.attach}
           onStop={chat.stop}
+          draft={draft}
           empty={
             <>
               <p>Dépose tes rushes à droite, puis raconte ton idée :</p>
@@ -147,6 +196,7 @@ export function ProjectPage({ slug }: { slug: string }) {
                       Exporter
                     </a>
                   )}
+                  {v.name === state.meta.approved && <span className="badge ok">gardée</span>}
                   {v.report ? (
                     <span className={`badge ${v.report.ok ? "ok" : "ko"}`}>{v.report.ok ? "contrôles OK" : "contrôles en échec"}</span>
                   ) : (
@@ -167,26 +217,9 @@ export function ProjectPage({ slug }: { slug: string }) {
             </ul>
           )}
 
-          <h3>Continuer dans CapCut</h3>
-          <button
-            className="secondary"
-            disabled={kit === "…"}
-            onClick={async () => {
-              setKit("…");
-              try {
-                const k = await api.exportKit(slug);
-                setKit(
-                  `${k.clips} plans exportés dans ${k.dir}` +
-                    (k.animations ? ", avec les animations." : k.animationsError ? ` (animations non rendues : ${k.animationsError})` : "."),
-                );
-              } catch (e) {
-                setKit((e as Error).message);
-              }
-            }}
-          >
-            {kit === "…" ? "Préparation du kit…" : "Exporter le kit CapCut"}
-          </button>
-          {kit && kit !== "…" && <p className="muted">{kit}</p>}
+          <div id="kit">
+            <KitPanel slug={slug} busy={busy} onCapcut={() => void chat.send(CAPCUT_MESSAGE)} />
+          </div>
 
           <h3>Rushes</h3>
           <ul className="rushes">
@@ -200,11 +233,12 @@ export function ProjectPage({ slug }: { slug: string }) {
             ))}
           </ul>
           <label className="dropzone">
-            <input type="file" accept="video/*" multiple hidden onChange={(e) => e.target.files && void upload(e.target.files)} />
+            <input ref={rushPicker} type="file" accept="video/*" multiple hidden onChange={(e) => e.target.files && void upload(e.target.files)} />
             {uploading ? `Envoi de ${uploading}…` : "Glisse tes rushes ici, ou clique pour choisir"}
           </label>
         </div>
       </section>
+    </div>
     </div>
   );
 }

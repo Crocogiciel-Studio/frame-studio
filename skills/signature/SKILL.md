@@ -98,6 +98,40 @@ Keep this structure. Every rule cites the reference it came from (`ref-…`) or 
 }
 ```
 
+## Series — sub-signatures
+
+A series is a run of reels with its own extra rules (« dans ma série patatipatata… »). The
+global signature still applies; the series adds to it or overrides it. A project belongs to
+one series or to none: the creator picks it in the app.
+
+```bash
+bin/frame series list
+bin/frame series create "Patatipatata" --note "les épisodes du lundi"
+bin/frame series insert patatipatata <file> --at after-hook --label jingle   # start | after-hook | end
+bin/frame series uninsert patatipatata jingle
+bin/frame series assign <project-slug> patatipatata                          # or none
+bin/frame signature --series patatipatata                                    # what a reel of it applies
+```
+
+`workspace/signature/series/<id>/`:
+
+- `series.json` — name, description, inserts. **Written by `bin/frame series` only**, never by hand.
+- `signature.md` — the series' own rules, same sections as the global one, only those that
+  differ. Each rule says whether it adds to the global one or replaces it.
+- `tokens.json` — optional, only the values that change (e.g. one accent colour); merged over
+  the global tokens.
+- `assets/` (clips), `fonts/` (fonts of the series).
+
+Where a rule goes:
+
+- A clip played as it is in every episode (jingle, outro, intro): `series insert`, with the
+  file the creator dropped in the chat. The engine places it in every storyboard of the series
+  and `deliver` checks it is there. Also write one line about it in the series' `signature.md`.
+- Everything else (rhythm, hook style, captions, colours of the series) is prose in the
+  series' `signature.md`, or values in its `tokens.json`.
+- A rule for every reel goes in the global signature, not in a series.
+- Ask which series when it is not clear, and offer to create it when it does not exist yet.
+
 ## Rules
 
 - Never invent a preference: every rule comes from a reference note or from the creator.

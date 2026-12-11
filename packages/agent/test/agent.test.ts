@@ -102,3 +102,15 @@ describe("detectBackend", () => {
     expect(() => detectBackend({}, () => false)).toThrow(/Claude Code.*Codex/);
   });
 });
+
+describe("Codex plugin calls", () => {
+  it("shows an MCP tool call (the CapCut plugin) as a step, and its failure in red", async () => {
+    const { parseCodexLine } = await import("../src/codex.js");
+    const started = parseCodexLine(JSON.stringify({ type: "item.started", item: { id: "m1", type: "mcp_tool_call", server: "capcut", tool: "create_draft", arguments: { name: "Épisode 1" }, status: "in_progress" } }));
+    expect(started).toEqual([{ type: "tool", id: "m1", name: "capcut.create_draft", input: '{"name":"Épisode 1"}' }]);
+    const ok = parseCodexLine(JSON.stringify({ type: "item.completed", item: { id: "m1", type: "mcp_tool_call", server: "capcut", tool: "create_draft", status: "completed" } }));
+    expect(ok).toEqual([{ type: "tool_result", id: "m1", output: "capcut.create_draft terminé", isError: false }]);
+    const ko = parseCodexLine(JSON.stringify({ type: "item.completed", item: { id: "m2", type: "mcp_tool_call", server: "capcut", tool: "upload", status: "failed", error: { message: "not signed in" } } }));
+    expect(ko).toEqual([{ type: "tool_result", id: "m2", output: "not signed in", isError: true }]);
+  });
+});

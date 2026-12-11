@@ -53,8 +53,8 @@ describe("signature state", () => {
   it("has no signature until signature.md exists, and empty tokens by default", () => {
     const empty = mkdtempSync(join(tmpdir(), "sig-empty-"));
     expect(hasSignature(empty)).toBe(false);
-    expect(readTokens(empty)).toEqual({ colors: {}, fonts: {}, prefs: { captions: true, texts: true } });
-    expect(writePrefs({ captions: false }, empty).prefs).toEqual({ captions: false, texts: true });
+    expect(readTokens(empty)).toEqual({ colors: {}, fonts: {}, prefs: { captions: true, texts: true, capcut: false } });
+    expect(writePrefs({ captions: false }, empty).prefs).toEqual({ captions: false, texts: true, capcut: false });
     expect(readTokens(empty).prefs.captions).toBe(false);
     rmSync(empty, { recursive: true });
   });

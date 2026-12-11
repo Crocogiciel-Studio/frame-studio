@@ -13,8 +13,13 @@ export interface VerifyOptions {
   maxPause?: number;
   /** Integrated loudness target in LUFS, checked to ±1. */
   loudness?: number;
-  /** Spans silent by design (a mute hook or payoff), skipped by the dead-air check. */
+  /**
+   * Spans that are not speech: silent by design (a mute hook or payoff) or a
+   * finished clip (jingle). Skipped by the dead-air, repeat and sentinel checks.
+   */
   muteZones?: Range[];
+  /** Series inserts the edit must contain, and the sources it was cut from. */
+  inserts?: { required: { label: string; path: string }[]; sources: string[] };
 }
 
 const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]/gu, "");
@@ -99,11 +104,23 @@ export async function verify(path: string, opts: VerifyOptions = {}): Promise<Re
     );
   }
 
+  if (opts.inserts) {
+    const missing = opts.inserts.required.filter((r) => !opts.inserts!.sources.includes(r.path));
+    add(
+      "series",
+      missing.length === 0,
+      missing.length === 0 ? `${opts.inserts.required.length} insert(s) de la série présents` : `absents du montage : ${missing.map((m) => m.label).join(", ")}`,
+    );
+  }
+
   if (opts.transcript) {
-    const repeats = findRepeats(opts.transcript);
+    // A jingle's lyrics are not the speaker's words: a chorus would read as a retake.
+    const zones = opts.muteZones ?? [];
+    const speech = { ...opts.transcript, words: opts.transcript.words.filter((w) => !zones.some((z) => w.start >= z.start - 0.05 && w.end <= z.end + 0.05)) };
+    const repeats = findRepeats(speech);
     add("repeats", repeats.length === 0, repeats.length === 0 ? "aucune phrase répétée" : repeats.map((r) => `« ${r} »`).join(", "));
     if (opts.sentinels?.length) {
-      const said = new Set(opts.transcript.words.filter((w) => w.type === "word").map((w) => norm(w.text)));
+      const said = new Set(speech.words.filter((w) => w.type === "word").map((w) => norm(w.text)));
       const missing = opts.sentinels.filter((s) => !said.has(norm(s)));
       add("sentinels", missing.length === 0, missing.length === 0 ? `${opts.sentinels.length} mots sentinelles présents` : `manquants : ${missing.join(", ")}`);
     }
